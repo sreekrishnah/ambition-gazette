@@ -1,0 +1,10 @@
+CREATE VECTOR INDEX `development_embedding` FOR (n:`Development`) ON (n.`embedding`) OPTIONS {indexConfig: {`vector.default_search_expansion_factor`: 3.0,`vector.dimensions`: 768,`vector.hnsw.ef_construction`: 100,`vector.hnsw.m`: 16,`vector.quantization.type`: 'BINARY',`vector.similarity_function`: 'COSINE'}};
+CREATE VECTOR INDEX `factor_embedding` FOR (n:`MarketFactor`) ON (n.`embedding`) OPTIONS {indexConfig: {`vector.default_search_expansion_factor`: 3.0,`vector.dimensions`: 768,`vector.hnsw.ef_construction`: 100,`vector.hnsw.m`: 16,`vector.quantization.type`: 'BINARY',`vector.similarity_function`: 'COSINE'}};
+CREATE CONSTRAINT `action_id_unique` FOR (n:`Action`) REQUIRE (n.`id`) IS UNIQUE;
+CREATE CONSTRAINT `ambition_id_unique` FOR (n:`Ambition`) REQUIRE (n.`id`) IS UNIQUE;
+CREATE CONSTRAINT `assumption_id_unique` FOR (n:`Assumption`) REQUIRE (n.`id`) IS UNIQUE;
+CREATE CONSTRAINT `development_id_unique` FOR (n:`Development`) REQUIRE (n.`id`) IS UNIQUE;
+CREATE CONSTRAINT `founder_id_unique` FOR (n:`Founder`) REQUIRE (n.`id`) IS UNIQUE;
+CREATE CONSTRAINT `marketfactor_id_unique` FOR (n:`MarketFactor`) REQUIRE (n.`id`) IS UNIQUE;
+CREATE CONSTRAINT `source_id_unique` FOR (n:`Source`) REQUIRE (n.`id`) IS UNIQUE;
+CREATE CONSTRAINT `story_id_unique` FOR (n:`Story`) REQUIRE (n.`id`) IS UNIQUE;

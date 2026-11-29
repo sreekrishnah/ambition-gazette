@@ -1,0 +1,372 @@
+{
+  "format_version": 5,
+  "next_node_id": 232,
+  "next_rel_id": 232,
+  "checkpoint_lsn": 269,
+  "commit_ts": 378,
+  "node_parts": [
+    {
+      "path": "nodes/0-262144-4baa5ea16727f5a4ae3601615eed75a7.parquet",
+      "id_lo": 0,
+      "id_hi": 262144,
+      "rows": 232,
+      "bytes": 1069918
+    }
+  ],
+  "rel_parts": [
+    {
+      "path": "relationships/0-262144-ffad2af6024ae19ca054939bf6aeacf9.parquet",
+      "id_lo": 0,
+      "id_hi": 262144,
+      "rows": 227,
+      "bytes": 11278
+    }
+  ],
+  "bytes_per_node": 4637.71033582555,
+  "bytes_per_rel": 48.562040344793225,
+  "codec": "parquet",
+  "indexes": [
+    {
+      "name": "action_id_unique",
+      "label": "Action",
+      "property": "id#RANGE#action_id_unique"
+    },
+    {
+      "name": "ambition_id_unique",
+      "label": "Ambition",
+      "property": "id#RANGE#ambition_id_unique"
+    },
+    {
+      "name": "assumption_id_unique",
+      "label": "Assumption",
+      "property": "id#RANGE#assumption_id_unique"
+    },
+    {
+      "name": "development_embedding",
+      "label": "Development",
+      "property": "embedding#VECTOR#development_embedding"
+    },
+    {
+      "name": "development_id_unique",
+      "label": "Development",
+      "property": "id#RANGE#development_id_unique"
+    },
+    {
+      "name": "factor_embedding",
+      "label": "MarketFactor",
+      "property": "embedding#VECTOR#factor_embedding"
+    },
+    {
+      "name": "founder_id_unique",
+      "label": "Founder",
+      "property": "id#RANGE#founder_id_unique"
+    },
+    {
+      "name": "marketfactor_id_unique",
+      "label": "MarketFactor",
+      "property": "id#RANGE#marketfactor_id_unique"
+    },
+    {
+      "name": "source_id_unique",
+      "label": "Source",
+      "property": "id#RANGE#source_id_unique"
+    },
+    {
+      "name": "story_id_unique",
+      "label": "Story",
+      "property": "id#RANGE#story_id_unique"
+    }
+  ],
+  "constraints": [
+    {
+      "name": "action_id_unique",
+      "relationship": false,
+      "label": "Action",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "ambition_id_unique",
+      "relationship": false,
+      "label": "Ambition",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "assumption_id_unique",
+      "relationship": false,
+      "label": "Assumption",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "development_id_unique",
+      "relationship": false,
+      "label": "Development",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "founder_id_unique",
+      "relationship": false,
+      "label": "Founder",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "marketfactor_id_unique",
+      "relationship": false,
+      "label": "MarketFactor",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "source_id_unique",
+      "relationship": false,
+      "label": "Source",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "story_id_unique",
+      "relationship": false,
+      "label": "Story",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    }
+  ],
+  "theater": {
+    "databases": {
+      "neo4j": [
+        25,
+        false
+      ],
+      "system": [
+        25,
+        false
+      ],
+      "system_ontologies": [
+        25,
+        false
+      ]
+    },
+    "index_details": {
+      "action_id_unique": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Action"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "ambition_id_unique": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Ambition"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "assumption_id_unique": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Assumption"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "development_embedding": {
+        "kind": "Vector",
+        "relationship": false,
+        "labels": [
+          "Development"
+        ],
+        "properties": [
+          "embedding"
+        ],
+        "with_properties": []
+      },
+      "development_id_unique": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Development"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "factor_embedding": {
+        "kind": "Vector",
+        "relationship": false,
+        "labels": [
+          "MarketFactor"
+        ],
+        "properties": [
+          "embedding"
+        ],
+        "with_properties": []
+      },
+      "founder_id_unique": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Founder"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "marketfactor_id_unique": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "MarketFactor"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "source_id_unique": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Source"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "story_id_unique": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Story"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      }
+    },
+    "index_options": {
+      "action_id_unique": {},
+      "ambition_id_unique": {},
+      "assumption_id_unique": {},
+      "development_embedding": {
+        "indexConfig": {
+          "t": "map",
+          "v": {
+            "vector.default_search_expansion_factor": {
+              "t": "float",
+              "v": 3.0
+            },
+            "vector.dimensions": {
+              "t": "int",
+              "v": 768
+            },
+            "vector.hnsw.ef_construction": {
+              "t": "int",
+              "v": 100
+            },
+            "vector.hnsw.m": {
+              "t": "int",
+              "v": 16
+            },
+            "vector.quantization.type": {
+              "t": "string",
+              "v": "BINARY"
+            },
+            "vector.similarity_function": {
+              "t": "string",
+              "v": "COSINE"
+            }
+          }
+        }
+      },
+      "development_id_unique": {},
+      "factor_embedding": {
+        "indexConfig": {
+          "t": "map",
+          "v": {
+            "vector.default_search_expansion_factor": {
+              "t": "float",
+              "v": 3.0
+            },
+            "vector.dimensions": {
+              "t": "int",
+              "v": 768
+            },
+            "vector.hnsw.ef_construction": {
+              "t": "int",
+              "v": 100
+            },
+            "vector.hnsw.m": {
+              "t": "int",
+              "v": 16
+            },
+            "vector.quantization.type": {
+              "t": "string",
+              "v": "BINARY"
+            },
+            "vector.similarity_function": {
+              "t": "string",
+              "v": "COSINE"
+            }
+          }
+        }
+      },
+      "founder_id_unique": {},
+      "marketfactor_id_unique": {},
+      "source_id_unique": {},
+      "story_id_unique": {}
+    },
+    "graph_types": {},
+    "current_graph_type": {
+      "node_types": [],
+      "edge_types": [],
+      "constraints": [],
+      "drop_constraint_names": []
+    },
+    "derived_constraints": {}
+  },
+  "query_engine": "in-memory",
+  "write_engine": "local"
+}

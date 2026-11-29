@@ -1,0 +1,3 @@
+# The Relate store is machine-written: any line-ending rewrite makes the store unreadable.
+graph-store/** -text
+*.parquet binary
