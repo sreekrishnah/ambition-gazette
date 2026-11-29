@@ -15,8 +15,6 @@ const EnvSchema = z.object({
   // gemini-3.1-flash-live-preview closes the session with error 1011 as soon as audio arrives with this app's tools.
   GEMINI_LIVE_MODEL: z.string().min(1).default('gemini-3.8-live'),
   GEMINI_EMBEDDING_MODEL: z.string().min(1).default('gemini-embedding-001'),
-  // Primary news source. Without it the pipeline falls back to GDELT, which has no article descriptions.
-  GNEWS_API_KEY: z.string().min(1).optional(),
   SUPABASE_URL: z.string().url(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   DATABASE_URL: z.string().optional(),
@@ -31,6 +29,8 @@ const EnvSchema = z.object({
   // How far back the briefing and the Lens look for developments, and optionally the date the window ends at.
   // Both are changed only to replay the dated NVIDIA demo; normally the window is the last 14 days up to now.
   BRIEFING_WINDOW_DAYS: z.coerce.number().int().min(1).default(14),
+  // Model-named market factors for the graph run in the background after each sync and spend model calls. Set to off to keep the free-tier quota for the daily briefing.
+  FACTOR_EXTRACTION: z.enum(['on', 'off']).default('on'),
   BRIEFING_WINDOW_END: z.string().datetime({ offset: true }).optional(),
   VOICE_MAX_TOOL_CALLS: z.coerce.number().int().min(1).default(60),
   // Email alerts (nodemailer). Optional: without SMTP_HOST no email is sent.
