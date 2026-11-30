@@ -1,0 +1,12 @@
+import { Router } from 'express';
+import { createAction, overlayGraph, updateAction } from '../services/actionStore';
+import { parseBody, requireAuth, route, userIdOf, uuidSchema } from '../http/middleware';
+import { CreateCommitmentSchema, getExecutionProfile, listCommitments, ObservationSchema, reassessCommitment, ReassessSchema, setObservationStatus, updateCommitment, UpdateCommitmentSchema, createCommitment } from '../services/commitments';
+const router=Router(); router.use(requireAuth);
+router.get('/',route(async(req,res)=>{ res.json({success:true,...overlayGraph(userIdOf(req),await listCommitments(userIdOf(req)))}); }));
+router.post('/',route(async(req,res)=>{ res.json({success:true,commitment:await createAction(userIdOf(req),parseBody(CreateCommitmentSchema,req.body))}); }));
+router.post('/:id/updates',route(async(req,res)=>{ res.json({success:true,commitment:await updateAction(userIdOf(req),uuidSchema.parse(req.params.id),parseBody(UpdateCommitmentSchema,req.body))}); }));
+router.post('/:id/reassess',route(async(req,res)=>{ res.json({success:true,commitment:await reassessCommitment(userIdOf(req),uuidSchema.parse(req.params.id),parseBody(ReassessSchema,req.body))}); }));
+router.get('/profile',route(async(req,res)=>{ res.json({success:true,profile:await getExecutionProfile(userIdOf(req))}); }));
+router.patch('/profile/observations/:id',route(async(req,res)=>{await setObservationStatus(userIdOf(req),uuidSchema.parse(req.params.id),parseBody(ObservationSchema,req.body).status);res.json({success:true});}));
+export default router;
