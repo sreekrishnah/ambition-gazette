@@ -14,7 +14,6 @@
     "reembed": "tsx scripts/reembed.ts",
     "e2e": "tsx scripts/e2e.ts",
     "seed:demo": "tsx scripts/seed-demo.ts",
-    "seed:graph": "tsx scripts/seed-graph.ts",
     "eval:assumptions": "tsx scripts/eval-assumptions.ts",
     "eval:collect": "tsx scripts/eval-collect.ts",
     "graph:embed": "tsx scripts/graph-embed.ts",
@@ -38,6 +37,10 @@
     "eval:asof": "tsx scripts/eval-loop-asof.ts",
     "eval:traps": "tsx scripts/eval-loop-traps.ts",
     "graph:verdict": "tsx scripts/graph-verdict.ts",
+    "graph:whatif": "tsx scripts/graph-whatif.ts",
+    "graph:pack": "tsx scripts/graph-pack.ts",
+    "demo:build": "tsx scripts/demo-build.ts",
+    "demo:serve": "npx --yes serve ../demo -l 8080",
     "eval:outcomes": "tsx scripts/eval-loop-outcomes.ts",
     "replay": "tsx scripts/replay.ts"
   },
@@ -54,6 +57,7 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@relate/relate-wasm": "^1.5.0",
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.0",
     "@types/node": "^24.19.1",

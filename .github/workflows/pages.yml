@@ -1,0 +1,43 @@
+name: Demo (GitHub Pages)
+
+# Publishes demo/ (Relate running in the browser as WebAssembly). demo/graph.json is committed; run `npm run demo:build` in api/ to refresh it.
+on:
+  push:
+    branches: [main]
+    paths: [demo/**, api/package.json, api/package-lock.json, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+      - run: npm ci
+        working-directory: api
+      - name: Add the Relate WASM engine (version pinned in api/package.json)
+        run: |
+          mkdir -p demo/vendor
+          cp -r api/node_modules/@relate/relate-wasm/{relate.js,relate_bg.wasm,snippets} demo/vendor/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: demo
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -35,12 +35,40 @@ yarn-error.log*
 # Agents
 AGENTS.md
 CLAUDE.md
+GEMINI.md
 
 
 # Local demo seed cache
 api/scripts/.seed-cache/
 
-# Relate Graph local databases
+# Relate: runtime stores stay local; graph-store/ is the committed demo store (judges inspect it)
 api/data/
-*.rl
-*.rl/
+# Lock, writer and WAL files are runtime state, not part of the checkpointed store
+graph-store/.cypherlite.*
+graph-store/wal/
+
+# Credentials for local test accounts must never be published
+docs/TEST_ACCOUNTS.md
+
+
+/scripts
+# Internal working notes, not part of the submission
+docs/checklist.md
+docs/action-intelligence-implementation-checklist.md
+docs/competitor-analysis.md
+docs/competitor-research/
+# Internal session notes, not part of the submission
+SESSION_HANDOVER.md
+# Research scrapes, planning notes and a temporary proof script: not part of the submission
+.firecrawl/
+docs/prd.md
+docs/scope.md
+docs/spec.md
+
+# Moved 3D graph models (kept locally in docs, excluded from git history)
+docs/models/
+docs/models-source/
+
+
+# Demo engine copied from @relate/relate-wasm by api/scripts/demo-build.ts and the Pages workflow
+demo/vendor/

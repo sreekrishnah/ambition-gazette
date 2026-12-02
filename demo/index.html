@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ambition Gazette Graph Demo</title>
+<meta name="description" content="Relate running in your browser (WebAssembly) over real news: which of your plan's assumptions is the news testing?">
+<style>
+  :root { --bg:#fbfaf7; --fg:#1d1d1b; --muted:#6b6a64; --line:#dcd9d0; --card:#fff; --accent:#0b5cad; --bad:#b42318; --good:#1a7f37; --warn:#9a6700; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#16161a; --fg:#ececea; --muted:#a2a19a; --line:#34343a; --card:#1e1e24; --accent:#6cb0ff; --bad:#ff8a80; --good:#5dd28a; --warn:#e3b341; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; } h2 { font-size: 1.1rem; margin: 0 0 8px; }
+  p { margin: 0 0 12px; } .muted { color: var(--muted); font-size: .9rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin: 16px 0; }
+  .controls { display:flex; flex-wrap:wrap; gap:16px; align-items:end; }
+  label { display:flex; flex-direction:column; gap:4px; font-size:.85rem; color:var(--muted); }
+  select, input { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg); max-width:100%; }
+  table { width:100%; border-collapse:collapse; font-size:.92rem; } th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  tr.pick { cursor:pointer; } tr.pick:hover, tr.pick:focus { background: color-mix(in srgb, var(--accent) 10%, transparent); outline:none; } tr.sel { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  .pill { display:inline-block; padding:1px 8px; border-radius:999px; border:1px solid currentColor; font-size:.8rem; white-space:nowrap; }
+  .under { color:var(--bad); } .holding { color:var(--good); } .unclear, .none { color:var(--warn); }
+  details { margin-top:10px; } summary { cursor:pointer; color:var(--accent); font-size:.85rem; }
+  pre { overflow:auto; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px; font-size:.8rem; }
+  a { color: var(--accent); } .err { color: var(--bad); }
+  .scroll { overflow-x:auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ambition Gazette: Relate in your browser</h1>
+  <p>Relate (Neo4j's embedded graph database) runs here as WebAssembly. The page rebuilds the graph in memory from <a href="graph.json">graph.json</a>, then answers every question below with a Cypher query on it. No server, no account, no key. Nothing you do leaves this page.</p>
+  <p class="muted" id="about">Loading the engine…</p>
+
+  <section class="card" aria-labelledby="h-verdict">
+    <h2 id="h-verdict">1. Which assumption is the news testing?</h2>
+    <p class="muted">Each plan rests on assumptions. News that tests one is linked to it with an effect (challenges or supports). The verdict is computed by the query, as of the date you choose: move it back and the later news disappears.</p>
+    <div class="controls">
+      <label>Plan <select id="plan"></select></label>
+      <label>Counting news up to <input id="asof" type="date"></label>
+    </div>
+    <div class="scroll"><table><thead><tr><th>Assumption</th><th>Challenged</th><th>Supported</th><th>Verdict</th></tr></thead><tbody id="verdicts"></tbody></table></div>
+    <details><summary>Cypher</summary><pre id="q-verdicts"></pre></details>
+  </section>
+
+  <section class="card" aria-labelledby="h-evidence">
+    <h2 id="h-evidence">2. The evidence behind it</h2>
+    <p class="muted" id="evidence-hint">Select an assumption above.</p>
+    <div class="scroll"><table><thead><tr><th>Date</th><th>Effect</th><th>Story and reason</th></tr></thead><tbody id="evidence"></tbody></table></div>
+    <details><summary>Cypher</summary><pre id="q-evidence"></pre></details>
+  </section>
+
+  <section class="card" aria-labelledby="h-whatif">
+    <h2 id="h-whatif">3. What if this changes?</h2>
+    <p class="muted">Pick a market factor and imagine it shifts. The query follows PROPAGATES_TO links up to two hops, multiplies their weights, and lists every plan assumption that sits on a factor it reaches, across all plans.</p>
+    <div class="controls"><label>Factor <select id="factor"></select></label></div>
+    <div class="scroll"><table><thead><tr><th>Plan</th><th>Assumption</th><th>Reached through</th><th>Strength</th></tr></thead><tbody id="whatif"></tbody></table></div>
+    <details><summary>Cypher</summary><pre id="q-whatif"></pre></details>
+  </section>
+
+  <section class="card">
+    <h2>What is real here</h2>
+    <p>The news is real: every story links to its original article, with the publisher and date the article carries. Which factors a story affects, and whether it tests an assumption, was judged by a language model; read those as machine judgements, not facts. The four plans are starter plans written for the demo, not live users. The full app (accounts, daily briefing, voice, actions) runs on the API in this repository; see the README.</p>
+    <p class="muted">Free-text search is off here because it needs an embedding model and a key. The Cypher shown is the same shape the app uses.</p>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
