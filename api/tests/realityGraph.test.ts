@@ -2,16 +2,8 @@ import fs from 'fs';
 import path from 'path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeRelate, initRelate, RelateService } from '../src/lib/relate';
-import {
-  findCrossAmbitionImpact,
-  findTenantAmbitionImpact,
-  getAnonymizedCrossFounderPulse,
-  seedRealityGraph,
-  resolveFounderByUserId,
-  SYNTHETIC_EVENT,
-  SYNTHETIC_BATTERY_EVENT,
-  SYNTHETIC_SOURCELESS_EVENT,
-} from '../src/services/realityGraph';
+import { findCrossAmbitionImpact, findTenantAmbitionImpact, getAnonymizedCrossFounderPulse, resolveFounderByUserId } from '../src/services/realityGraph';
+import { seedGraphFixture, FIXTURE_EVENT, FIXTURE_BATTERY_EVENT, FIXTURE_SOURCELESS_EVENT } from './fixtures/graphFixture';
 
 const TEST_DIR = path.resolve(__dirname, '../data/test-reality-graph-suite');
 
@@ -39,12 +31,12 @@ describe('Phase 1C & Phase 2: Reality Graph Schema, Seed Data & Traversal', () =
   });
 
   // 1. All expected node types can be created
-  it('1. creates all 7 expected node types with required properties including ownerUserId and isSynthetic', async () => {
-    await seedRealityGraph(relate);
+  it('1. creates all 7 expected node types with required properties including ownerUserId', async () => {
+    await seedGraphFixture(relate);
 
-    // Founder: id, ownerUserId, name, industry, isSynthetic
-    const founders = relate.query<{ id: string; ownerUserId: string; name: string; industry: string; isSynthetic: boolean }>(
-      'MATCH (f:Founder) RETURN f.id AS id, f.ownerUserId AS ownerUserId, f.name AS name, f.industry AS industry, f.isSynthetic AS isSynthetic'
+    // Founder: id, ownerUserId, name, industry
+    const founders = relate.query<{ id: string; ownerUserId: string; name: string; industry: string }>(
+      'MATCH (f:Founder) RETURN f.id AS id, f.ownerUserId AS ownerUserId, f.name AS name, f.industry AS industry'
     );
     expect(founders.length).toBe(5);
     for (const f of founders) {
@@ -52,12 +44,11 @@ describe('Phase 1C & Phase 2: Reality Graph Schema, Seed Data & Traversal', () =
       expect(f.ownerUserId).toBeDefined();
       expect(f.name).toBeDefined();
       expect(f.industry).toBeDefined();
-      expect(f.isSynthetic).toBe(true);
     }
 
-    // Ambition: id, title, horizon, priority, isSynthetic
-    const ambitions = relate.query<{ id: string; title: string; horizon: string; priority: number; isSynthetic: boolean }>(
-      'MATCH (a:Ambition) RETURN a.id AS id, a.title AS title, a.horizon AS horizon, a.priority AS priority, a.isSynthetic AS isSynthetic'
+    // Ambition: id, title, horizon, priority
+    const ambitions = relate.query<{ id: string; title: string; horizon: string; priority: number }>(
+      'MATCH (a:Ambition) RETURN a.id AS id, a.title AS title, a.horizon AS horizon, a.priority AS priority'
     );
     expect(ambitions.length).toBe(5);
     for (const a of ambitions) {
@@ -65,19 +56,17 @@ describe('Phase 1C & Phase 2: Reality Graph Schema, Seed Data & Traversal', () =
       expect(a.title).toBeDefined();
       expect(a.horizon).toBeDefined();
       expect(a.priority).toBeGreaterThanOrEqual(1);
-      expect(a.isSynthetic).toBe(true);
     }
 
-    // Assumption: id, statement, status, isSynthetic
-    const assumptions = relate.query<{ id: string; statement: string; status: string; isSynthetic: boolean }>(
-      'MATCH (assm:Assumption) RETURN assm.id AS id, assm.statement AS statement, assm.status AS status, assm.isSynthetic AS isSynthetic'
+    // Assumption: id, statement, status
+    const assumptions = relate.query<{ id: string; statement: string; status: string }>(
+      'MATCH (assm:Assumption) RETURN assm.id AS id, assm.statement AS statement, assm.status AS status'
     );
     expect(assumptions.length).toBe(8);
     for (const assm of assumptions) {
       expect(assm.id).toBeDefined();
       expect(assm.statement).toBeDefined();
       expect(assm.status).toBe('holding');
-      expect(assm.isSynthetic).toBe(true);
     }
 
     // MarketFactor: id, name, category
@@ -91,40 +80,37 @@ describe('Phase 1C & Phase 2: Reality Graph Schema, Seed Data & Traversal', () =
       expect(mf.category).toBeDefined();
     }
 
-    // Development: id, headline, publishedAt, evidenceTier, isSynthetic
-    const developments = relate.query<{ id: string; headline: string; publishedAt: string; evidenceTier: string; isSynthetic: boolean }>(
-      'MATCH (d:Development) RETURN d.id AS id, d.headline AS headline, d.publishedAt AS publishedAt, d.evidenceTier AS evidenceTier, d.isSynthetic AS isSynthetic'
+    // Development: id, headline, publishedAt, evidenceTier
+    const developments = relate.query<{ id: string; headline: string; publishedAt: string; evidenceTier: string }>(
+      'MATCH (d:Development) RETURN d.id AS id, d.headline AS headline, d.publishedAt AS publishedAt, d.evidenceTier AS evidenceTier'
     );
     expect(developments.length).toBe(3);
     for (const d of developments) {
       expect(d.id).toBeDefined();
-      expect(d.headline).toContain('[SYNTHETIC TEST EVENT]');
-      expect(d.evidenceTier).toBe('synthetic_test_fixture');
-      expect(d.isSynthetic).toBe(true);
+      expect(d.headline).toContain('[TEST FIXTURE]');
+      expect(d.evidenceTier).toBe('test_fixture');
     }
 
-    // Story: id, title, category, isSynthetic
-    const stories = relate.query<{ id: string; title: string; category: string; isSynthetic: boolean }>(
-      'MATCH (st:Story) RETURN st.id AS id, st.title AS title, st.category AS category, st.isSynthetic AS isSynthetic'
+    // Story: id, title, category
+    const stories = relate.query<{ id: string; title: string; category: string }>(
+      'MATCH (st:Story) RETURN st.id AS id, st.title AS title, st.category AS category'
     );
     expect(stories.length).toBe(3);
     for (const st of stories) {
-      expect(st.isSynthetic).toBe(true);
     }
 
-    // Source: id, publisher, url, publishedAt, isSynthetic
-    const sources = relate.query<{ id: string; publisher: string; url: string; publishedAt: string; isSynthetic: boolean }>(
-      'MATCH (s:Source) RETURN s.id AS id, s.publisher AS publisher, s.url AS url, s.publishedAt AS publishedAt, s.isSynthetic AS isSynthetic'
+    // Source: id, publisher, url, publishedAt
+    const sources = relate.query<{ id: string; publisher: string; url: string; publishedAt: string }>(
+      'MATCH (s:Source) RETURN s.id AS id, s.publisher AS publisher, s.url AS url, s.publishedAt AS publishedAt'
     );
     expect(sources.length).toBe(2);
     for (const s of sources) {
-      expect(s.isSynthetic).toBe(true);
     }
   });
 
   // 2. All expected relationship directions are correct
   it('2. verifies all canonical relationship directions strictly match specifications', async () => {
-    await seedRealityGraph(relate);
+    await seedGraphFixture(relate);
 
     // Founder -[:PURSUES]-> Ambition
     const pursues = relate.query('MATCH (f:Founder)-[:PURSUES]->(a:Ambition) RETURN count(*) AS cnt');
@@ -157,20 +143,20 @@ describe('Phase 1C & Phase 2: Reality Graph Schema, Seed Data & Traversal', () =
 
   // 3. One development can traverse to multiple ambitions through shared factors
   it('3. traverses from one world development to distinct founder ambitions via shared market factors', async () => {
-    await seedRealityGraph(relate);
+    await seedGraphFixture(relate);
 
-    const impacts = findCrossAmbitionImpact(SYNTHETIC_EVENT.development.id, relate);
+    const impacts = findCrossAmbitionImpact(FIXTURE_EVENT.development.id, relate);
     expect(impacts.length).toBeGreaterThanOrEqual(4);
 
     const reachedFounders = new Set(impacts.map((i) => i.founderId));
-    expect(reachedFounders.has('founder_synth_healthcare_01')).toBe(true);
-    expect(reachedFounders.has('founder_synth_saas_02')).toBe(true);
-    expect(reachedFounders.has('founder_synth_robotics_03')).toBe(true);
+    expect(reachedFounders.has('founder_fx_healthcare_01')).toBe(true);
+    expect(reachedFounders.has('founder_fx_saas_02')).toBe(true);
+    expect(reachedFounders.has('founder_fx_robotics_03')).toBe(true);
 
     // AI SaaS Founder reached via compute inference cost (propagated from packaging)
-    const saasImpact = impacts.find((i) => i.founderId === 'founder_synth_saas_02');
+    const saasImpact = impacts.find((i) => i.founderId === 'founder_fx_saas_02');
     expect(saasImpact?.affectedFactorId).toBe('mf_inference_compute_cost');
-    expect(saasImpact?.assumptionId).toBe('assm_synth_saas_tokens');
+    expect(saasImpact?.assumptionId).toBe('assm_fx_saas_tokens');
     expect(saasImpact?.impactType).toBe('propagated');
     expect(saasImpact?.propagationMechanism).toContain('Packaging shortages throttle');
     expect(saasImpact?.directConfidence).toBeCloseTo(0.94);
@@ -178,12 +164,12 @@ describe('Phase 1C & Phase 2: Reality Graph Schema, Seed Data & Traversal', () =
 
   // 4. A founder's private ambition data cannot be returned by an unrelated tenant's query
   it('4. enforces tenant isolation and privacy boundaries in Cypher queries', async () => {
-    await seedRealityGraph(relate);
+    await seedGraphFixture(relate);
 
     // Healthcare founder queries their impact
     const healthTenantImpact = findTenantAmbitionImpact(
-      'founder_synth_healthcare_01',
-      SYNTHETIC_EVENT.development.id,
+      'founder_fx_healthcare_01',
+      FIXTURE_EVENT.development.id,
       relate
     );
     expect(healthTenantImpact.length).toBe(1);
@@ -195,41 +181,19 @@ describe('Phase 1C & Phase 2: Reality Graph Schema, Seed Data & Traversal', () =
     expect(titles.some((t) => t.includes('Warehouse Logistics Fleet'))).toBe(false);
 
     // Resolving founder by userId
-    const resolved = resolveFounderByUserId('user_synth_healthcare_01', relate);
+    const resolved = resolveFounderByUserId('user_fx_healthcare_01', relate);
     expect(resolved).not.toBeNull();
-    expect(resolved?.id).toBe('founder_synth_healthcare_01');
+    expect(resolved?.id).toBe('founder_fx_healthcare_01');
 
     // Querying with non-existent user returns null
     const nonExistent = resolveFounderByUserId('user_unknown_999', relate);
     expect(nonExistent).toBeNull();
   });
 
-  // 5. Synthetic data is clearly identifiable
-  it('5. confirms all synthetic test nodes carry explicit synthetic markers', async () => {
-    await seedRealityGraph(relate);
-
-    const nonSyntheticFounders = relate.query(
-      'MATCH (f:Founder) WHERE f.isSynthetic IS NULL OR f.isSynthetic = false RETURN f'
-    );
-    expect(nonSyntheticFounders).toHaveLength(0);
-
-    const nonSyntheticDevelopments = relate.query(
-      'MATCH (d:Development) WHERE d.isSynthetic IS NULL OR d.isSynthetic = false RETURN d'
-    );
-    expect(nonSyntheticDevelopments).toHaveLength(0);
-
-    const syntheticDev = relate.query<{ headline: string; evidenceTier: string }>(
-      'MATCH (d:Development {id: $id}) RETURN d.headline AS headline, d.evidenceTier AS evidenceTier',
-      { id: SYNTHETIC_EVENT.development.id }
-    );
-    expect(syntheticDev[0].headline).toContain('[SYNTHETIC TEST EVENT]');
-    expect(syntheticDev[0].evidenceTier).toBe('synthetic_test_fixture');
-  });
-
   // 6. Re-running the seed operation is idempotent
   it('6. verifies seed execution is strictly idempotent with no duplicate nodes or relationships', async () => {
-    const summary1 = await seedRealityGraph(relate);
-    const summary2 = await seedRealityGraph(relate);
+    const summary1 = await seedGraphFixture(relate);
+    const summary2 = await seedGraphFixture(relate);
 
     expect(summary1.founders).toBe(5);
     expect(summary2.founders).toBe(5);
@@ -256,7 +220,7 @@ describe('Phase 1C & Phase 2: Reality Graph Schema, Seed Data & Traversal', () =
     // Session 1: Seed persistent store and close
     {
       const persistentRelate = initRelate({ dbPath: TEST_DIR });
-      await seedRealityGraph(persistentRelate);
+      await seedGraphFixture(persistentRelate);
       persistentRelate.checkpoint();
       closeRelate();
     }
@@ -268,7 +232,7 @@ describe('Phase 1C & Phase 2: Reality Graph Schema, Seed Data & Traversal', () =
       expect(health.ok).toBe(true);
       expect(health.nodeCount).toBeGreaterThanOrEqual(25);
 
-      const crossImpact = findCrossAmbitionImpact(SYNTHETIC_EVENT.development.id, restartedRelate);
+      const crossImpact = findCrossAmbitionImpact(FIXTURE_EVENT.development.id, restartedRelate);
       expect(crossImpact.length).toBeGreaterThanOrEqual(4);
 
       closeRelate();
@@ -277,12 +241,12 @@ describe('Phase 1C & Phase 2: Reality Graph Schema, Seed Data & Traversal', () =
 
   // 8. Attribute-level k-anonymity: rare industry suppressed (< 3), qualified industry included (>= 3)
   it('8. enforces attribute-level k-anonymity suppressing rare industries (<3) and retaining qualified cohorts (>=3)', async () => {
-    await seedRealityGraph(relate);
+    await seedGraphFixture(relate);
 
     // Packaging event hits 3 founders with 'Enterprise AI SaaS & Workflow Automation' (Founders 2, 4, 5)
     // and 1 founder with 'Industrial Robotics & Autonomous Logistics' (Founder 3),
     // and 1 founder with 'Digital Diagnostics & Clinical AI' (Founder 1).
-    const pulse = getAnonymizedCrossFounderPulse(SYNTHETIC_EVENT.development.id, relate);
+    const pulse = getAnonymizedCrossFounderPulse(FIXTURE_EVENT.development.id, relate);
     expect(pulse.suppressed).toBe(false);
     expect(pulse.peerCount).toBeGreaterThanOrEqual(3);
 
@@ -300,9 +264,9 @@ describe('Phase 1C & Phase 2: Reality Graph Schema, Seed Data & Traversal', () =
 
   // 9. Source-less development retains impacts with sourcePublisher: null
   it('9. retains cross and tenant ambition impacts for source-less developments without dropping paths', async () => {
-    await seedRealityGraph(relate);
+    await seedGraphFixture(relate);
 
-    const sourcelessDevId = SYNTHETIC_SOURCELESS_EVENT.development.id;
+    const sourcelessDevId = FIXTURE_SOURCELESS_EVENT.development.id;
     const crossImpacts = findCrossAmbitionImpact(sourcelessDevId, relate);
     expect(crossImpacts.length).toBeGreaterThanOrEqual(1);
 
@@ -312,7 +276,7 @@ describe('Phase 1C & Phase 2: Reality Graph Schema, Seed Data & Traversal', () =
       expect(impact.developmentHeadline).toContain('Regional Power Utility Approves');
     }
 
-    const tenantImpacts = findTenantAmbitionImpact('founder_synth_saas_02', sourcelessDevId, relate);
+    const tenantImpacts = findTenantAmbitionImpact('founder_fx_saas_02', sourcelessDevId, relate);
     expect(tenantImpacts.length).toBeGreaterThanOrEqual(1);
     expect(tenantImpacts[0].sourcePublisher).toBeNull();
     expect(tenantImpacts[0].sourceUrl).toBeNull();

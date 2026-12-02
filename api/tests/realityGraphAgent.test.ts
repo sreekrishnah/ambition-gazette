@@ -1,11 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { initRelate, RelateService } from '../src/lib/relate';
-import {
-  seedRealityGraph,
-  SYNTHETIC_EVENT,
-  SYNTHETIC_SOURCELESS_EVENT,
-  getAnonymizedCrossFounderPulse,
-} from '../src/services/realityGraph';
+import { getAnonymizedCrossFounderPulse } from '../src/services/realityGraph';
+import { seedGraphFixture, FIXTURE_EVENT, FIXTURE_SOURCELESS_EVENT } from './fixtures/graphFixture';
 import {
   getUserAmbitionImpacts,
   getDevelopmentEvidence,
@@ -21,16 +17,16 @@ describe('Phase 3: Reality Graph Agent & Bidi Live Voice Verification', () => {
 
   beforeEach(async () => {
     relate = initRelate({ dbPath: ':memory:' });
-    await seedRealityGraph(relate);
+    await seedGraphFixture(relate);
   });
 
   // 1. Attribute-level k-anonymity (rare industry suppressed, qualified industry included)
   it('1. enforces attribute-level k-anonymity suppressing rare industries and retaining qualified ones', () => {
-    const pulseResult = getCrossFounderPulse('user_synth_healthcare_01', SYNTHETIC_EVENT.development.id, relate);
+    const pulseResult = getCrossFounderPulse('user_fx_healthcare_01', FIXTURE_EVENT.development.id, relate);
     expect(pulseResult.kAnonymityPassed).toBe(true);
     expect(pulseResult.affectedFoundersCount).toBeGreaterThanOrEqual(3);
 
-    // Enterprise AI SaaS has 3 founders (found_synth_saas_02, found_synth_data_04, found_synth_fintech_05)
+    // Enterprise AI SaaS has 3 founders (found_fx_saas_02, found_fx_data_04, found_fx_fintech_05)
     expect(pulseResult.affectedIndustries).toContain('Enterprise AI SaaS & Workflow Automation');
 
     // Robotics (1 founder) and Healthcare (1 founder) must be suppressed because count < 3
@@ -40,7 +36,7 @@ describe('Phase 3: Reality Graph Agent & Bidi Live Voice Verification', () => {
 
   // 2. Source-less development retains impacts (sourcePublisher: null)
   it('2. retains graph impacts for source-less developments with sourcePublisher as null', () => {
-    const impacts = getUserAmbitionImpacts('user_synth_saas_02', SYNTHETIC_SOURCELESS_EVENT.development.id, relate);
+    const impacts = getUserAmbitionImpacts('user_fx_saas_02', FIXTURE_SOURCELESS_EVENT.development.id, relate);
     expect(impacts.totalImpacts).toBeGreaterThanOrEqual(1);
 
     const first = impacts.impacts[0];
@@ -62,12 +58,12 @@ describe('Phase 3: Reality Graph Agent & Bidi Live Voice Verification', () => {
   // 4. Tenant-scoped ambition impact tool
   it('4. strictly scopes ambition impacts to the authenticated tenant user', () => {
     // Healthcare founder
-    const healthResult = getUserAmbitionImpacts('user_synth_healthcare_01', SYNTHETIC_EVENT.development.id, relate);
+    const healthResult = getUserAmbitionImpacts('user_fx_healthcare_01', FIXTURE_EVENT.development.id, relate);
     expect(healthResult.impactCount).toBe(1);
     expect(healthResult.impacts[0].ambitionTitle).toContain('Clinical Diagnostic AI');
 
     // SaaS founder
-    const saasResult = getUserAmbitionImpacts('user_synth_saas_02', SYNTHETIC_EVENT.development.id, relate);
+    const saasResult = getUserAmbitionImpacts('user_fx_saas_02', FIXTURE_EVENT.development.id, relate);
     expect(saasResult.impactCount).toBe(1);
     expect(saasResult.impacts[0].ambitionTitle).toContain('Autonomous Agent Platform');
 
@@ -78,16 +74,16 @@ describe('Phase 3: Reality Graph Agent & Bidi Live Voice Verification', () => {
 
   // 5. Cross-tenant assumption access rejection
   it('5. rejects unauthorized cross-tenant assumption access requests', () => {
-    // Assumption belongs to user_synth_healthcare_01
-    const healthAssmId = 'assm_synth_health_compute';
+    // Assumption belongs to user_fx_healthcare_01
+    const healthAssmId = 'assm_fx_health_compute';
 
-    // Attempting to access from another user (user_synth_saas_02) must throw NOT_FOUND / PERMISSION_DENIED
+    // Attempting to access from another user (user_fx_saas_02) must throw NOT_FOUND / PERMISSION_DENIED
     expect(() => {
-      getAssumptionContext('user_synth_saas_02', healthAssmId, relate);
+      getAssumptionContext('user_fx_saas_02', healthAssmId, relate);
     }).toThrow(/owned by your founder profile/);
 
     // Authorized access works
-    const authorized = getAssumptionContext('user_synth_healthcare_01', healthAssmId, relate);
+    const authorized = getAssumptionContext('user_fx_healthcare_01', healthAssmId, relate);
     expect(authorized.assumption.id).toBe(healthAssmId);
     expect(authorized.assumption.status).toBe('holding');
     expect(authorized.assumption.statement).toContain('medical imaging inference costs');
@@ -95,38 +91,23 @@ describe('Phase 3: Reality Graph Agent & Bidi Live Voice Verification', () => {
 
   // 6. Correct evidence and provenance returned by tools
   it('6. returns complete provenance, evidence tier, and confidence metrics from tools', () => {
-    const evidence = getDevelopmentEvidence(SYNTHETIC_EVENT.development.id, relate);
-    expect(evidence.id).toBe(SYNTHETIC_EVENT.development.id);
+    const evidence = getDevelopmentEvidence(FIXTURE_EVENT.development.id, relate);
+    expect(evidence.id).toBe(FIXTURE_EVENT.development.id);
     expect(evidence.headline).toContain('Tier-1 Foundry Suspends Next-Gen Packaging Shipments');
-    expect(evidence.evidenceTier).toBe('synthetic_test_fixture');
+    expect(evidence.evidenceTier).toBe('test_fixture');
     expect(evidence.sources.length).toBeGreaterThanOrEqual(1);
     expect(evidence.sources[0].publisher).toContain('Global Technology Verification Wire');
-    expect(evidence.sources[0].url).toContain('synthetic.ambitiongazette.internal');
+    expect(evidence.sources[0].url).toContain('fixture.example');
     expect(evidence.affectedMarketFactors[0].name).toContain('Advanced Semiconductor');
     expect(evidence.affectedMarketFactors[0].confidence).toBeCloseTo(0.94);
-  });
-
-  // 7. Synthetic data clearly labeled
-  it('7. clearly identifies synthetic fixtures with isSynthetic markers and synthetic evidence tiers', () => {
-    const pathResult = explainImpactPath(
-      'user_synth_saas_02',
-      SYNTHETIC_EVENT.development.id,
-      'amb_synth_saas_02',
-      relate
-    );
-
-    expect(pathResult.isSynthetic).toBe(true);
-    expect(pathResult.development.isSynthetic).toBe(true);
-    expect(pathResult.ambition.isSynthetic).toBe(true);
-    expect(pathResult.development.headline).toContain('[SYNTHETIC TEST EVENT]');
   });
 
   // 8. Agent tool selection and tool-result grounding
   it('8. generates grounded explanations and action recommendations based on graph paths', () => {
     const pathResult = explainImpactPath(
-      'user_synth_saas_02',
-      SYNTHETIC_EVENT.development.id,
-      'amb_synth_saas_02',
+      'user_fx_saas_02',
+      FIXTURE_EVENT.development.id,
+      'amb_fx_saas_02',
       relate
     );
 
@@ -144,7 +125,7 @@ describe('Phase 3: Reality Graph Agent & Bidi Live Voice Verification', () => {
 
     // Calling a tool with invalid or non-existent IDs returns { ok: false, error: ... }
     // which prevents unhandled exceptions from terminating the live voice session
-    const errRes = (await executeTool('user_synth_saas_02', refs, 'get_assumption_context', {
+    const errRes = (await executeTool('user_fx_saas_02', refs, 'get_assumption_context', {
       assumption_id: 'non_existent_assm_id',
     })) as any;
 
@@ -153,7 +134,7 @@ describe('Phase 3: Reality Graph Agent & Bidi Live Voice Verification', () => {
 
     // Verify calling unknown tool throws safe validation error
     await expect(
-      executeTool('user_synth_saas_02', refs, 'non_existent_tool' as any, {})
+      executeTool('user_fx_saas_02', refs, 'non_existent_tool' as any, {})
     ).rejects.toThrow();
   });
 
@@ -170,10 +151,10 @@ describe('Phase 3: Reality Graph Agent & Bidi Live Voice Verification', () => {
     // Test executeTool directly for get_user_ambition_impacts
     const refs = new SessionRefs();
     const result = (await executeTool(
-      'user_synth_healthcare_01',
+      'user_fx_healthcare_01',
       refs,
       'get_user_ambition_impacts',
-      { development_id: SYNTHETIC_EVENT.development.id }
+      { development_id: FIXTURE_EVENT.development.id }
     )) as any;
 
     expect(result).toBeDefined();

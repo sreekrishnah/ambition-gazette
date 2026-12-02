@@ -83,7 +83,7 @@ export function writeActions(tx: Tx, actions: ActionRow[], backing: Backing, own
        SET x.title = $title, x.status = $status, x.priority = $priority, x.dueAt = $due, x.reviewAt = $review, x.createdAt = $created,
            x.updatedAt = $updated, x.resolvedAt = $resolved, x.version = $version, x.expectedOutcome = $outcome, x.rationale = $rationale,
            x.idempotencyKey = $idem, x.fingerprint = $fp, x.ownerUserId = $owner, x.ambitionId = $aid, x.assumptionId = $sid, x.developmentId = $did,
-           x.acceptedAt = $accepted, x.resolutionReason = $reason, x.backing = $backing, x.isSynthetic = false`,
+           x.acceptedAt = $accepted, x.resolutionReason = $reason, x.backing = $backing`,
       {
         id, title: x.title, status: x.status, priority: x.priority, due: x.due_at ?? '', review: x.review_at ?? '', created: x.created_at,
         updated: x.updated_at ?? x.created_at, resolved: x.resolved_at ?? '', version: x.version ?? 1, outcome: x.expected_outcome ?? '', rationale: x.rationale ?? '',
@@ -126,7 +126,7 @@ export function reconcileAmbitions(tx: Tx, rows: AmbitionRow[], ownerUserId: str
       `MATCH (f:Founder {id: $fid})
        MERGE (a:Ambition {id: $id})
        SET a.title = $title, a.description = $description, a.horizon = $horizon, a.geography = $geography, a.status = $status, a.priorityRank = $rank,
-           a.priority = 'normal', a.createdAt = $created, a.updatedAt = $updated, a.ownerUserId = $owner, a.backing = 'synced', a.isSynthetic = false
+           a.priority = 'normal', a.createdAt = $created, a.updatedAt = $updated, a.ownerUserId = $owner, a.backing = 'synced'
        MERGE (f)-[:PURSUES]->(a)`,
       {
         fid: founderId, id: `amb_${x.id}`, title: x.title, description: x.description ?? '', horizon: x.horizon ?? '', geography: x.geography ?? '', status: x.status ?? 'active',
@@ -150,7 +150,7 @@ export function reconcileAssumptions(tx: Tx, rows: AssumptionRow[], ownerUserId:
     tx.query(
       `MERGE (x:Assumption {id: $id})
        SET x.statement = $statement, x.status = $status, x.challengedByDevelopmentId = $cdev, x.challengedAt = $cat, x.challengeReason = $creason,
-           x.decidedAt = $decided, x.createdAt = $created, x.updatedAt = $updated, x.ownerUserId = $owner, x.ambitionId = $aid, x.backing = 'synced', x.isSynthetic = false`,
+           x.decidedAt = $decided, x.createdAt = $created, x.updatedAt = $updated, x.ownerUserId = $owner, x.ambitionId = $aid, x.backing = 'synced'`,
       {
         id: `assm_${x.id}`, statement: x.statement, status: x.status, cdev: x.challenged_by_development_id ?? '', cat: x.challenged_at ?? '', creason: x.challenge_reason ?? '',
         decided: x.decided_at ?? '', created: x.created_at ?? '', updated: x.updated_at ?? '', owner: ownerUserId, aid: x.ambition_id,
@@ -170,13 +170,13 @@ export function writeUserGraph(relate: RelateService, input: SyncInput): SyncSum
   relate.transaction((tx) => {
     tx.query(
       `MERGE (f:Founder {id: $fid})
-       SET f.ownerUserId = $userId, f.name = $name, f.industry = 'Your plan', f.isSynthetic = false`,
+       SET f.ownerUserId = $userId, f.name = $name, f.industry = 'Your plan'`,
       { fid, userId: input.userId, name: input.name }
     );
     reconcileAmbitions(tx, input.ambitions, input.userId, fid);
     reconcileAssumptions(tx, input.assumptions, input.userId);
     for (const st of input.stories) {
-      tx.query(`MERGE (st:Story {id: $id}) SET st.title = $title, st.category = $category, st.isSynthetic = false`, {
+      tx.query(`MERGE (st:Story {id: $id}) SET st.title = $title, st.category = $category`, {
         id: `story_${st.id}`, title: st.title, category: st.category ?? '',
       });
     }
@@ -184,7 +184,7 @@ export function writeUserGraph(relate: RelateService, input: SyncInput): SyncSum
       const id = `dev_${d.id}`;
       tx.query(
         `MERGE (d:Development {id: $id})
-         SET d.headline = $headline, d.summary = $summary, d.publishedAt = $at, d.evidenceTier = $tier, d.isSynthetic = false`,
+         SET d.headline = $headline, d.summary = $summary, d.publishedAt = $at, d.evidenceTier = $tier`,
         { id, headline: d.headline, summary: d.summary ?? '', at: d.occurred_at ?? '', tier: d.evidence_strength ?? 'unrated' }
       );
       const vec = parseVector(d.embedding);
@@ -197,7 +197,7 @@ export function writeUserGraph(relate: RelateService, input: SyncInput): SyncSum
       if (n >= MAX_SOURCES_PER_DEVELOPMENT) continue;
       perDev.set(src.development_id, n + 1);
       const sid = `src_${hash(src.url)}`;
-      tx.query(`MERGE (s:Source {id: $id}) SET s.publisher = $publisher, s.url = $url, s.publishedAt = $at, s.isSynthetic = false`, {
+      tx.query(`MERGE (s:Source {id: $id}) SET s.publisher = $publisher, s.url = $url, s.publishedAt = $at`, {
         id: sid, publisher: src.publisher ?? 'Unknown publisher', url: src.url, at: src.published_at ?? '',
       });
       tx.query(`MATCH (d:Development {id: $did}), (s:Source {id: $sid}) MERGE (d)-[:CITED_BY]->(s)`, { did: `dev_${src.development_id}`, sid });

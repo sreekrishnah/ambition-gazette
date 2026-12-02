@@ -8,3 +8,4 @@ CREATE CONSTRAINT `founder_id_unique` FOR (n:`Founder`) REQUIRE (n.`id`) IS UNIQ
 CREATE CONSTRAINT `marketfactor_id_unique` FOR (n:`MarketFactor`) REQUIRE (n.`id`) IS UNIQUE;
 CREATE CONSTRAINT `source_id_unique` FOR (n:`Source`) REQUIRE (n.`id`) IS UNIQUE;
 CREATE CONSTRAINT `story_id_unique` FOR (n:`Story`) REQUIRE (n.`id`) IS UNIQUE;
+CREATE CONSTRAINT `suggestion_id_unique` FOR (n:`Suggestion`) REQUIRE (n.`id`) IS UNIQUE;

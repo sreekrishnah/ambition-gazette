@@ -104,7 +104,7 @@ export function unaddressedPressure(relate: RelateService, founderId: string): P
 export interface GraphAction { id: string; title: string; status: string; priority: string; dueAt: string; reviewAt: string; createdAt: string }
 
 /** Every action by the assumption it addresses (graph ids, `assm_` prefix kept). */
-export function actionsByAssumption(relate: RelateService, founderId: string): Map<string, GraphAction[]> {
+export function actionsByAssumption(relate: Pick<RelateService, 'query'>, founderId: string): Map<string, GraphAction[]> {
   const rows = relate.query<GraphAction & { assumptionId: string }>(
     `MATCH (:Founder {id: $fid})-[:PURSUES]->(:Ambition)-[:HAS_ACTION]->(x:Action)-[:ADDRESSES]->(s:Assumption)
      RETURN s.id AS assumptionId, x.id AS id, x.title AS title, x.status AS status, x.priority AS priority, x.dueAt AS dueAt, x.reviewAt AS reviewAt, x.createdAt AS createdAt

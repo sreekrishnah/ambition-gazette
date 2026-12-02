@@ -14,11 +14,7 @@ import { signToken } from '../src/lib/tokens';
 import { env } from '../src/config/env';
 import graphRouter from '../src/routes/graph';
 import { errorHandler, notFound } from '../src/http/middleware';
-import {
-  seedRealityGraph,
-  SYNTHETIC_EVENT,
-  SYNTHETIC_BATTERY_EVENT,
-} from '../src/services/realityGraph';
+import { seedGraphFixture, FIXTURE_EVENT, FIXTURE_BATTERY_EVENT } from './fixtures/graphFixture';
 
 const TEST_DB_DIR = path.resolve(__dirname, '../data/test-explorer-store');
 
@@ -41,7 +37,7 @@ describe('Phase 4: Reality Graph Explorer Endpoints', () => {
   beforeAll(async () => {
     cleanupTestDir();
     relate = initRelate({ dbPath: TEST_DB_DIR });
-    await seedRealityGraph(relate);
+    await seedGraphFixture(relate);
 
     const app = express();
     app.use(express.json());
@@ -83,7 +79,7 @@ describe('Phase 4: Reality Graph Explorer Endpoints', () => {
 
     it('returns full 3D reality graph payload for authenticated founder Vikram Patel', async () => {
       const res = await fetch(`${baseUrl}/api/graph/my-reality`, {
-        headers: authHeader('user_synth_robotics_03'),
+        headers: authHeader('user_fx_robotics_03'),
       });
 
       expect(res.status).toBe(200);
@@ -93,7 +89,7 @@ describe('Phase 4: Reality Graph Explorer Endpoints', () => {
 
       const { graph } = data;
       expect(graph.mode).toBe('my_reality');
-      expect(graph.founderId).toBe('founder_synth_robotics_03');
+      expect(graph.founderId).toBe('founder_fx_robotics_03');
       expect(graph.founderName).toContain('Vikram Patel');
 
       // Nodes check
@@ -104,7 +100,7 @@ describe('Phase 4: Reality Graph Explorer Endpoints', () => {
       expect(nodeTypes.has('market_factor')).toBe(true);
       expect(nodeTypes.has('development')).toBe(true);
 
-      const founderNode = graph.nodes.find((n: { id: string }) => n.id === 'founder_synth_robotics_03');
+      const founderNode = graph.nodes.find((n: { id: string }) => n.id === 'founder_fx_robotics_03');
       expect(founderNode).toBeDefined();
       expect(founderNode.label).toContain('Vikram Patel');
 
@@ -130,13 +126,13 @@ describe('Phase 4: Reality Graph Explorer Endpoints', () => {
 
     it('enforces tenant isolation: Alex Chen sees only Chen ambitions, not Patel ambitions', async () => {
       const res = await fetch(`${baseUrl}/api/graph/my-reality`, {
-        headers: authHeader('user_synth_saas_02'),
+        headers: authHeader('user_fx_saas_02'),
       });
 
       expect(res.status).toBe(200);
       const data = (await res.json()) as any;
       expect(data.success).toBe(true);
-      expect(data.graph.founderId).toBe('founder_synth_saas_02');
+      expect(data.graph.founderId).toBe('founder_fx_saas_02');
       expect(data.graph.founderName).toContain('Alex Chen');
 
       const ambitionTitles = data.graph.nodes
@@ -150,30 +146,30 @@ describe('Phase 4: Reality Graph Explorer Endpoints', () => {
 
   describe('GET /api/graph/event-impact/:developmentId', () => {
     it('returns 401 when unauthenticated', async () => {
-      const res = await fetch(`${baseUrl}/api/graph/event-impact/${SYNTHETIC_EVENT.development.id}`);
+      const res = await fetch(`${baseUrl}/api/graph/event-impact/${FIXTURE_EVENT.development.id}`);
       expect(res.status).toBe(401);
     });
 
     it('returns 404 for unknown development', async () => {
       const res = await fetch(`${baseUrl}/api/graph/event-impact/non_existent_dev_999`, {
-        headers: authHeader('user_synth_robotics_03'),
+        headers: authHeader('user_fx_robotics_03'),
       });
       expect(res.status).toBe(404);
     });
 
     it('returns focused causal impact graph via path param', async () => {
-      const res = await fetch(`${baseUrl}/api/graph/event-impact/${SYNTHETIC_EVENT.development.id}`, {
-        headers: authHeader('user_synth_robotics_03'),
+      const res = await fetch(`${baseUrl}/api/graph/event-impact/${FIXTURE_EVENT.development.id}`, {
+        headers: authHeader('user_fx_robotics_03'),
       });
 
       expect(res.status).toBe(200);
       const data = (await res.json()) as any;
       expect(data.success).toBe(true);
       expect(data.graph.mode).toBe('event_impact');
-      expect(data.graph.selectedDevelopmentId).toBe(SYNTHETIC_EVENT.development.id);
+      expect(data.graph.selectedDevelopmentId).toBe(FIXTURE_EVENT.development.id);
 
       // Verify the origin development node exists
-      const devNode = data.graph.nodes.find((n: { id: string }) => n.id === SYNTHETIC_EVENT.development.id);
+      const devNode = data.graph.nodes.find((n: { id: string }) => n.id === FIXTURE_EVENT.development.id);
       expect(devNode).toBeDefined();
       expect(devNode.type).toBe('development');
 
@@ -187,14 +183,14 @@ describe('Phase 4: Reality Graph Explorer Endpoints', () => {
     });
 
     it('also supports query parameter ?developmentId=...', async () => {
-      const res = await fetch(`${baseUrl}/api/graph/event-impact?developmentId=${SYNTHETIC_BATTERY_EVENT.development.id}`, {
-        headers: authHeader('user_synth_robotics_03'),
+      const res = await fetch(`${baseUrl}/api/graph/event-impact?developmentId=${FIXTURE_BATTERY_EVENT.development.id}`, {
+        headers: authHeader('user_fx_robotics_03'),
       });
 
       expect(res.status).toBe(200);
       const data = (await res.json()) as any;
       expect(data.success).toBe(true);
-      expect(data.graph.selectedDevelopmentId).toBe(SYNTHETIC_BATTERY_EVENT.development.id);
+      expect(data.graph.selectedDevelopmentId).toBe(FIXTURE_BATTERY_EVENT.development.id);
     });
   });
 });

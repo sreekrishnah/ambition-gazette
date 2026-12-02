@@ -5,628 +5,14 @@ export type EvidenceTier =
   | 'verified_fact'
   | 'direct_evidence'
   | 'inferred_consequence'
-  | 'synthetic_test_fixture';
+  | 'test_fixture';
 
-export interface SeedGraphSummary {
-  founders: number;
-  ambitions: number;
-  assumptions: number;
-  marketFactors: number;
-  developments: number;
-  stories: number;
-  sources: number;
-  relationships: number;
-}
-
-export interface SyntheticFounderSeed {
-  id: string;
-  ownerUserId: string; // Canonical application user ownership mapping
-  name: string;
-  industry: string;
-  isSynthetic: boolean;
-  ambition: {
-    id: string;
-    title: string;
-    horizon: string;
-    priority: number;
-    isSynthetic: boolean;
-    assumptions: Array<{
-      id: string;
-      statement: string;
-      status: 'holding' | 'watch' | 'challenged';
-      isSynthetic: boolean;
-      coveredFactorIds: string[];
-    }>;
-  };
-}
-
-export interface SyntheticMarketFactorSeed {
-  id: string;
-  name: string;
-  category: string;
-  propagatesTo?: Array<{
-    targetFactorId: string;
-    mechanism: string;
-    weight: number;
-    evidenceTier: EvidenceTier;
-  }>;
-}
-
-export interface SyntheticEventSeed {
-  story: {
-    id: string;
-    title: string;
-    category: string;
-    isSynthetic: boolean;
-  };
-  source: {
-    id: string;
-    publisher: string;
-    url: string;
-    publishedAt: string;
-    isSynthetic: boolean;
-  };
-  development: {
-    id: string;
-    headline: string;
-    publishedAt: string;
-    evidenceTier: EvidenceTier;
-    isSynthetic: boolean;
-    affects: Array<{
-      marketFactorId: string;
-      mechanism: string;
-      confidence: number;
-      evidenceTier: EvidenceTier;
-      effect?: 'challenges' | 'supports' | 'opportunity' | string;
-    }>;
-  };
-}
-
-/**
- * 5 Distinct Synthetic Founder Profiles with explicit user ownership
- * 1. Healthcare AI Founder (depends on data governance + inference compute cost)
- * 2. Enterprise AI SaaS Founder (depends on inference compute cost + cloud infra capacity)
- * 3. Industrial Robotics Founder (depends on edge semiconductor hardware supply + battery tariffs)
- * 4. FinTech Autonomous Trading AI Founder (depends on inference compute cost + cloud infra capacity)
- * 5. Autonomous Legal Tech AI Founder (depends on inference compute cost + cloud infra capacity)
- *
- * All synthetic nodes are explicitly tagged with `isSynthetic: true`.
- */
-export const SYNTHETIC_FOUNDERS: SyntheticFounderSeed[] = [
-  {
-    id: 'founder_synth_healthcare_01',
-    ownerUserId: 'user_synth_healthcare_01',
-    name: 'Dr. Meera Rao (Synthetic)',
-    industry: 'Healthcare AI & Clinical Diagnostics',
-    isSynthetic: true,
-    ambition: {
-      id: 'amb_synth_healthcare_01',
-      title: 'Deploy Clinical Diagnostic AI across 200 Hospital Networks',
-      horizon: '24m',
-      priority: 1,
-      isSynthetic: true,
-      assumptions: [
-        {
-          id: 'assm_synth_health_data',
-          statement: 'Hospital cloud data governance policies allow secure federated inference APIs',
-          status: 'holding',
-          isSynthetic: true,
-          coveredFactorIds: ['mf_healthcare_data_governance'],
-        },
-        {
-          id: 'assm_synth_health_compute',
-          statement: 'High-throughput medical imaging inference costs stay under $0.05 per scan',
-          status: 'holding',
-          isSynthetic: true,
-          coveredFactorIds: ['mf_inference_compute_cost'],
-        },
-      ],
-    },
-  },
-  {
-    id: 'founder_synth_saas_02',
-    ownerUserId: 'user_synth_saas_02',
-    name: 'Alex Chen (Synthetic)',
-    industry: 'Enterprise AI SaaS & Workflow Automation',
-    isSynthetic: true,
-    ambition: {
-      id: 'amb_synth_saas_02',
-      title: 'Scale Enterprise Autonomous Agent Platform to 500k Active Workflows',
-      horizon: '12m',
-      priority: 1,
-      isSynthetic: true,
-      assumptions: [
-        {
-          id: 'assm_synth_saas_tokens',
-          statement: 'Large-model token inference costs drop by at least 30% annually',
-          status: 'holding',
-          isSynthetic: true,
-          coveredFactorIds: ['mf_inference_compute_cost'],
-        },
-        {
-          id: 'assm_synth_saas_infra',
-          statement: 'Hyperscaler cloud infrastructure capacity remains unconstrained with sub-50ms latency',
-          status: 'holding',
-          isSynthetic: true,
-          coveredFactorIds: ['mf_cloud_infra_capacity'],
-        },
-      ],
-    },
-  },
-  {
-    id: 'founder_synth_robotics_03',
-    ownerUserId: 'user_synth_robotics_03',
-    name: 'Vikram Patel (Synthetic)',
-    industry: 'Industrial Robotics & Autonomous Logistics',
-    isSynthetic: true,
-    ambition: {
-      id: 'amb_synth_robotics_03',
-      title: 'Commercialize Autonomous Warehouse Logistics Fleet to 100 Fulfillment Centers',
-      horizon: '18m',
-      priority: 2,
-      isSynthetic: true,
-      assumptions: [
-        {
-          id: 'assm_synth_robotics_chips',
-          statement: 'Edge AI accelerator chips maintain predictable 6-week delivery lead times',
-          status: 'holding',
-          isSynthetic: true,
-          coveredFactorIds: ['mf_semiconductor_edge_supply'],
-        },
-        {
-          id: 'assm_synth_robotics_battery',
-          statement: 'Lithium battery cell import tariffs and supply chains remain stable',
-          status: 'holding',
-          isSynthetic: true,
-          coveredFactorIds: ['mf_battery_import_tariff'],
-        },
-      ],
-    },
-  },
-  {
-    id: 'founder_synth_fintech_04',
-    ownerUserId: 'user_synth_fintech_04',
-    name: 'Siddharth Varma (Synthetic)',
-    industry: 'Enterprise AI SaaS & Workflow Automation',
-    isSynthetic: true,
-    ambition: {
-      id: 'amb_synth_fintech_04',
-      title: 'Deploy Ultra-Low-Latency Autonomous Hedging Across 12 Exchanges',
-      horizon: '12m',
-      priority: 1,
-      isSynthetic: true,
-      assumptions: [
-        {
-          id: 'assm_synth_fintech_compute',
-          statement: 'Sub-millisecond inference hosting costs remain predictable under burst volume',
-          status: 'holding',
-          isSynthetic: true,
-          coveredFactorIds: ['mf_inference_compute_cost'],
-        },
-      ],
-    },
-  },
-  {
-    id: 'founder_synth_legal_05',
-    ownerUserId: 'user_synth_legal_05',
-    name: 'Sarah Jenkins (Synthetic)',
-    industry: 'Enterprise AI SaaS & Workflow Automation',
-    isSynthetic: true,
-    ambition: {
-      id: 'amb_synth_legal_05',
-      title: 'Automate Global Regulatory Cross-Jurisdiction Briefs for 50 Enterprise Legal Teams',
-      horizon: '18m',
-      priority: 1,
-      isSynthetic: true,
-      assumptions: [
-        {
-          id: 'assm_synth_legal_compute',
-          statement: 'Long-context reasoning inference pricing permits sustained continuous legal analysis',
-          status: 'holding',
-          isSynthetic: true,
-          coveredFactorIds: ['mf_inference_compute_cost'],
-        },
-      ],
-    },
-  },
-];
-
-export const SYNTHETIC_MARKET_FACTORS: SyntheticMarketFactorSeed[] = [
-  {
-    id: 'mf_healthcare_data_governance',
-    name: 'Healthcare Clinical Data Governance & Privacy Regulations',
-    category: 'regulation',
-  },
-  {
-    id: 'mf_cloud_infra_capacity',
-    name: 'Hyperscaler Datacenter Capacity & Power Availability',
-    category: 'infrastructure',
-  },
-  {
-    id: 'mf_battery_import_tariff',
-    name: 'Lithium Battery Cell Import Tariffs & Supply Chain',
-    category: 'raw_materials',
-  },
-  {
-    id: 'mf_inference_compute_cost',
-    name: 'Cloud Inference GPU Rental & Compute Cost',
-    category: 'compute_cost',
-  },
-  {
-    id: 'mf_semiconductor_edge_supply',
-    name: 'Edge AI Semiconductor & Hardware Controller Supply',
-    category: 'hardware_supply',
-  },
-  {
-    id: 'mf_advanced_packaging_foundry',
-    name: 'Advanced Semiconductor Foundry & CoWoS Packaging Capacity',
-    category: 'semiconductor_manufacturing',
-    propagatesTo: [
-      {
-        targetFactorId: 'mf_inference_compute_cost',
-        mechanism: 'Packaging shortages throttle server GPU production, inflating inference compute prices',
-        weight: 0.88,
-        evidenceTier: 'inferred_consequence',
-      },
-      {
-        targetFactorId: 'mf_semiconductor_edge_supply',
-        mechanism: 'Wafer substrate allocation shifts away from industrial edge controllers to priority clients',
-        weight: 0.82,
-        evidenceTier: 'inferred_consequence',
-      },
-    ],
-  },
-];
-
-/**
- * Event 1: High-impact semiconductor packaging halt.
- * Multi-hop propagation reaching compute cost and edge hardware.
- * Reaches 4 distinct peer founders (cohort size >= 3, unsuppressed).
- */
-export const SYNTHETIC_EVENT: SyntheticEventSeed = {
-  story: {
-    id: 'story_synth_semiconductor_packaging',
-    title: 'Global Advanced Semiconductor Packaging & Substrate Constraints',
-    category: 'technology',
-    isSynthetic: true,
-  },
-  source: {
-    id: 'src_synth_verification_wire',
-    publisher: 'Global Technology Verification Wire (Synthetic Test Benchmark)',
-    url: 'https://synthetic.ambitiongazette.internal/provenance/semiconductor-packaging-alert',
-    publishedAt: '2026-11-22T08:00:00Z',
-    isSynthetic: true,
-  },
-  development: {
-    id: 'dev_synth_foundry_packaging_halt',
-    headline: '[SYNTHETIC TEST EVENT] Tier-1 Foundry Suspends Next-Gen Packaging Shipments Due to Substrate Defect',
-    publishedAt: '2026-11-22T09:30:00Z',
-    evidenceTier: 'synthetic_test_fixture',
-    isSynthetic: true,
-    affects: [
-      {
-        marketFactorId: 'mf_advanced_packaging_foundry',
-        mechanism: 'Immediate 4-month allocation freeze on high-density packaging and specialized carrier substrates',
-        confidence: 0.94,
-        evidenceTier: 'synthetic_test_fixture',
-        effect: 'challenges',
-      },
-    ],
-  },
-};
-
-/**
- * Event 2: Niche battery import tariff spike.
- * Affects only `mf_battery_import_tariff`.
- * Reaches only 1 founder (Vikram Patel, cohort size = 1, < 3, suppressed).
- */
-export const SYNTHETIC_BATTERY_EVENT: SyntheticEventSeed = {
-  story: {
-    id: 'story_synth_battery_tariff',
-    title: 'Global Clean Energy & Battery Raw Material Trade Restrictions',
-    category: 'trade_policy',
-    isSynthetic: true,
-  },
-  source: {
-    id: 'src_synth_trade_bulletin',
-    publisher: 'International Trade Regulatory Monitor (Synthetic Test Benchmark)',
-    url: 'https://synthetic.ambitiongazette.internal/provenance/battery-tariff-alert',
-    publishedAt: '2026-11-22T10:00:00Z',
-    isSynthetic: true,
-  },
-  development: {
-    id: 'dev_synth_battery_tariff_spike',
-    headline: '[SYNTHETIC TEST EVENT] Specialized Lithium Cell Import Tariffs Increased by 45%',
-    publishedAt: '2026-11-22T10:15:00Z',
-    evidenceTier: 'synthetic_test_fixture',
-    isSynthetic: true,
-    affects: [
-      {
-        marketFactorId: 'mf_battery_import_tariff',
-        mechanism: 'Emergency customs tariff enacted on imported industrial prism battery packs',
-        confidence: 0.96,
-        evidenceTier: 'synthetic_test_fixture',
-        effect: 'challenges',
-      },
-    ],
-  },
-};
-
-/**
- * Event 3: Source-less development benchmark to verify optional source matching.
- * Has no Source node or [:CITED_BY] relationship.
- * Directly affects `mf_cloud_infra_capacity`.
- */
-export const SYNTHETIC_SOURCELESS_EVENT = {
-  story: {
-    id: 'story_synth_cloud_grid',
-    title: 'Regional Datacenter Grid Upgrades',
-    category: 'infrastructure',
-    isSynthetic: true,
-  },
-  development: {
-    id: 'dev_synth_cloud_grid_expansion',
-    headline: '[SYNTHETIC TEST EVENT] Regional Power Utility Approves Dedicated Hyperscaler Substation',
-    publishedAt: '2026-11-22T11:00:00Z',
-    evidenceTier: 'synthetic_test_fixture' as EvidenceTier,
-    isSynthetic: true,
-    affects: [
-      {
-        marketFactorId: 'mf_cloud_infra_capacity',
-        mechanism: 'Direct power allocation increases available server cluster slots',
-        confidence: 0.91,
-        evidenceTier: 'synthetic_test_fixture' as EvidenceTier,
-        effect: 'supports',
-      },
-    ],
-  },
-};
-
-/**
- * Idempotently seeds the Reality Graph using parameterized Cypher MERGE queries.
- * Safe to execute repeatedly without duplicating nodes or relationships.
- */
-export async function seedRealityGraph(relateService?: RelateService): Promise<SeedGraphSummary> {
-  const relate = relateService ?? getRelate();
-  ensureGraphSchema(relate);
-
-  // 1. Seed Market Factors & Propagations
-  for (const factor of SYNTHETIC_MARKET_FACTORS) {
-    relate.executeWrite(
-      `MERGE (m:MarketFactor {id: $id})
-       ON CREATE SET m.name = $name, m.category = $category
-       ON MATCH SET m.name = $name, m.category = $category`,
-      { id: factor.id, name: factor.name, category: factor.category }
-    );
-  }
-
-  for (const factor of SYNTHETIC_MARKET_FACTORS) {
-    if (factor.propagatesTo) {
-      for (const prop of factor.propagatesTo) {
-        relate.executeWrite(
-          `MATCH (source:MarketFactor {id: $srcId})
-           MATCH (target:MarketFactor {id: $tgtId})
-           MERGE (source)-[r:PROPAGATES_TO]->(target)
-           ON CREATE SET r.mechanism = $mechanism, r.weight = $weight, r.evidenceTier = $evidenceTier
-           ON MATCH SET r.mechanism = $mechanism, r.weight = $weight, r.evidenceTier = $evidenceTier`,
-          {
-            srcId: factor.id,
-            tgtId: prop.targetFactorId,
-            mechanism: prop.mechanism,
-            weight: prop.weight,
-            evidenceTier: prop.evidenceTier,
-          }
-        );
-      }
-    }
-  }
-
-  // 2. Seed Founders, Ambitions, Assumptions, and Dependencies
-  for (const f of SYNTHETIC_FOUNDERS) {
-    relate.executeWrite(
-      `MERGE (founder:Founder {id: $id})
-       ON CREATE SET founder.ownerUserId = $ownerUserId, founder.name = $name, founder.industry = $industry, founder.isSynthetic = $isSynthetic
-       ON MATCH SET founder.ownerUserId = $ownerUserId, founder.name = $name, founder.industry = $industry, founder.isSynthetic = $isSynthetic`,
-      {
-        id: f.id,
-        ownerUserId: f.ownerUserId,
-        name: f.name,
-        industry: f.industry,
-        isSynthetic: f.isSynthetic,
-      }
-    );
-
-    relate.executeWrite(
-      `MATCH (founder:Founder {id: $founderId})
-       MERGE (amb:Ambition {id: $id})
-       ON CREATE SET amb.title = $title, amb.horizon = $horizon, amb.priority = $priority, amb.isSynthetic = $isSynthetic
-       ON MATCH SET amb.title = $title, amb.horizon = $horizon, amb.priority = $priority, amb.isSynthetic = $isSynthetic
-       MERGE (founder)-[:PURSUES]->(amb)`,
-      {
-        founderId: f.id,
-        id: f.ambition.id,
-        title: f.ambition.title,
-        horizon: f.ambition.horizon,
-        priority: f.ambition.priority,
-        isSynthetic: f.ambition.isSynthetic,
-      }
-    );
-
-    for (const a of f.ambition.assumptions) {
-      relate.executeWrite(
-        `MATCH (amb:Ambition {id: $ambitionId})
-         MERGE (assm:Assumption {id: $id})
-         ON CREATE SET assm.statement = $statement, assm.status = $status, assm.isSynthetic = $isSynthetic
-         ON MATCH SET assm.statement = $statement, assm.status = $status, assm.isSynthetic = $isSynthetic
-         MERGE (amb)-[:DEPENDS_ON]->(assm)`,
-        {
-          ambitionId: f.ambition.id,
-          id: a.id,
-          statement: a.statement,
-          status: a.status,
-          isSynthetic: a.isSynthetic,
-        }
-      );
-
-      for (const factorId of a.coveredFactorIds) {
-        relate.executeWrite(
-          `MATCH (assm:Assumption {id: $assumptionId})
-           MATCH (mf:MarketFactor {id: $factorId})
-           MERGE (assm)-[:COVERS]->(mf)`,
-          {
-            assumptionId: a.id,
-            factorId,
-          }
-        );
-      }
-    }
-  }
-
-  // 3. Seed Stories, Sources, Developments, and Impacts
-  const events = [SYNTHETIC_EVENT, SYNTHETIC_BATTERY_EVENT];
-
-  for (const ev of events) {
-    relate.executeWrite(
-      `MERGE (st:Story {id: $id})
-       ON CREATE SET st.title = $title, st.category = $category, st.isSynthetic = $isSynthetic
-       ON MATCH SET st.title = $title, st.category = $category, st.isSynthetic = $isSynthetic`,
-      {
-        id: ev.story.id,
-        title: ev.story.title,
-        category: ev.story.category,
-        isSynthetic: ev.story.isSynthetic,
-      }
-    );
-
-    relate.executeWrite(
-      `MERGE (src:Source {id: $id})
-       ON CREATE SET src.publisher = $publisher, src.url = $url, src.publishedAt = $publishedAt, src.isSynthetic = $isSynthetic
-       ON MATCH SET src.publisher = $publisher, src.url = $url, src.publishedAt = $publishedAt, src.isSynthetic = $isSynthetic`,
-      {
-        id: ev.source.id,
-        publisher: ev.source.publisher,
-        url: ev.source.url,
-        publishedAt: ev.source.publishedAt,
-        isSynthetic: ev.source.isSynthetic,
-      }
-    );
-
-    relate.executeWrite(
-      `MATCH (st:Story {id: $storyId})
-       MATCH (src:Source {id: $sourceId})
-       MERGE (dev:Development {id: $id})
-       ON CREATE SET dev.headline = $headline, dev.publishedAt = $publishedAt, dev.evidenceTier = $evidenceTier, dev.isSynthetic = $isSynthetic
-       ON MATCH SET dev.headline = $headline, dev.publishedAt = $publishedAt, dev.evidenceTier = $evidenceTier, dev.isSynthetic = $isSynthetic
-       MERGE (dev)-[:PART_OF]->(st)
-       MERGE (dev)-[:CITED_BY]->(src)`,
-      {
-        storyId: ev.story.id,
-        sourceId: ev.source.id,
-        id: ev.development.id,
-        headline: ev.development.headline,
-        publishedAt: ev.development.publishedAt,
-        evidenceTier: ev.development.evidenceTier,
-        isSynthetic: ev.development.isSynthetic,
-      }
-    );
-
-    for (const aff of ev.development.affects) {
-      relate.executeWrite(
-        `MATCH (dev:Development {id: $devId})
-         MATCH (mf:MarketFactor {id: $mfId})
-         MERGE (dev)-[r:AFFECTS]->(mf)
-         ON CREATE SET r.mechanism = $mechanism, r.confidence = $confidence, r.evidenceTier = $evidenceTier, r.effect = $effect
-         ON MATCH SET r.mechanism = $mechanism, r.confidence = $confidence, r.evidenceTier = $evidenceTier, r.effect = $effect`,
-        {
-          devId: ev.development.id,
-          mfId: aff.marketFactorId,
-          mechanism: aff.mechanism,
-          confidence: aff.confidence,
-          evidenceTier: aff.evidenceTier,
-          effect: aff.effect ?? 'challenges',
-        }
-      );
-    }
-  }
-
-  // 4. Seed Source-less Development benchmark (has a story and affects, but NO Source node or CITED_BY edge)
-  relate.executeWrite(
-    `MERGE (st:Story {id: $id})
-     ON CREATE SET st.title = $title, st.category = $category, st.isSynthetic = $isSynthetic
-     ON MATCH SET st.title = $title, st.category = $category, st.isSynthetic = $isSynthetic`,
-    {
-      id: SYNTHETIC_SOURCELESS_EVENT.story.id,
-      title: SYNTHETIC_SOURCELESS_EVENT.story.title,
-      category: SYNTHETIC_SOURCELESS_EVENT.story.category,
-      isSynthetic: SYNTHETIC_SOURCELESS_EVENT.story.isSynthetic,
-    }
-  );
-
-  relate.executeWrite(
-    `MATCH (st:Story {id: $storyId})
-     MERGE (dev:Development {id: $id})
-     ON CREATE SET dev.headline = $headline, dev.publishedAt = $publishedAt, dev.evidenceTier = $evidenceTier, dev.isSynthetic = $isSynthetic
-     ON MATCH SET dev.headline = $headline, dev.publishedAt = $publishedAt, dev.evidenceTier = $evidenceTier, dev.isSynthetic = $isSynthetic
-     MERGE (dev)-[:PART_OF]->(st)`,
-    {
-      storyId: SYNTHETIC_SOURCELESS_EVENT.story.id,
-      id: SYNTHETIC_SOURCELESS_EVENT.development.id,
-      headline: SYNTHETIC_SOURCELESS_EVENT.development.headline,
-      publishedAt: SYNTHETIC_SOURCELESS_EVENT.development.publishedAt,
-      evidenceTier: SYNTHETIC_SOURCELESS_EVENT.development.evidenceTier,
-      isSynthetic: SYNTHETIC_SOURCELESS_EVENT.development.isSynthetic,
-    }
-  );
-
-  for (const aff of SYNTHETIC_SOURCELESS_EVENT.development.affects) {
-    relate.executeWrite(
-      `MATCH (dev:Development {id: $devId})
-       MATCH (mf:MarketFactor {id: $mfId})
-       MERGE (dev)-[r:AFFECTS]->(mf)
-       ON CREATE SET r.mechanism = $mechanism, r.confidence = $confidence, r.evidenceTier = $evidenceTier, r.effect = $effect
-       ON MATCH SET r.mechanism = $mechanism, r.confidence = $confidence, r.evidenceTier = $evidenceTier, r.effect = $effect`,
-      {
-        devId: SYNTHETIC_SOURCELESS_EVENT.development.id,
-        mfId: aff.marketFactorId,
-        mechanism: aff.mechanism,
-        confidence: aff.confidence,
-        evidenceTier: aff.evidenceTier,
-        effect: aff.effect ?? 'supports',
-      }
-    );
-  }
-
-  // Checkpoint to flush changes if persistent
-  relate.checkpoint();
-
-  // Summary counts without cross product
-  const founders = relate.query<{ cnt: number }>('MATCH (f:Founder) RETURN count(f) AS cnt')[0]?.cnt ?? 0;
-  const ambitions = relate.query<{ cnt: number }>('MATCH (a:Ambition) RETURN count(a) AS cnt')[0]?.cnt ?? 0;
-  const assumptions = relate.query<{ cnt: number }>('MATCH (assm:Assumption) RETURN count(assm) AS cnt')[0]?.cnt ?? 0;
-  const factors = relate.query<{ cnt: number }>('MATCH (mf:MarketFactor) RETURN count(mf) AS cnt')[0]?.cnt ?? 0;
-  const developments = relate.query<{ cnt: number }>('MATCH (d:Development) RETURN count(d) AS cnt')[0]?.cnt ?? 0;
-  const stories = relate.query<{ cnt: number }>('MATCH (st:Story) RETURN count(st) AS cnt')[0]?.cnt ?? 0;
-  const sources = relate.query<{ cnt: number }>('MATCH (s:Source) RETURN count(s) AS cnt')[0]?.cnt ?? 0;
-  const rels = relate.query<{ cnt: number }>('MATCH ()-[r]->() RETURN count(r) AS cnt')[0]?.cnt ?? 0;
-
-  return {
-    founders: Number(founders),
-    ambitions: Number(ambitions),
-    assumptions: Number(assumptions),
-    marketFactors: Number(factors),
-    developments: Number(developments),
-    stories: Number(stories),
-    sources: Number(sources),
-    relationships: Number(rels),
-  };
-}
 
 export interface FounderProfile {
   id: string;
   ownerUserId: string;
   name: string;
   industry: string;
-  isSynthetic: boolean;
 }
 
 /**
@@ -638,7 +24,7 @@ export function resolveFounderByUserId(userId: string, relateService?: RelateSer
   const rows = relate.query<FounderProfile>(
     `MATCH (f:Founder)
      WHERE f.ownerUserId = $userId OR (f.ownerUserId IS NULL AND f.id = $userId)
-     RETURN f.id AS id, f.ownerUserId AS ownerUserId, f.name AS name, f.industry AS industry, f.isSynthetic AS isSynthetic
+     RETURN f.id AS id, f.ownerUserId AS ownerUserId, f.name AS name, f.industry AS industry
      LIMIT 1`,
     { userId }
   );
@@ -650,7 +36,6 @@ export interface DevelopmentNode {
   headline: string;
   publishedAt: string;
   evidenceTier: string;
-  isSynthetic: boolean;
   sourcePublisher?: string;
   sourceUrl?: string;
 }
@@ -668,7 +53,7 @@ export function getDevelopmentById(developmentId: string, relateService?: Relate
        dev.headline AS headline,
        dev.publishedAt AS publishedAt,
        dev.evidenceTier AS evidenceTier,
-       dev.isSynthetic AS isSynthetic,
+      
        src.publisher AS sourcePublisher,
        src.url AS sourceUrl
      LIMIT 1`,
@@ -1072,7 +457,6 @@ export interface RealityGraphNode {
   stageIndex?: number;
   description?: string;
   evidenceTier?: string;
-  isSynthetic?: boolean;
   confidence?: number;
   effect?: 'challenges' | 'supports' | 'opportunity' | string;
   changedAt?: string;
@@ -1181,7 +565,6 @@ export function getMyRealityGraph(
     type: 'founder',
     label: `${founder.name} (You)`,
     sublabel: founder.industry,
-    isSynthetic: founder.isSynthetic,
     metadata: { industry: founder.industry },
   });
 
@@ -1191,10 +574,9 @@ export function getMyRealityGraph(
     title: string;
     horizon: string;
     priority: number;
-    isSynthetic: boolean;
   }>(
     `MATCH (f:Founder {id: $founderId})-[:PURSUES]->(amb:Ambition)
-     RETURN amb.id AS id, amb.title AS title, amb.horizon AS horizon, amb.priority AS priority, amb.isSynthetic AS isSynthetic`,
+     RETURN amb.id AS id, amb.title AS title, amb.horizon AS horizon, amb.priority AS priority`,
     { founderId: founder.id }
   );
 
@@ -1204,7 +586,6 @@ export function getMyRealityGraph(
       type: 'ambition',
       label: amb.title,
       sublabel: `Horizon: ${amb.horizon}`,
-      isSynthetic: amb.isSynthetic,
       metadata: { horizon: amb.horizon, priority: amb.priority },
     });
 
@@ -1223,10 +604,9 @@ export function getMyRealityGraph(
     id: string;
     statement: string;
     status: string;
-    isSynthetic: boolean;
   }>(
     `MATCH (f:Founder {id: $founderId})-[:PURSUES]->(amb:Ambition)-[:DEPENDS_ON]->(assm:Assumption)
-     RETURN amb.id AS ambId, assm.id AS id, assm.statement AS statement, assm.status AS status, assm.isSynthetic AS isSynthetic`,
+     RETURN amb.id AS ambId, assm.id AS id, assm.statement AS statement, assm.status AS status`,
     { founderId: founder.id }
   );
 
@@ -1239,7 +619,6 @@ export function getMyRealityGraph(
       type: 'assumption',
       label: assm.statement,
       status: assm.status,
-      isSynthetic: assm.isSynthetic,
       metadata: { status: assm.status },
     });
     baselineNodeIds.push(assm.id);
@@ -1310,7 +689,6 @@ export function getMyRealityGraph(
       headline: string;
       publishedAt: string;
       evidenceTier: string;
-      isSynthetic: boolean;
       mfId: string;
       mechanism: string;
       confidence: number;
@@ -1321,7 +699,7 @@ export function getMyRealityGraph(
        WHERE mf.id IN $mfIds
        RETURN
          dev.id AS devId, dev.headline AS headline, dev.publishedAt AS publishedAt,
-         dev.evidenceTier AS evidenceTier, dev.isSynthetic AS isSynthetic,
+         dev.evidenceTier AS evidenceTier,
          mf.id AS mfId, aff.mechanism AS mechanism, aff.confidence AS confidence,
          aff.evidenceTier AS tier, coalesce(aff.effect, 'challenges') AS effect`,
       { mfIds: coveredMfIds }
@@ -1334,8 +712,8 @@ export function getMyRealityGraph(
         type: 'development',
         label: r.headline,
         sublabel: r.publishedAt ? `${r.publishedAt.slice(0, 10)} • Verified` : 'Verified',
+        description: r.mechanism || undefined,
         evidenceTier: r.evidenceTier,
-        isSynthetic: r.isSynthetic,
         confidence: r.confidence,
         effect: r.effect,
         changedAt: r.publishedAt,
@@ -1373,7 +751,6 @@ export function getMyRealityGraph(
       headline: string;
       publishedAt: string;
       evidenceTier: string;
-      isSynthetic: boolean;
       directMechanism: string;
       directConfidence: number;
       directTier: string;
@@ -1386,7 +763,7 @@ export function getMyRealityGraph(
          rootMf.id AS rootMfId, rootMf.name AS rootMfName, rootMf.category AS rootMfCategory,
          targetMf.id AS targetMfId, prop.mechanism AS mechanism, prop.weight AS weight, prop.evidenceTier AS tier,
          dev.id AS devId, dev.headline AS headline, dev.publishedAt AS publishedAt,
-         dev.evidenceTier AS evidenceTier, dev.isSynthetic AS isSynthetic,
+         dev.evidenceTier AS evidenceTier,
          aff.mechanism AS directMechanism, aff.confidence AS directConfidence,
          aff.evidenceTier AS directTier, coalesce(aff.effect, 'challenges') AS directEffect`,
       { mfIds: coveredMfIds }
@@ -1413,8 +790,8 @@ export function getMyRealityGraph(
           type: 'development',
           label: r.headline,
           sublabel: r.publishedAt ? `${r.publishedAt.slice(0, 10)} • Verified` : 'Verified',
+          description: r.directMechanism || undefined,
           evidenceTier: r.evidenceTier,
-          isSynthetic: r.isSynthetic,
           confidence: r.directConfidence,
           effect: r.directEffect,
           changedAt: r.publishedAt,
@@ -1674,12 +1051,10 @@ export function getEventImpactGraph(
     shortLabel: toShortLabel(dev.headline),
     sublabel: dev.publishedAt ? `${dev.publishedAt.slice(0, 10)} • ${dev.evidenceTier}` : dev.evidenceTier,
     evidenceTier: dev.evidenceTier,
-    isSynthetic: dev.isSynthetic,
     changedAt: dev.publishedAt,
     metadata: {
       publisher: dev.sourcePublisher,
       url: dev.sourceUrl,
-      isSynthetic: dev.isSynthetic,
     },
   };
   nodesMap.set(dev.id, devNode);
@@ -1874,7 +1249,7 @@ export function getEventImpactGraph(
       {
         id: 'development' as any,
         label: 'World Event',
-        sublabel: dev.isSynthetic ? 'Synthetic demonstration' : dev.evidenceTier,
+        sublabel: dev.evidenceTier,
         description: dev.headline,
         nodeIds: [dev.id],
         linkIds: [],
@@ -1993,7 +1368,7 @@ export function getEventImpactGraph(
       {
         id: 'development' as any,
         label: 'World Event',
-        sublabel: dev.isSynthetic ? 'Synthetic demonstration' : dev.evidenceTier,
+        sublabel: dev.evidenceTier,
         description: dev.headline,
         nodeIds: [dev.id],
         linkIds: [],
@@ -2078,7 +1453,7 @@ export function getEventImpactGraph(
       {
         id: 'development' as any,
         label: 'World Event',
-        sublabel: dev.isSynthetic ? 'Synthetic demonstration' : dev.evidenceTier,
+        sublabel: dev.evidenceTier,
         description: dev.headline,
         nodeIds: [dev.id],
         linkIds: [],
@@ -2110,14 +1485,14 @@ export function getEventImpactGraph(
     nodesMap.set(ctx.srcId, {
       id: ctx.srcId, type: 'source', label: ctx.srcPublisher ?? 'Source', shortLabel: ctx.srcPublisher ?? 'Source',
       sublabel: ctx.srcPublishedAt ? ctx.srcPublishedAt.slice(0, 10) : undefined,
-      evidenceTier: dev.evidenceTier, isSynthetic: dev.isSynthetic, metadata: { url: ctx.srcUrl, publisher: ctx.srcPublisher },
+      evidenceTier: dev.evidenceTier, metadata: { url: ctx.srcUrl, publisher: ctx.srcPublisher },
     });
     const l: RealityGraphLink = { id: `${dev.id}-CITED_BY-${ctx.srcId}`, source: dev.id, target: ctx.srcId, relationship: 'CITED_BY', evidenceTier: dev.evidenceTier };
     linksMap.set(l.id, l);
     ctxNodeIds.push(ctx.srcId); ctxLinkIds.push(l.id);
   }
   if (ctx?.stId) {
-    nodesMap.set(ctx.stId, { id: ctx.stId, type: 'story', label: ctx.stTitle ?? 'Story', shortLabel: toShortLabel(ctx.stTitle ?? 'Story'), isSynthetic: dev.isSynthetic });
+    nodesMap.set(ctx.stId, { id: ctx.stId, type: 'story', label: ctx.stTitle ?? 'Story', shortLabel: toShortLabel(ctx.stTitle ?? 'Story') });
     const l: RealityGraphLink = { id: `${dev.id}-PART_OF-${ctx.stId}`, source: dev.id, target: ctx.stId, relationship: 'PART_OF' };
     linksMap.set(l.id, l);
     ctxNodeIds.push(ctx.stId); ctxLinkIds.push(l.id);

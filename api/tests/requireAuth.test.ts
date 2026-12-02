@@ -27,10 +27,10 @@ describe('requireAuth', () => {
   });
 
   it('rejects a signed token whose id is not a uuid, so stale demo sessions are signed out', () => {
-    expect(run(mw.requireAuth, 'user_synth_saas_02').error).toMatchObject({ status: 401 });
+    expect(run(mw.requireAuth, 'user_fx_saas_02').error).toMatchObject({ status: 401 });
   });
 
   it('lets the reality graph accept seeded non-uuid owners', () => {
-    expect(run(mw.requireAuthAnyId, 'user_synth_saas_02')).toMatchObject({ error: null, userId: 'user_synth_saas_02' });
+    expect(run(mw.requireAuthAnyId, 'user_fx_saas_02')).toMatchObject({ error: null, userId: 'user_fx_saas_02' });
   });
 });

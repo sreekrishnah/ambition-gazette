@@ -234,7 +234,7 @@ export interface SharedFactorRow {
 /**
  * For each of this founder's assumptions, the factors it rests on, how many other real plans rest on the same factor, and the latest articles
  * that affect it. This needs shared factor nodes (entity resolution across users and articles), which a per-user table does not give.
- * The founder comes from the session, never from input; synthetic founders are not counted.
+ * The founder comes from the session, never from input.
  */
 export function findSharedFactors(relate: RelateService, founderId: string): SharedFactorRow[] {
   const own = relate.query<{ aid: string; statement: string; fid: string; factor: string }>(
@@ -246,11 +246,11 @@ export function findSharedFactors(relate: RelateService, founderId: string): Sha
     assumptionId: r.aid, assumption: r.statement, factorId: r.fid, factor: r.factor,
     otherPlans: Number(relate.query<{ n: number }>(
       `MATCH (o:Founder)-[:PURSUES]->(:Ambition)-[:DEPENDS_ON]->(:Assumption)-[:COVERS]->(:MarketFactor {id: $m})
-       WHERE o.id <> $fid AND o.isSynthetic = false RETURN count(DISTINCT o) AS n`,
+       WHERE o.id <> $fid RETURN count(DISTINCT o) AS n`,
       { m: r.fid, fid: founderId }
     )[0]?.n ?? 0),
     recentEvidence: relate.query<{ id: string; headline: string }>(
-      `MATCH (d:Development)-[:AFFECTS]->(:MarketFactor {id: $m}) WHERE d.isSynthetic = false AND d.headline IS NOT NULL
+      `MATCH (d:Development)-[:AFFECTS]->(:MarketFactor {id: $m}) WHERE d.headline IS NOT NULL
        RETURN d.id AS id, d.headline AS headline ORDER BY d.publishedAt DESC LIMIT 3`,
       { m: r.fid }
     ).map((d) => ({ developmentId: d.id, headline: d.headline })),
@@ -361,15 +361,15 @@ export interface ShockResult {
  */
 export function findShockCascade(relate: RelateService, factorId: string, founderId: string, maxHops = 3): ShockResult {
   const hops = Math.min(Math.max(Math.trunc(maxHops), 0), 4);
-  const rows = relate.query<{ fid: string; synthetic: boolean | null; amb: string; ambTitle: string; aid: string; statement: string; cid: string; cname: string; hops: number; w: unknown; src: unknown; names: unknown }>(
+  const rows = relate.query<{ fid: string; amb: string; ambTitle: string; aid: string; statement: string; cid: string; cname: string; hops: number; w: unknown; src: unknown; names: unknown }>(
     `MATCH path = (root:MarketFactor {id: $id})-[:PROPAGATES_TO*0..${hops}]->(c:MarketFactor)
      MATCH (c)<-[:COVERS]-(a:Assumption)<-[:DEPENDS_ON]-(amb:Ambition)<-[:PURSUES]-(f:Founder)
-     RETURN f.id AS fid, f.isSynthetic AS synthetic, amb.id AS amb, amb.title AS ambTitle, a.id AS aid, a.statement AS statement,
+     RETURN f.id AS fid, amb.id AS amb, amb.title AS ambTitle, a.id AS aid, a.statement AS statement,
             c.id AS cid, c.name AS cname, length(path) AS hops, [r IN relationships(path) | r.weight] AS w,
             [r IN relationships(path) | r.source] AS src, [n IN nodes(path) | n.name] AS names`,
     { id: factorId }
   );
-  const best = new Map<string, ShockRow & { founder: string; synthetic: boolean }>();
+  const best = new Map<string, ShockRow & { founder: string }>();
   for (const r of rows) {
     if (!(Array.isArray(r.src) ? r.src : []).every((s) => s == null || s === '')) continue; // reviewed edges only
     const strength = (Array.isArray(r.w) ? r.w : []).reduce<number>((acc, w) => acc * (typeof w === 'number' ? w : 1), 1);
@@ -377,15 +377,15 @@ export function findShockCascade(relate: RelateService, factorId: string, founde
     if (prev && prev.strength >= strength) continue;
     best.set(r.aid, {
       ambitionId: r.amb, ambitionTitle: r.ambTitle, assumptionId: r.aid, assumption: r.statement, coveredFactorId: r.cid, coveredFactor: r.cname,
-      hops: Number(r.hops), strength, path: Array.isArray(r.names) ? (r.names as string[]) : [], founder: r.fid, synthetic: r.synthetic === true,
+      hops: Number(r.hops), strength, path: Array.isArray(r.names) ? (r.names as string[]) : [], founder: r.fid,
     });
   }
   const all = [...best.values()];
-  const others = all.filter((x) => x.founder !== founderId && !x.synthetic);
+  const others = all.filter((x) => x.founder !== founderId);
   return {
     factorId,
     mine: all.filter((x) => x.founder === founderId).sort((a, b) => b.strength - a.strength || a.assumptionId.localeCompare(b.assumptionId))
-      .map(({ founder: _f, synthetic: _s, ...row }) => row),
+      .map(({ founder: _f, ...row }) => row),
     otherPlans: new Set(others.map((x) => x.founder)).size,
     otherAssumptions: others.length,
   };

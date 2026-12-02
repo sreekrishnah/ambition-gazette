@@ -157,13 +157,12 @@ describe('live sync of a real plan into Relate', () => {
 
 describe('graph bootstrap', () => {
   afterEach(() => closeRelate());
-  it('seeds an empty store so the explorer scenarios resolve (the 404 on a fresh deployment)', async () => {
+  it('prepares an empty store with the curated factors and invents no events or plans', async () => {
     closeRelate();
     const relate = initRelate({ dbPath: ':memory:' });
-    expect(Number(relate.query<{ n: number }>('MATCH (d:Development) RETURN count(d) AS n')[0].n)).toBe(0);
-    const r = await bootstrapGraph(relate); // embedding fails here (fake key); the graph must still be usable
-    expect(r.seeded).toBe(true);
-    expect(Number(relate.query<{ n: number }>('MATCH (d:Development {id: "dev_synth_foundry_packaging_halt"}) RETURN count(d) AS n')[0].n)).toBe(1);
-    expect((await bootstrapGraph(relate)).seeded).toBe(false);
+    await bootstrapGraph(relate); // embedding fails here (fake key); the graph must still be usable
+    const n = (q: string) => Number(relate.query<{ n: number }>(q)[0].n);
+    expect(n('MATCH (m:MarketFactor) RETURN count(m) AS n')).toBeGreaterThan(0);
+    for (const label of ['Founder', 'Ambition', 'Assumption', 'Development', 'Source']) expect(n(`MATCH (x:${label}) RETURN count(x) AS n`)).toBe(0);
   }, 60_000);
 });

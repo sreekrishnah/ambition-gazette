@@ -95,7 +95,6 @@ router.get(
         id: development.id,
         headline: development.headline,
         evidenceTier: development.evidenceTier,
-        isSynthetic: development.isSynthetic,
         sourcePublisher: development.sourcePublisher ?? null,
         sourceUrl: development.sourceUrl ?? null,
       },
@@ -144,7 +143,7 @@ router.get(
  * GET /api/graph/development-evidence?developmentId=...
  *
  * Grounded evidence retrieval for a development:
- * Returns headline, published date, source details, synthetic marker,
+ * Returns headline, published date, source details,
  * and direct market factor links.
  */
 router.get(
@@ -315,9 +314,9 @@ const handleEventImpact = route(async (req, res) => {
     throw errors.notFound('Development');
   }
 
-  // The built-in sample events stay on the curated factor graph; a real development uses the user's synced plan.
+  // A development of a user whose plan is in the graph is shown against that plan; anyone else sees it on the curated factor graph.
   let graph;
-  if (!devId.startsWith('dev_synth_') && (await liveFor(userId))) {
+  if (await liveFor(userId)) {
     try {
       graph = getLivePlanGraph(userId, devId);
     } catch {

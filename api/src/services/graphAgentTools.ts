@@ -20,7 +20,6 @@ export interface UserAmbitionImpactsOutput {
     id: string;
     headline: string;
     evidenceTier: string;
-    isSynthetic: boolean;
     sourcePublisher: string | null;
     sourceUrl: string | null;
   };
@@ -75,7 +74,6 @@ export function getUserAmbitionImpacts(
       id: dev.id,
       headline: dev.headline,
       evidenceTier: dev.evidenceTier,
-      isSynthetic: dev.isSynthetic,
       sourcePublisher: dev.sourcePublisher ?? null,
       sourceUrl: dev.sourceUrl ?? null,
     },
@@ -91,14 +89,11 @@ export interface DevelopmentEvidenceOutput {
   id: string;
   headline: string;
   evidenceTier: string;
-  isSynthetic: boolean;
   development: {
     id: string;
     headline: string;
     publishedAt: string;
     evidenceTier: string;
-    isSynthetic: boolean;
-    syntheticNotice: string | null;
   };
   sources: Array<{ publisher: string; url: string | null }>;
   source: {
@@ -126,8 +121,7 @@ export interface DevelopmentEvidenceOutput {
 
 /**
  * Tool 2: get_development_evidence
- * Retrieves development evidence, source citations, direct market factor impacts, and synthetic markers.
- * Strictly guarantees synthetic test fixtures are never described as verified real-world news.
+ * Retrieves development evidence, source citations, and direct market factor impacts.
  */
 export function getDevelopmentEvidence(
   developmentId: string,
@@ -168,23 +162,16 @@ export function getDevelopmentEvidence(
     evidenceTier: r.evidenceTier,
   }));
 
-  const syntheticNotice = dev.isSynthetic
-    ? 'SYNTHETIC TEST FIXTURE: This development is simulated for testing and does not represent verified real-world news.'
-    : null;
-
   return {
     ok: true,
     id: dev.id,
     headline: dev.headline,
     evidenceTier: dev.evidenceTier,
-    isSynthetic: dev.isSynthetic,
     development: {
       id: dev.id,
       headline: dev.headline,
       publishedAt: dev.publishedAt,
       evidenceTier: dev.evidenceTier,
-      isSynthetic: dev.isSynthetic,
-      syntheticNotice,
     },
     sources: dev.sourcePublisher
       ? [{ publisher: dev.sourcePublisher, url: dev.sourceUrl ?? null }]
@@ -204,9 +191,7 @@ export function getDevelopmentEvidence(
       confidence: f.confidence,
       evidenceTier: f.evidenceTier,
     })),
-    evidenceSummary: dev.isSynthetic
-      ? `Synthetic development with ${directFactors.length} direct factor link${directFactors.length === 1 ? '' : 's'}. Marked as test fixture.`
-      : `Verified event with ${directFactors.length} direct market factor link${directFactors.length === 1 ? '' : 's'} citing ${dev.sourcePublisher ?? 'open sources'}.`,
+    evidenceSummary: `Event with ${directFactors.length} direct market factor link${directFactors.length === 1 ? '' : 's'} citing ${dev.sourcePublisher ?? 'open sources'}.`,
   };
 }
 
@@ -259,7 +244,6 @@ export interface AssumptionContextOutput {
     id: string;
     statement: string;
     status: string;
-    isSynthetic: boolean;
     coveredFactors: string[];
   };
   ambition: {
@@ -292,7 +276,6 @@ export function getAssumptionContext(
     assumptionId: string;
     statement: string;
     status: string;
-    isSynthetic: boolean;
     factorName: string;
   }>(
     `MATCH (f:Founder {id: $founderId})-[:PURSUES]->(amb:Ambition)-[:DEPENDS_ON]->(assm:Assumption {id: $assmId})
@@ -303,7 +286,7 @@ export function getAssumptionContext(
        assm.id AS assumptionId,
        assm.statement AS statement,
        assm.status AS status,
-       assm.isSynthetic AS isSynthetic,
+      
        mf.name AS factorName`,
     { founderId: founder.id, assmId: assumptionId }
   );
@@ -324,7 +307,6 @@ export function getAssumptionContext(
       id: first.assumptionId,
       statement: first.statement,
       status: first.status,
-      isSynthetic: first.isSynthetic,
       coveredFactors,
     },
     ambition: {
@@ -337,14 +319,12 @@ export function getAssumptionContext(
 export interface ExplainImpactPathOutput {
   ok: boolean;
   pathFound: boolean;
-  isSynthetic: boolean;
   developmentId: string;
   development: {
     id: string;
     headline: string;
     publishedAt: string;
     evidenceTier: string;
-    isSynthetic: boolean;
     sourcePublisher: string | null;
     sourceUrl: string | null;
   };
@@ -354,7 +334,6 @@ export interface ExplainImpactPathOutput {
     id: string;
     title: string;
     horizon: string;
-    isSynthetic: boolean;
   };
   impactPaths: Array<{
     impactType: 'direct' | 'propagated';
@@ -573,14 +552,12 @@ export function explainImpactPath(
   return {
     ok: true,
     pathFound,
-    isSynthetic: dev.isSynthetic,
     developmentId,
     development: {
       id: dev.id,
       headline: dev.headline,
       publishedAt: dev.publishedAt,
       evidenceTier: dev.evidenceTier,
-      isSynthetic: dev.isSynthetic,
       sourcePublisher: dev.sourcePublisher ?? null,
       sourceUrl: dev.sourceUrl ?? null,
     },
@@ -590,7 +567,6 @@ export function explainImpactPath(
       id: ambitionId,
       title: ambitionTitle,
       horizon: '12m',
-      isSynthetic: true,
     },
     impactPaths,
     impacts: impactPaths,

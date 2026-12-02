@@ -14,15 +14,15 @@ import { signToken } from '../src/lib/tokens';
 import { env } from '../src/config/env';
 import graphRouter from '../src/routes/graph';
 import { errorHandler, notFound } from '../src/http/middleware';
-import { seedRealityGraph } from '../src/services/realityGraph';
+import { seedGraphFixture } from './fixtures/graphFixture';
 import {
   EMPTY_FILTERS, buildViewGraph, computeVisibility, connectedNodes, descendants, mapAssumptionStatus,
   mapCommitmentStatus, stageFocus, type ApiCommitment, type ApiGraph,
 } from '../../app/src/lib/graph/model';
 
 const DB = path.resolve(__dirname, '../data/test-explorer-model-store');
-const DEV = 'dev_synth_foundry_packaging_halt';
-const USER = 'user_synth_robotics_03';
+const DEV = 'dev_fx_foundry_packaging_halt';
+const USER = 'user_fx_robotics_03';
 
 describe('Reality Graph Explorer view-model (real Relate-backed payloads)', () => {
   let server: http.Server;
@@ -40,7 +40,7 @@ describe('Reality Graph Explorer view-model (real Relate-backed payloads)', () =
     closeRelate();
     if (fs.existsSync(DB)) fs.rmSync(DB, { recursive: true, force: true });
     const relate = initRelate({ dbPath: DB });
-    await seedRealityGraph(relate);
+    await seedGraphFixture(relate);
     const app = express();
     app.use('/api/graph', graphRouter);
     app.use(notFound);
@@ -65,7 +65,7 @@ describe('Reality Graph Explorer view-model (real Relate-backed payloads)', () =
   });
 
   it('event-impact payload carries only the authenticated founder and real relationships', () => {
-    expect((api as unknown as { founderId: string }).founderId).toBe('founder_synth_robotics_03');
+    expect((api as unknown as { founderId: string }).founderId).toBe('founder_fx_robotics_03');
     const rels = new Set(api.links.map((l) => l.relationship));
     for (const r of rels) expect(['AFFECTS', 'PROPAGATES_TO', 'COVERS', 'DEPENDS_ON', 'CITED_BY', 'PART_OF']).toContain(r);
     expect(rels.has('CITED_BY')).toBe(true);

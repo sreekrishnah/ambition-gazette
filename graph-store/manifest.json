@@ -1,29 +1,29 @@
 {
   "format_version": 5,
-  "next_node_id": 232,
-  "next_rel_id": 232,
-  "checkpoint_lsn": 269,
-  "commit_ts": 378,
+  "next_node_id": 331,
+  "next_rel_id": 299,
+  "checkpoint_lsn": 281,
+  "commit_ts": 433,
   "node_parts": [
     {
-      "path": "nodes/0-262144-4baa5ea16727f5a4ae3601615eed75a7.parquet",
+      "path": "nodes/0-262144-b8695f26df706fecaa643b34d33b5b5b.parquet",
       "id_lo": 0,
       "id_hi": 262144,
-      "rows": 232,
-      "bytes": 1069918
+      "rows": 299,
+      "bytes": 1407104
     }
   ],
   "rel_parts": [
     {
-      "path": "relationships/0-262144-ffad2af6024ae19ca054939bf6aeacf9.parquet",
+      "path": "relationships/0-262144-af35aa99f6023d3b34d2ce8eec657384.parquet",
       "id_lo": 0,
       "id_hi": 262144,
-      "rows": 227,
-      "bytes": 11278
+      "rows": 260,
+      "bytes": 10147
     }
   ],
-  "bytes_per_node": 4637.71033582555,
-  "bytes_per_rel": 48.562040344793225,
+  "bytes_per_node": 4706.033444816054,
+  "bytes_per_rel": 39.026923076923076,
   "codec": "parquet",
   "indexes": [
     {
@@ -75,6 +75,11 @@
       "name": "story_id_unique",
       "label": "Story",
       "property": "id#RANGE#story_id_unique"
+    },
+    {
+      "name": "suggestion_id_unique",
+      "label": "Suggestion",
+      "property": "id#RANGE#suggestion_id_unique"
     }
   ],
   "constraints": [
@@ -152,6 +157,16 @@
       "name": "story_id_unique",
       "relationship": false,
       "label": "Story",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "suggestion_id_unique",
+      "relationship": false,
+      "label": "Suggestion",
       "properties": [
         "id"
       ],
@@ -284,6 +299,17 @@
           "id"
         ],
         "with_properties": []
+      },
+      "suggestion_id_unique": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Suggestion"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
       }
     },
     "index_options": {
@@ -356,7 +382,8 @@
       "founder_id_unique": {},
       "marketfactor_id_unique": {},
       "source_id_unique": {},
-      "story_id_unique": {}
+      "story_id_unique": {},
+      "suggestion_id_unique": {}
     },
     "graph_types": {},
     "current_graph_type": {

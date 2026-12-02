@@ -14,12 +14,8 @@ import { signToken } from '../src/lib/tokens';
 import { env } from '../src/config/env';
 import graphRouter from '../src/routes/graph';
 import { errorHandler, notFound } from '../src/http/middleware';
-import {
-  findTenantAmbitionImpact,
-  seedRealityGraph,
-  SYNTHETIC_BATTERY_EVENT,
-  SYNTHETIC_EVENT,
-} from '../src/services/realityGraph';
+import { findTenantAmbitionImpact } from '../src/services/realityGraph';
+import { seedGraphFixture, FIXTURE_BATTERY_EVENT, FIXTURE_EVENT } from './fixtures/graphFixture';
 
 const TEST_DB_DIR = path.resolve(__dirname, '../data/test-graph-api-store');
 
@@ -42,7 +38,7 @@ describe('Phase 2: Secure Cross-Ambition Impact APIs', () => {
   beforeAll(async () => {
     cleanupTestDir();
     relate = initRelate({ dbPath: TEST_DB_DIR });
-    await seedRealityGraph(relate);
+    await seedGraphFixture(relate);
 
     // Setup an Express app with the graphRouter and standard error handlers
     const app = express();
@@ -79,22 +75,22 @@ describe('Phase 2: Secure Cross-Ambition Impact APIs', () => {
     // Let's create an assumption that directly covers root factor 'mf_advanced_packaging_foundry'
     // for Healthcare founder to verify both direct and propagated appear in the same result.
     relate.executeWrite(`
-      MATCH (amb:Ambition {id: 'amb_synth_healthcare_01'})
-      MERGE (assm:Assumption {id: 'assm_synth_health_direct_packaging'})
-      ON CREATE SET assm.statement = 'Packaging foundry allocation stays accessible', assm.status = 'holding', assm.isSynthetic = true
+      MATCH (amb:Ambition {id: 'amb_fx_healthcare_01'})
+      MERGE (assm:Assumption {id: 'assm_fx_health_direct_packaging'})
+      ON CREATE SET assm.statement = 'Packaging foundry allocation stays accessible', assm.status = 'holding'
       MERGE (amb)-[:DEPENDS_ON]->(assm)
       WITH assm
       MATCH (mf:MarketFactor {id: 'mf_advanced_packaging_foundry'})
       MERGE (assm)-[:COVERS]->(mf)
     `);
 
-    const impacts = findTenantAmbitionImpact('founder_synth_healthcare_01', SYNTHETIC_EVENT.development.id, relate);
+    const impacts = findTenantAmbitionImpact('founder_fx_healthcare_01', FIXTURE_EVENT.development.id, relate);
     expect(impacts.length).toBeGreaterThanOrEqual(2);
 
     const directImpact = impacts.find((i) => i.impactType === 'direct');
     expect(directImpact).toBeDefined();
     expect(directImpact?.affectedFactorId).toBe('mf_advanced_packaging_foundry');
-    expect(directImpact?.assumptionId).toBe('assm_synth_health_direct_packaging');
+    expect(directImpact?.assumptionId).toBe('assm_fx_health_direct_packaging');
     expect(directImpact?.directEvidence.mechanism).toContain('allocation freeze');
 
     const propagatedImpact = impacts.find((i) => i.impactType === 'propagated');
@@ -106,13 +102,13 @@ describe('Phase 2: Secure Cross-Ambition Impact APIs', () => {
   // 2. Propagated impact is correctly identified
   it('2. correctly identifies propagated impact and propagation mechanisms', async () => {
     const res = await fetch(
-      `${baseUrl}/api/graph/tenant-impact?developmentId=${SYNTHETIC_EVENT.development.id}`,
-      { headers: authHeaderFor('user_synth_saas_02') }
+      `${baseUrl}/api/graph/tenant-impact?developmentId=${FIXTURE_EVENT.development.id}`,
+      { headers: authHeaderFor('user_fx_saas_02') }
     );
     expect(res.status).toBe(200);
     const data = (await res.json()) as any;
     expect(data.success).toBe(true);
-    expect(data.founder.id).toBe('founder_synth_saas_02');
+    expect(data.founder.id).toBe('founder_fx_saas_02');
     expect(data.impacts.length).toBeGreaterThanOrEqual(1);
 
     const saasImpact = data.impacts[0];
@@ -125,8 +121,8 @@ describe('Phase 2: Secure Cross-Ambition Impact APIs', () => {
   // 3. Confidence, evidence tier, mechanism and weight survive query projection
   it('3. confirms confidence, evidence tier, mechanism and weight survive query projection', async () => {
     const res = await fetch(
-      `${baseUrl}/api/graph/tenant-impact?developmentId=${SYNTHETIC_EVENT.development.id}`,
-      { headers: authHeaderFor('user_synth_saas_02') }
+      `${baseUrl}/api/graph/tenant-impact?developmentId=${FIXTURE_EVENT.development.id}`,
+      { headers: authHeaderFor('user_fx_saas_02') }
     );
     expect(res.status).toBe(200);
     const data = (await res.json()) as any;
@@ -135,7 +131,7 @@ describe('Phase 2: Secure Cross-Ambition Impact APIs', () => {
     // Direct evidence provenance
     expect(impact.directEvidence).toBeDefined();
     expect(impact.directEvidence.confidence).toBeCloseTo(0.94);
-    expect(impact.directEvidence.evidenceTier).toBe('synthetic_test_fixture');
+    expect(impact.directEvidence.evidenceTier).toBe('test_fixture');
     expect(impact.directEvidence.mechanism).toContain('Immediate 4-month allocation freeze');
 
     // Propagation evidence provenance
@@ -148,14 +144,14 @@ describe('Phase 2: Secure Cross-Ambition Impact APIs', () => {
   // 4. Unauthenticated requests are rejected
   it('4. rejects unauthenticated requests with 401 UNAUTHENTICATED', async () => {
     const resTenant = await fetch(
-      `${baseUrl}/api/graph/tenant-impact?developmentId=${SYNTHETIC_EVENT.development.id}`
+      `${baseUrl}/api/graph/tenant-impact?developmentId=${FIXTURE_EVENT.development.id}`
     );
     expect(resTenant.status).toBe(401);
     const errTenant = (await resTenant.json()) as any;
     expect(errTenant.error.code).toBe('UNAUTHENTICATED');
 
     const resPulse = await fetch(
-      `${baseUrl}/api/graph/cross-pulse?developmentId=${SYNTHETIC_EVENT.development.id}`
+      `${baseUrl}/api/graph/cross-pulse?developmentId=${FIXTURE_EVENT.development.id}`
     );
     expect(resPulse.status).toBe(401);
     const errPulse = (await resPulse.json()) as any;
@@ -164,16 +160,16 @@ describe('Phase 2: Secure Cross-Ambition Impact APIs', () => {
 
   // 5. User cannot request another founder's private ambitions by manipulating parameters
   it('5. strictly prevents tenant impersonation even if founderId is passed in query or body', async () => {
-    // Malicious attempt: User Healthcare (user_synth_healthcare_01) tries to view SaaS founder (founder_synth_saas_02)
+    // Malicious attempt: User Healthcare (user_fx_healthcare_01) tries to view SaaS founder (founder_fx_saas_02)
     const res = await fetch(
-      `${baseUrl}/api/graph/tenant-impact?developmentId=${SYNTHETIC_EVENT.development.id}&founderId=founder_synth_saas_02`,
-      { headers: authHeaderFor('user_synth_healthcare_01') }
+      `${baseUrl}/api/graph/tenant-impact?developmentId=${FIXTURE_EVENT.development.id}&founderId=founder_fx_saas_02`,
+      { headers: authHeaderFor('user_fx_healthcare_01') }
     );
     expect(res.status).toBe(200);
     const data = (await res.json()) as any;
 
     // Must return strictly Healthcare founder profile, NOT SaaS founder!
-    expect(data.founder.id).toBe('founder_synth_healthcare_01');
+    expect(data.founder.id).toBe('founder_fx_healthcare_01');
     expect(data.founder.name).toContain('Dr. Meera Rao');
     expect(data.founder.name).not.toContain('Alex Chen');
 
@@ -186,11 +182,11 @@ describe('Phase 2: Secure Cross-Ambition Impact APIs', () => {
 
   // 6. Cross-pulse suppresses cohorts below 3 (k < 3)
   it('6. enforces k-anonymity (k >= 3) and suppresses cohorts below 3', async () => {
-    // SYNTHETIC_BATTERY_EVENT affects only Lithium Battery Tariffs, which only Vikram Patel (Robotics) covers.
+    // FIXTURE_BATTERY_EVENT affects only Lithium Battery Tariffs, which only Vikram Patel (Robotics) covers.
     // When Healthcare founder queries peer pulse, peerCount is 1 (< 3).
     const res = await fetch(
-      `${baseUrl}/api/graph/cross-pulse?developmentId=${SYNTHETIC_BATTERY_EVENT.development.id}`,
-      { headers: authHeaderFor('user_synth_healthcare_01') }
+      `${baseUrl}/api/graph/cross-pulse?developmentId=${FIXTURE_BATTERY_EVENT.development.id}`,
+      { headers: authHeaderFor('user_fx_healthcare_01') }
     );
     expect(res.status).toBe(200);
     const data = (await res.json()) as any;
@@ -206,10 +202,10 @@ describe('Phase 2: Secure Cross-Ambition Impact APIs', () => {
 
   // 7. Cross-pulse returns aggregated data when cohort >= 3 and never exposes private details
   it('7. returns unsuppressed metrics when cohort >= 3 without exposing private names or assumptions', async () => {
-    // SYNTHETIC_EVENT propagates to compute cost and edge silicon, impacting 4 peer founders (SaaS, Robotics, FinTech, LegalTech).
+    // FIXTURE_EVENT propagates to compute cost and edge silicon, impacting 4 peer founders (SaaS, Robotics, FinTech, LegalTech).
     const res = await fetch(
-      `${baseUrl}/api/graph/cross-pulse?developmentId=${SYNTHETIC_EVENT.development.id}`,
-      { headers: authHeaderFor('user_synth_healthcare_01') }
+      `${baseUrl}/api/graph/cross-pulse?developmentId=${FIXTURE_EVENT.development.id}`,
+      { headers: authHeaderFor('user_fx_healthcare_01') }
     );
     expect(res.status).toBe(200);
     const data = (await res.json()) as any;
@@ -228,24 +224,11 @@ describe('Phase 2: Secure Cross-Ambition Impact APIs', () => {
     expect(rawJson).not.toContain('Vikram Patel');
     expect(rawJson).not.toContain('Siddharth Varma');
     expect(rawJson).not.toContain('Sarah Jenkins');
-    expect(rawJson).not.toContain('founder_synth_saas_02');
+    expect(rawJson).not.toContain('founder_fx_saas_02');
     expect(rawJson).not.toContain('Large-model token inference costs');
     expect(rawJson).not.toContain('Sub-millisecond inference hosting');
   });
 
-  // 8. Synthetic developments are clearly identified with synthetic fixture tiers
-  it('8. confirms synthetic developments carry synthetic markers and fixture tiers', async () => {
-    const res = await fetch(
-      `${baseUrl}/api/graph/tenant-impact?developmentId=${SYNTHETIC_EVENT.development.id}`,
-      { headers: authHeaderFor('user_synth_healthcare_01') }
-    );
-    expect(res.status).toBe(200);
-    const data = (await res.json()) as any;
-
-    expect(data.development.isSynthetic).toBe(true);
-    expect(data.development.evidenceTier).toBe('synthetic_test_fixture');
-    expect(data.development.headline).toContain('[SYNTHETIC TEST EVENT]');
-  });
 
   // 9. Concurrent transactions do not interleave on dedicated connections
   it('9. verifies concurrent transactions execute safely without interleaving', async () => {
