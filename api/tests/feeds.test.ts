@@ -82,6 +82,24 @@ describe('searchFeeds', () => {
     await expect(searchFeeds(['rooftop solar subsidy'], 3)).resolves.toMatchObject({ articles: [] });
   });
 
+  it('retries a feed once after a momentary failure', async () => {
+    let calls = 0;
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      if (String(input).includes('federalregister.gov')) return new Response(JSON.stringify({ results: [] }), { status: 200 });
+      if (String(input).includes('rbi.org.in/pressreleases')) return ++calls === 1 ? new Response('busy', { status: 503 }) : new Response(rss('Rooftop solar subsidy extended again', 'https://example.com/r'), { status: 200 });
+      return new Response('gone', { status: 410 });
+    });
+    const { articles } = await searchFeeds(['rooftop solar subsidy'], 3);
+    expect(calls).toBe(2);
+    expect(articles.map((a) => a.url)).toEqual(['https://example.com/r']);
+  });
+
+  it('does not retry a feed that is gone for good', async () => {
+    const spy = respond(() => null);
+    await expect(searchFeeds(['rooftop solar subsidy'], 3)).rejects.toMatchObject({ code: 'SOURCE_UNAVAILABLE' });
+    expect(spy.mock.calls.filter(([u]) => !String(u).includes('federalregister.gov'))).toHaveLength(21);
+  });
+
   it('is an error only when every feed failed', async () => {
     respond(() => null);
     await expect(searchFeeds(['rooftop solar subsidy'], 3)).rejects.toMatchObject({ code: 'SOURCE_UNAVAILABLE' });

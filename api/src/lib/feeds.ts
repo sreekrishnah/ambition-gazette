@@ -111,10 +111,20 @@ function parseDate(value: string | null, timezone: string): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-async function fetchText(url: string): Promise<string> {
-  const response = await fetch(url, { headers: { 'user-agent': 'AmbitionGazette/1.0' }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
-  if (!response.ok) throw new Error(`${url} answered ${response.status}`);
-  return response.text();
+const RETRY_DELAY_MS = 500;
+
+/** One retry for what is usually momentary (a network error, a timeout, a 5xx or 429); a 4xx such as a retired feed is final. */
+async function fetchText(url: string, retry = true): Promise<string> {
+  try {
+    const response = await fetch(url, { headers: { 'user-agent': 'AmbitionGazette/1.0' }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+    if (!response.ok) throw Object.assign(new Error(`${url} answered ${response.status}`), { transient: response.status >= 500 || response.status === 429 });
+    return await response.text();
+  } catch (err) {
+    const transient = (err as { transient?: boolean }).transient ?? true;
+    if (!retry || !transient) throw err;
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+    return fetchText(url, false);
+  }
 }
 
 /** Items from the official feeds that match at least one query and fall inside the window. */
