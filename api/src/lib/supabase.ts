@@ -1,11 +1,17 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { env } from '../config/env';
 import { errors } from './errors';
+import { createRelateDb } from './relateDb';
 
-// Service role: authorization is enforced in the API layer, never trusted from the client.
-export const supabase: SupabaseClient = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
-  auth: { persistSession: false, autoRefreshToken: false },
-});
+/**
+ * The application's database client. STORAGE=supabase talks to Postgres; STORAGE=relate answers the same calls from Relate alone (relateDb.ts),
+ * which is the one place the Relate adapter is presented as a SupabaseClient: it implements the part of the query builder this API uses.
+ * Service role: authorization is enforced in the API layer, never trusted from the client.
+ */
+export const supabase: SupabaseClient =
+  env.STORAGE === 'relate'
+    ? (createRelateDb() as unknown as SupabaseClient)
+    : createClient(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
 
 interface DbResult<T> {
   data: T | null;

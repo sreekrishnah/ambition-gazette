@@ -15,14 +15,17 @@ const EnvSchema = z.object({
   // gemini-3.1-flash-live-preview closes the session with error 1011 as soon as audio arrives with this app's tools.
   GEMINI_LIVE_MODEL: z.string().min(1).default('gemini-3.8-live'),
   GEMINI_EMBEDDING_MODEL: z.string().min(1).default('gemini-embedding-001'),
-  SUPABASE_URL: z.string().url(),
-  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+  // Where the application's data lives: Supabase (Postgres) or Relate alone. With relate, no Supabase settings are needed and the store is RELATE_DATABASE_PATH.
+  STORAGE: z.enum(['supabase', 'relate']).default('supabase'),
+  SUPABASE_URL: z.string().url().optional(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
   DATABASE_URL: z.string().optional(),
   AUTH_SECRET: z.string().min(32),
   CRON_SECRET: z.string().min(16).optional(),
   // Reality Graph (Relate by Neo4j embedded persistent store)
   RELATE_DATABASE_PATH: z.string().default('data/reality'),
   // Hard limits on the live voice agent, counted per user per IST day.
+  INGEST_MAX_ARTICLES: z.coerce.number().int().min(1).default(80),
   VOICE_SESSIONS_PER_DAY: z.coerce.number().int().min(1).default(2),
   VOICE_TOKENS_PER_SESSION: z.coerce.number().int().min(10_000).default(2_000_000),
   VOICE_TOKENS_PER_DAY: z.coerce.number().int().min(10_000).default(4_000_000),
@@ -52,6 +55,10 @@ function loadEnv(): Env {
     // Names only: values may be secrets.
     const names = parsed.error.issues.map((i) => i.path.join('.')).join(', ');
     throw new Error(`Invalid or missing environment variables: ${names}. See api/.env.example.`);
+  }
+  if (parsed.data.STORAGE === 'supabase') {
+    const missing = (['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'] as const).filter((k) => !parsed.data[k]);
+    if (missing.length) throw new Error(`Invalid or missing environment variables: ${missing.join(', ')}. Set them, or set STORAGE=relate. See api/.env.example.`);
   }
   return parsed.data;
 }
