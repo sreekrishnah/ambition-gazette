@@ -20,6 +20,9 @@ export const EMBEDDING_DIMENSIONS = 768;
 export const DEFAULT_FLOOR = { query: 0.8, document: 0.88 } as const;
 export const FACTOR_INDEX = 'factor_embedding';
 export const DEVELOPMENT_INDEX = 'development_embedding';
+export const STORY_INDEX = 'story_embedding';
+export const AMBITION_INDEX = 'ambition_embedding';
+export const MEMORY_INDEX = 'memory_embedding';
 
 /**
  * Uniqueness constraints make the idempotent MERGE seed and concurrent agent writes safe: a second writer
@@ -36,6 +39,9 @@ export function ensureGraphSchema(relate: RelateService, dimensions = EMBEDDING_
     );
   vectorIndex(FACTOR_INDEX, GRAPH_LABELS.MARKET_FACTOR);
   vectorIndex(DEVELOPMENT_INDEX, GRAPH_LABELS.DEVELOPMENT);
+  vectorIndex(STORY_INDEX, GRAPH_LABELS.STORY);
+  vectorIndex(AMBITION_INDEX, GRAPH_LABELS.AMBITION);
+  vectorIndex(MEMORY_INDEX, GRAPH_LABELS.MEMORY);
 }
 
 /** Text that represents a node for embedding; kept here so the embed script and tests agree. */
@@ -53,6 +59,27 @@ export function setEmbedding(
 ): void {
   if (vector.length !== dimensions) throw new Error(`Embedding for ${id} has ${vector.length} dimensions, expected ${dimensions}.`);
   relate.executeWrite(`MATCH (n:${label} {id: $id}) SET n.embedding = vector($v, ${Math.trunc(dimensions)}, FLOAT32)`, { id, v: vector });
+}
+
+/**
+ * The person's active, unexpired ambitions closest to a vector, by Relate's vector index. Similarity is plain cosine (the index scores
+ * (1 + cosine) / 2). The index is shared by all people, so it is asked for more than needed and filtered to this person afterwards.
+ */
+export function matchAmbitions(relate: RelateService, userId: string, vector: number[], limit: number): Array<{ id: string; title: string; priority: number; similarity: number }> {
+  if (vector.length !== EMBEDDING_DIMENSIONS) throw new Error(`Ambition query has ${vector.length} dimensions, expected ${EMBEDDING_DIMENSIONS}.`);
+  const now = new Date().toISOString();
+  const total = Number(relate.query<{ n: number }>('MATCH (a:Ambition) RETURN count(a) AS n')[0]?.n ?? 0);
+  for (let k = Math.max(limit * 8, 32); ; k *= 4) {
+    const rows = relate
+      .query<{ id: string; title: string; rank: number; score: number }>(
+        `CALL db.index.vector.queryNodes('${AMBITION_INDEX}', $k, $v) YIELD node, score
+         WHERE node.ownerUserId = $uid AND node.status = 'active' AND (node.expiresAt = '' OR node.expiresAt > $now)
+         RETURN node.id AS id, node.title AS title, node.priorityRank AS rank, score ORDER BY score DESC LIMIT $limit`,
+        { k, v: vector, uid: userId, now, limit },
+      )
+      .map((r) => ({ id: r.id.replace(/^amb_/, ''), title: r.title, priority: Number(r.rank), similarity: 2 * Number(r.score) - 1 }));
+    if (rows.length >= limit || k >= total) return rows;
+  }
 }
 
 export interface ExposureOptions {

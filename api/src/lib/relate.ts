@@ -41,6 +41,7 @@ export const GRAPH_LABELS = {
   SOURCE: 'Source',
   ACTION: 'Action',
   SUGGESTION: 'Suggestion',
+  MEMORY: 'Memory',
 } as const;
 
 export const GRAPH_RELATIONSHIPS = {
@@ -205,14 +206,9 @@ export class RelateService {
       }
 
       // Count nodes and relationships
-      const countResult = conn.query(`
-        MATCH (n)
-        OPTIONAL MATCH ()-[r]->()
-        RETURN count(DISTINCT n) AS nodes, count(DISTINCT r) AS rels
-      `);
-
-      const nodeCount = Number(countResult.rows?.[0]?.nodes ?? 0);
-      const relationshipCount = Number(countResult.rows?.[0]?.rels ?? 0);
+      // Two counts, not one query: matching nodes and relationships together multiplies them and exhausts memory on a real store.
+      const nodeCount = Number(conn.query('MATCH (n) RETURN count(n) AS n').rows?.[0]?.n ?? 0);
+      const relationshipCount = Number(conn.query('MATCH ()-[r]->() RETURN count(r) AS n').rows?.[0]?.n ?? 0);
 
       return {
         ok: true,

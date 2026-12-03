@@ -10,7 +10,42 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { EMBEDDING_DIMENSIONS } from '../src/config/env';
 import { closeRelate, initRelate } from '../src/lib/relate';
 import { createRelateDb } from '../src/lib/relateDb';
-import { TABLES } from '../src/lib/relateSchema';
+import { table, TableDef, TABLES } from '../src/lib/relateSchema';
+
+// The app keeps ambitions as graph nodes, not a table, so the adapter's constraint tests use this stand-in with the shape the table used to have.
+const priorityCheck = (r: Row) => (typeof r.priority === 'number' && (r.priority < 1 || r.priority > 3) ? 'ambitions_priority_check' : null);
+(TABLES as Map<string, TableDef>).set(
+  'ambitions',
+  table('ambitions', "id:u=uuid user_id:u! title:s! status:s='active' priority:n!=2 expires_at:t created_at:t=now updated_at:t=now", {
+    fks: { user_id: 'users:cascade' },
+    enums: { status: ['active', 'paused', 'achieved', 'archived'] },
+    checks: [priorityCheck],
+  }),
+);
+TABLES.get('ambition_context')!.fks.set('ambition_id', { table: 'ambitions', onDelete: 'cascade' });
+TABLES.get('ambition_context')!.links.length = 0;
+const ACTION_STATUSES = ['proposed', 'accepted', 'scheduled', 'in_progress', 'completed', 'blocked', 'dismissed', 'superseded', 'expired'];
+const titleLength = (r: Row) => (typeof r.title === 'string' && (r.title.length < 3 || r.title.length > 240) ? 'action_commitments_title_check' : null);
+(TABLES as Map<string, TableDef>).set(
+  'action_commitments',
+  table(
+    'action_commitments',
+    "id:u=uuid user_id:u! ambition_id:u! assumption_id:u development_id:u title:s! status:s!='proposed' priority:s!='medium' superseded_by:u idempotency_key:s action_fingerprint:s created_at:t!=now updated_at:t!=now version:n!=1",
+    {
+      fks: { user_id: 'users:cascade', ambition_id: 'ambitions:cascade', superseded_by: 'action_commitments:null' },
+      enums: { priority: ['low', 'medium', 'high', 'urgent'], status: ACTION_STATUSES },
+      checks: [titleLength],
+      unique: [
+        { cols: ['user_id', 'idempotency_key'], when: (r) => r.idempotency_key != null },
+        { cols: ['user_id', 'development_id', 'action_fingerprint'], when: (r) => r.development_id != null && !['completed', 'dismissed', 'superseded', 'expired'].includes(String(r.status)) },
+      ],
+    },
+  ),
+);
+for (const name of ['commitment_updates', 'commitment_evidence', 'commitment_reassessments']) {
+  TABLES.get(name)!.fks.set('commitment_id', { table: 'action_commitments', onDelete: 'cascade' });
+  TABLES.get(name)!.links.length = 0;
+}
 
 type Db = ReturnType<typeof createRelateDb>;
 type Row = Record<string, unknown>;
@@ -40,11 +75,6 @@ async function fails(q: PromiseLike<{ data: unknown; error: { message: string; c
 const user = (email = 'a@x.com') => ok<{ id: string }>(db.from('users').insert({ email }).select('id').single());
 const ambition = async (userId: string, title = 'Launch solar') =>
   (await ok<{ id: string }>(db.from('ambitions').insert({ user_id: userId, title }).select('id').single())).id;
-const story = async (key = 'k1', embedding?: number[], over: Row = {}) =>
-  (await ok<{ id: string }>(db.from('stories').insert({ canonical_key: key, title: `Story ${key}`, last_updated_at: '2026-11-20T00:00:00Z', embedding, ...over }).select('id').single())).id;
-const development = async (storyId: string, headline = 'Charges proposed', over: Row = {}) =>
-  (await ok<{ id: string }>(db.from('developments').insert({ story_id: storyId, headline, what_changed: 'c', previous_state: 'p', new_state: 'n', ...over }).select('id').single())).id;
-
 describe('inserts and defaults', () => {
   it('fills id, timestamps and column defaults the way the database did', async () => {
     const u = await ok<Row>(db.from('users').insert({ email: 'a@x.com' }).select().single());
@@ -95,21 +125,14 @@ describe('constraints and their error codes', () => {
     expect(await fails(db.from('ambitions').insert({ user_id: crypto.randomUUID(), title: 't' }))).toBe('23503');
   });
   it('composite unique that ignores nulls (a null part is never a duplicate)', async () => {
-    const s = await story();
-    const d = await development(s);
-    const a1 = (await ok<Row>(db.from('articles').insert({ external_url: 'https://a/1', title: 'A' }).select('id').single())).id as string;
-    await ok(db.from('story_sources').insert({ story_id: s, article_id: a1, url: 'https://a/1' }));
-    await ok(db.from('story_sources').insert({ story_id: s, article_id: a1, url: 'https://a/1' }));
-    await ok(db.from('story_sources').insert({ story_id: s, article_id: a1, development_id: d, url: 'https://a/1' }));
-    expect(await fails(db.from('story_sources').insert({ story_id: s, article_id: a1, development_id: d, url: 'https://a/1' }))).toBe('23505');
-  });
-  it('partial unique: one active memory per topic, archived ones do not count', async () => {
     const u = await user();
-    const memory = (over: Row) => db.from('user_memory').insert({ user_id: u.id, memory_type: 'interest', content: 'c', topic: 'solar', ...over });
-    await ok(memory({}));
-    expect(await fails(memory({}))).toBe('23505');
-    await ok(memory({ status: 'archived' }));
-    await ok(memory({ topic: 'wind' }));
+    const r = (await ok<Row>(db.from('daily_reports').insert({ user_id: u.id, report_date: '2026-11-20' }).select('id').single())).id as string;
+    const dev = crypto.randomUUID();
+    const item = (over: Row) => db.from('report_items').insert({ report_id: r, headline: 'h', ...over });
+    await ok(item({}));
+    await ok(item({}));
+    await ok(item({ development_id: dev }));
+    expect(await fails(item({ development_id: dev }))).toBe('23505');
   });
   it('partial unique: an idempotency key is unique per user only when set', async () => {
     const u = await user();
@@ -124,11 +147,6 @@ describe('constraints and their error codes', () => {
     const u = await user();
     const a = await ambition(u.id);
     expect(await fails(db.from('action_commitments').insert({ user_id: u.id, ambition_id: a, title: 'ab' }))).toBe('23514');
-  });
-  it('check: world_coverage cannot be both must_know and suppression_allowed', async () => {
-    const u = await user();
-    const d = await development(await story());
-    expect(await fails(db.from('world_coverage').insert({ user_id: u.id, development_id: d, must_know: true, suppression_allowed: true }))).toBe('23514');
   });
   it('bad timestamp and bad number: 22P02', async () => {
     const u = await user();
@@ -210,13 +228,7 @@ describe('selecting', () => {
 });
 
 describe('embedded tables', () => {
-  it('forward: a development carries its story; a reverse one is a list', async () => {
-    const s = await story('k1');
-    await development(s, 'First');
-    await development(s, 'Second');
-    const dev = await ok<Row[]>(db.from('developments').select('headline, stories(title)').order('headline'));
-    expect(dev).toEqual([{ headline: 'First', stories: { title: 'Story k1' } }, { headline: 'Second', stories: { title: 'Story k1' } }]);
-
+  it('a reverse embed is a list', async () => {
     const u = await user();
     const a = await ambition(u.id);
     await ok(db.from('ambition_context').insert({ ambition_id: a, search_concepts: ['solar', 'tariff'] }));
@@ -247,18 +259,17 @@ describe('embedded tables', () => {
   it('an alias over a foreign key column names the relationship', async () => {
     const u = await user();
     const a = await ambition(u.id);
-    const d = await development(await story(), 'The challenger');
-    await ok(db.from('ambition_assumptions').insert({ ambition_id: a, user_id: u.id, statement: 's', status: 'challenged', challenged_by_development_id: d }));
-    const rows = await ok<Row[]>(db.from('ambition_assumptions').select('statement, developments:challenged_by_development_id(headline)'));
-    expect(rows).toEqual([{ statement: 's', developments: { headline: 'The challenger' } }]);
+    await ok(db.from('action_commitments').insert({ user_id: u.id, ambition_id: a, title: 'Call supplier' }));
+    const rows = await ok<Row[]>(db.from('action_commitments').select('title, parent:ambition_id(title)'));
+    expect(rows).toEqual([{ title: 'Call supplier', parent: { title: 'Launch solar' } }]);
   });
 
   it('an embed with nothing to join is null', async () => {
     const u = await user();
     const a = await ambition(u.id);
-    await ok(db.from('ambition_assumptions').insert({ ambition_id: a, user_id: u.id, statement: 's' }));
-    const rows = await ok<Row[]>(db.from('ambition_assumptions').select('statement, developments:challenged_by_development_id(headline)'));
-    expect(rows[0].developments).toBeNull();
+    await ok(db.from('action_commitments').insert({ user_id: u.id, ambition_id: a, title: 'Call supplier' }));
+    const rows = await ok<Row[]>(db.from('action_commitments').select('title, next:superseded_by(title)'));
+    expect(rows[0].next).toBeNull();
   });
 });
 
@@ -307,28 +318,19 @@ describe('update, upsert, delete', () => {
   it('delete cascades down the foreign keys', async () => {
     const u = await user();
     const a = await ambition(u.id);
-    await ok(db.from('ambition_assumptions').insert({ ambition_id: a, user_id: u.id, statement: 's' }));
+    await ok(db.from('action_commitments').insert({ user_id: u.id, ambition_id: a, title: 'Call supplier' }));
     await ok(db.from('users').delete().eq('id', u.id));
     expect(await ok<Row[]>(db.from('ambitions').select('id'))).toEqual([]);
-    expect(await ok<Row[]>(db.from('ambition_assumptions').select('id'))).toEqual([]);
+    expect(await ok<Row[]>(db.from('action_commitments').select('id'))).toEqual([]);
   });
 
   it('delete sets a nullable reference to null instead of deleting', async () => {
     const u = await user();
     const a = await ambition(u.id);
-    const d = await development(await story());
-    await ok(db.from('ambition_assumptions').insert({ ambition_id: a, user_id: u.id, statement: 's', challenged_by_development_id: d }));
-    await ok(db.from('developments').delete().eq('id', d));
-    expect((await ok<Row[]>(db.from('ambition_assumptions').select('challenged_by_development_id')))[0].challenged_by_development_id).toBeNull();
-  });
-
-  it('delete is refused while a restricting reference exists', async () => {
-    const u = await user();
-    const s = await story();
-    const d = await development(s);
-    await ok(db.from('tracked_stories').insert({ user_id: u.id, story_id: s, last_seen_development_id: d }));
-    expect(await fails(db.from('developments').delete().eq('id', d))).toBe('23503');
-    expect(await ok<Row[]>(db.from('developments').select('id'))).toHaveLength(1);
+    const old = (await ok<Row>(db.from('action_commitments').insert({ user_id: u.id, ambition_id: a, title: 'Call supplier' }).select('id').single())).id as string;
+    await ok(db.from('action_commitments').insert({ user_id: u.id, ambition_id: a, title: 'Call again', superseded_by: old }));
+    await ok(db.from('action_commitments').delete().eq('id', old));
+    expect((await ok<Row[]>(db.from('action_commitments').select('superseded_by')))[0].superseded_by).toBeNull();
   });
 });
 
@@ -362,10 +364,10 @@ describe('append-only history', () => {
 
 describe('documents, lists and vectors', () => {
   it('round trips JSON documents, lists and nested values', async () => {
-    const s = await story('j', undefined, { entities_json: ['MNRE', 'RBI'] });
-    const rows = await ok<Row[]>(db.from('stories').select('entities_json').eq('id', s));
-    expect(rows[0].entities_json).toEqual(['MNRE', 'RBI']);
     const u = await user();
+    const amb = await ambition(u.id);
+    await ok(db.from('ambition_context').insert({ ambition_id: amb, goals_json: ['MNRE', 'RBI'] }));
+    expect((await ok<Row[]>(db.from('ambition_context').select('goals_json')))[0].goals_json).toEqual(['MNRE', 'RBI']);
     const r = (await ok<Row>(db.from('daily_reports').insert({ user_id: u.id, report_date: '2026-11-20' }).select('id').single())).id as string;
     await ok(db.from('briefing_scripts').insert({ user_id: u.id, report_id: r, script: { turns: [{ say: 'Hi "there"', n: 1 }] } }));
     expect((await ok<Row>(db.from('briefing_scripts').select('script').single())).script).toEqual({ turns: [{ say: 'Hi "there"', n: 1 }] });
@@ -379,19 +381,22 @@ describe('documents, lists and vectors', () => {
   });
 
   it('stores a 768 number embedding and reads it back as JSON text, like pgvector; rejects another size', async () => {
-    const s = await story('v', axis(3));
-    const back = (await ok<Row>(db.from('stories').select('embedding').eq('id', s).single())).embedding;
+    const u = await user();
+    await ok(db.from('user_intelligence_profiles').insert({ user_id: u.id, embedding: axis(3) }));
+    const back = (await ok<Row>(db.from('user_intelligence_profiles').select('embedding').single())).embedding;
     expect(typeof back).toBe('string');
     const parsed = JSON.parse(back as string) as number[];
     expect(parsed).toHaveLength(EMBEDDING_DIMENSIONS);
     expect(parsed[3]).toBe(1);
-    expect(await fails(db.from('stories').insert({ canonical_key: 'bad', title: 't', embedding: [1, 2, 3] }))).toBe('22000');
+    const other = await user('b@x.com');
+    expect(await fails(db.from('user_intelligence_profiles').insert({ user_id: other.id, embedding: [1, 2, 3] }))).toBe('22000');
   });
 
   it('accepts the pgvector text form an old caller may send', async () => {
-    const s = await story('t', undefined);
-    await ok(db.from('stories').update({ embedding: JSON.stringify(axis(1)) }).eq('id', s));
-    expect((JSON.parse((await ok<Row>(db.from('stories').select('embedding').eq('id', s).single())).embedding as string) as number[])[1]).toBe(1);
+    const u = await user();
+    await ok(db.from('user_intelligence_profiles').insert({ user_id: u.id }));
+    await ok(db.from('user_intelligence_profiles').update({ embedding: JSON.stringify(axis(1)) }).eq('user_id', u.id));
+    expect((JSON.parse((await ok<Row>(db.from('user_intelligence_profiles').select('embedding').single())).embedding as string) as number[])[1]).toBe(1);
   });
 });
 
@@ -423,60 +428,6 @@ describe('rpc: limits', () => {
   });
 });
 
-describe('rpc: similarity search', () => {
-  it('match_stories answers from Relate\'s index in plain cosine terms: 1 identical, 0 orthogonal', async () => {
-    await story('a', axis(0));
-    await story('b', axis(1));
-    const hits = await ok<Row[]>(db.rpc('match_stories', { p_embedding: axis(0), p_limit: 5, p_since: null }));
-    expect(hits[0].title).toBe('Story a');
-    expect(hits[0].similarity as number).toBeCloseTo(1, 3);
-    expect(hits[1].similarity as number).toBeCloseTo(0, 3);
-  });
-
-  it('match_stories keeps only active stories newer than the cutoff, widening its search to find them', async () => {
-    for (let i = 0; i < 12; i += 1) await story(`old${i}`, tilt(0, i + 1, 0.01 * (i + 1)), { last_updated_at: '2026-01-01T00:00:00Z' });
-    await story('fresh', tilt(0, 40, 0.9), { last_updated_at: '2026-11-20T00:00:00Z' });
-    await story('gone', axis(0), { status: 'archived', last_updated_at: '2026-11-20T00:00:00Z' });
-    const hits = await ok<Row[]>(db.rpc('match_stories', { p_embedding: axis(0), p_limit: 1, p_since: '2026-06-01T00:00:00Z' }));
-    expect(hits.map((h) => h.title)).toEqual(['Story fresh']);
-  });
-
-  it('match_developments searches inside one story and honours the date cutoff', async () => {
-    const s = await story('s');
-    const other = await story('o');
-    const near = await development(s, 'near', { embedding: axis(0), occurred_at: '2026-11-20T00:00:00Z' });
-    await development(s, 'far', { embedding: axis(5), occurred_at: '2026-11-20T00:00:00Z' });
-    await development(other, 'elsewhere', { embedding: axis(0), occurred_at: '2026-11-20T00:00:00Z' });
-    const hits = await ok<Row[]>(db.rpc('match_developments', { p_embedding: axis(0), p_story_id: s, p_limit: 5, p_since: null }));
-    expect(hits.map((h) => h.id)).toEqual([near, hits[1].id]);
-    expect(hits[0].similarity as number).toBeCloseTo(1, 5);
-    expect(hits).toHaveLength(2);
-    const recent = await ok<Row[]>(db.rpc('match_developments', { p_embedding: axis(0), p_story_id: s, p_limit: 5, p_since: '2026-12-01T00:00:00Z' }));
-    expect(recent).toEqual([]);
-  });
-
-  it('match_ambitions is per user and skips paused and expired ambitions', async () => {
-    const a = await user('a@x.com');
-    const b = await user('b@x.com');
-    const mk = (userId: string, title: string, over: Row = {}) => db.from('ambitions').insert({ user_id: userId, title, embedding: axis(0), ...over });
-    await ok(mk(a.id, 'mine'));
-    await ok(mk(a.id, 'paused', { status: 'paused' }));
-    await ok(mk(a.id, 'expired', { expires_at: '2020-01-01T00:00:00Z' }));
-    await ok(mk(b.id, 'theirs'));
-    const hits = await ok<Row[]>(db.rpc('match_ambitions', { p_user_id: a.id, p_embedding: axis(0), p_limit: 5 }));
-    expect(hits.map((h) => h.title)).toEqual(['mine']);
-  });
-
-  it('match_memory is per user and skips archived memory', async () => {
-    const a = await user('a@x.com');
-    const mem = (over: Row) => db.from('user_memory').insert({ user_id: a.id, memory_type: 'interest', content: 'c', embedding: axis(2), ...over });
-    await ok(mem({ topic: 'solar' }));
-    await ok(mem({ topic: 'old', status: 'archived' }));
-    const hits = await ok<Row[]>(db.rpc('match_memory', { p_user_id: a.id, p_embedding: axis(2), p_limit: 5 }));
-    expect(hits.map((h) => h.topic)).toEqual(['solar']);
-  });
-});
-
 describe('schema integrity', () => {
   it('every foreign key names a real table and a real column', () => {
     for (const def of TABLES.values()) {
@@ -504,7 +455,7 @@ describe('schema integrity', () => {
     walk(path.join(__dirname, '..', 'src'));
     const missing = [...named].filter((n) => !TABLES.has(n));
     expect(missing).toEqual([]);
-    expect(named.size).toBeGreaterThan(20);
+    expect(named.size).toBeGreaterThan(15);
   });
 
   it('every function the source code calls through rpc exists', async () => {
@@ -523,6 +474,50 @@ describe('schema integrity', () => {
       const { error } = await db.rpc(name, { p_user_id: crypto.randomUUID(), p_embedding: axis(0), p_session_limit: 1, p_token_limit: 1, p_tokens: 0 });
       expect(error?.code, name).not.toBe('42883');
     }
-    expect(called.size).toBeGreaterThanOrEqual(8);
+    expect(called.size).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe('operational tables kept outside Relate', () => {
+  it('accepts a user_id whose user is not in Relate, but still checks core parents', async () => {
+    const relate = initRelate({ dbPath: ':memory:' });
+    const split = createRelateDb(() => relate, { opsOutside: true });
+    const uid = '11111111-1111-4111-8111-111111111111';
+    const made = await split.from('ambitions').insert({ user_id: uid, title: 'Launch solar' }).select('id').single();
+    expect(made.error).toBeNull();
+    const orphan = await split.from('action_commitments').insert({ ambition_id: '22222222-2222-4222-8222-222222222222', user_id: uid, title: 'Call supplier' });
+    expect(orphan.error?.code).toBe('23503');
+  });
+
+  it('checks the user when operational tables are in Relate too', async () => {
+    const made = await db.from('ambitions').insert({ user_id: '11111111-1111-4111-8111-111111111111', title: 'x' });
+    expect(made.error?.code).toBe('23503');
+  });
+});
+
+describe('rows connected to the graph', () => {
+  it('links a briefing and its items to the person, the development, the ambition and the assumption they flag', async () => {
+    const relate = initRelate({ dbPath: ':memory:' });
+    db = createRelateDb(() => relate);
+    const u = await user();
+    relate.executeWrite(
+      `CREATE (:Founder {id: $f}), (:Development {id: 'dev_d1'}), (:Ambition {id: 'amb_a1'}), (:Assumption {id: 'assm_s1'})`,
+      { f: `founder_${u.id}` },
+    );
+    const report = (await ok<Row>(db.from('daily_reports').insert({ user_id: u.id, report_date: '2026-11-20' }).select('id').single())).id as string;
+    const item = (await ok<Row>(
+      db.from('report_items').insert({ report_id: report, development_id: 'd1', ambition_id: null, assumption_id: 's1', headline: 'h' }).select('id').single(),
+    )).id as string;
+    const reach = () =>
+      relate.query<{ n: number }>(
+        `MATCH (:Founder {id: $f})-[:RECEIVED]->(:Tbl_daily_reports {id: $r})-[:INCLUDES]->(i:Tbl_report_items {id: $i})-[:ABOUT]->(:Development {id: 'dev_d1'}), (i)-[:FLAGS]->(:Assumption {id: 'assm_s1'}) RETURN count(i) AS n`,
+        { f: `founder_${u.id}`, r: report, i: item },
+      )[0].n;
+    expect(reach()).toBe(1);
+    // Changing a linked column moves the edge; deleting the row removes it.
+    await ok(db.from('report_items').update({ assumption_id: null }).eq('id', item));
+    expect(relate.query<{ n: number }>(`MATCH (:Tbl_report_items {id: $i})-[e:FLAGS]->() RETURN count(e) AS n`, { i: item })[0].n).toBe(0);
+    await ok(db.from('report_items').delete().eq('id', item));
+    expect(relate.query<{ n: number }>(`MATCH (:Tbl_daily_reports {id: $r})-[e:INCLUDES]->() RETURN count(e) AS n`, { r: report })[0].n).toBe(0);
   });
 });

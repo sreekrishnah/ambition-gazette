@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { EMBEDDING_DIMENSIONS } from '../config/env';
 import { getRelate, ParamValue, RelateService } from './relate';
-import { Column, referencing, Row, TABLES, TableDef } from './relateSchema';
+import { Column, OPS_TABLES, referencing, Row, RowLink, TABLES, TableDef } from './relateSchema';
 
 /**
  * Relate as the application's only database (`STORAGE=relate`).
@@ -172,7 +172,7 @@ function validate(def: TableDef, row: Row, exec: Exec, self?: string): void {
   }
   for (const [name, fk] of def.fks) {
     const v = row[name];
-    if (v === null) continue;
+    if (v === null || (opsOutside && OPS_TABLES.has(fk.table))) continue;
     const target = TABLES.get(fk.table)!;
     if (load(target, exec, [[target.pk[0], [v]]]).length === 0) {
       throw new PgError(`insert or update on table "${def.name}" violates foreign key constraint on "${name}"`, '23503');
@@ -200,7 +200,18 @@ function insertRow(def: TableDef, input: Row, exec: Exec): Row {
   const pk = pkOf(def, row);
   exec(`CREATE (r:${def.label}) SET r += $props, r._pk = $pk`, { props: dropNulls(props), pk });
   writeVectors(def, pk, vectors.filter(([, v]) => v !== null), exec);
+  linkRow(def, row, exec);
   return row;
+}
+
+/** Writes the relationships a row's linked columns describe. A target that is not in the graph yet simply gets no edge until the next backfill. */
+function linkRow(def: TableDef, row: Row, exec: Exec): void {
+  for (const link of def.links) {
+    const id = row[link.col];
+    if (id === null || id === undefined) continue;
+    const [from, to] = link.reverse ? ['t', 'r'] : ['r', 't'];
+    exec(`MATCH (r:${def.label} {_pk: $pk}), (t:${link.target} {${link.key}: $id}) MERGE (${from})-[:${link.type}]->(${to})`, { pk: pkOf(def, row), id: `${link.prefix ?? ''}${String(id)}` });
+  }
 }
 
 function dropNulls(props: Record<string, ParamValue>): Record<string, ParamValue> {
@@ -217,6 +228,10 @@ function updateRow(def: TableDef, existing: Row, patch: Row, exec: Exec): Row {
   const { props, vectors } = storedProps(def, merged, Object.keys(changed));
   exec(`MATCH (r:${def.label} {_pk: $pk}) SET r += $props`, { pk, props });
   writeVectors(def, pk, vectors, exec);
+  for (const link of def.links.filter((l) => l.col in changed)) {
+    exec(`MATCH (r:${def.label} {_pk: $pk})${link.reverse ? '<-' : '-'}[e:${link.type}]${link.reverse ? '-' : '->'}(:${link.target}) DELETE e`, { pk });
+  }
+  linkRow(def, merged, exec);
   return merged;
 }
 
@@ -684,51 +699,29 @@ class Query implements PromiseLike<Result> {
 // Schema and functions
 // ---------------------------------------------------------------------------------------------------------------------
 
-const STORY_INDEX = 'tbl_stories_embedding';
 const prepared = new WeakSet<RelateService>();
 
-/** Uniqueness on every row key and a vector index on stories. Idempotent; done once per store. */
+/** Uniqueness on every row key. Idempotent; done once per store. */
 function ensureSchema(relate: RelateService): void {
   if (prepared.has(relate)) return;
   for (const def of TABLES.values()) {
     relate.executeWrite(`CREATE CONSTRAINT ${def.label.toLowerCase()}_pk IF NOT EXISTS FOR (n:${def.label}) REQUIRE n._pk IS UNIQUE`);
   }
-  relate.executeWrite(
-    `CREATE VECTOR INDEX ${STORY_INDEX} IF NOT EXISTS FOR (n:Tbl_stories) ON n.embedding
-     OPTIONS {indexConfig: {\`vector.dimensions\`: ${EMBEDDING_DIMENSIONS}, \`vector.similarity_function\`: 'cosine'}}`,
-  );
+  // Rows written before relationships existed get theirs; MERGE makes this safe to repeat.
+  for (const def of TABLES.values()) {
+    for (const link of def.links as RowLink[]) {
+      const [from, to] = link.reverse ? ['t', 'r'] : ['r', 't'];
+      relate.executeWrite(
+        `MATCH (r:${def.label}) WHERE r.${link.col} IS NOT NULL MATCH (t:${link.target} {${link.key}: '${link.prefix ?? ''}' + r.${link.col}}) MERGE (${from})-[:${link.type}]->(${to})`,
+      );
+    }
+  }
   prepared.add(relate);
 }
 
-const cosine = (a: number[], b: number[]): number => {
-  let dot = 0;
-  let na = 0;
-  let nb = 0;
-  for (let i = 0; i < a.length; i += 1) {
-    dot += a[i] * b[i];
-    na += a[i] * a[i];
-    nb += b[i] * b[i];
-  }
-  return na === 0 || nb === 0 ? 0 : dot / Math.sqrt(na * nb);
-};
-
-function nearest(rows: Row[], vector: number[], limit: number, keep: (r: Row) => boolean = () => true): Array<Row & { similarity: number }> {
-  return rows
-    .filter((r) => r.embedding !== null && keep(r))
-    .map((r) => ({ ...r, similarity: cosine(r.embedding as number[], vector) }))
-    .sort((a, b) => b.similarity - a.similarity)
-    .slice(0, limit);
-}
-
-const pick = (row: Row, names: string[]): Row => Object.fromEntries(names.map((n) => [n, row[n]]));
-
 function rpc(relate: RelateService, name: string, args: Record<string, unknown>): unknown {
   ensureSchema(relate);
-  const read: Exec = (cypher, params) => relate.query(cypher, params) as Array<Record<string, unknown>>;
   const table = (n: string) => TABLES.get(n)!;
-  const vector = () => parseVector(args.p_embedding) as number[];
-  const limit = (fallback: number) => (typeof args.p_limit === 'number' ? args.p_limit : fallback);
-  const since = typeof args.p_since === 'string' ? new Date(args.p_since).toISOString() : null;
 
   const run = <T>(fn: (exec: Exec) => T): T => relate.transaction((tx) => fn((c, p) => tx.query(c, p).rows as Array<Record<string, unknown>>));
   const keyOf = (userId: unknown, date: string): Array<[string, unknown[]]> => [['user_id', [userId]], ['usage_date', [date]]];
@@ -774,54 +767,17 @@ function rpc(relate: RelateService, name: string, args: Record<string, unknown>)
         else insertRow(t, { user_id: args.p_user_id, usage_date: istToday(), tokens: add }, exec);
       });
       return null;
-    case 'match_ambitions': {
-      const now = nowIso();
-      const rows = load(table('ambitions'), read, [['user_id', [args.p_user_id]]]);
-      const keep = (r: Row) => r.status === 'active' && (r.expires_at === null || (r.expires_at as string) > now);
-      return nearest(rows, vector(), limit(5), keep).map((r) => ({ ...pick(r, ['id', 'title', 'description', 'horizon', 'geography', 'priority']), similarity: r.similarity }));
-    }
-    case 'match_memory': {
-      const now = nowIso();
-      const rows = load(table('user_memory'), read, [['user_id', [args.p_user_id]]]);
-      const keep = (r: Row) => r.status === 'active' && (r.valid_until === null || (r.valid_until as string) > now);
-      return nearest(rows, vector(), limit(10), keep).map((r) => ({
-        ...pick(r, ['id', 'memory_type', 'topic', 'content', 'strength', 'confidence', 'source', 'valid_until', 'structured_value']),
-        similarity: r.similarity,
-      }));
-    }
-    case 'match_developments': {
-      const rows = load(table('developments'), read, args.p_story_id ? [['story_id', [args.p_story_id]]] : []);
-      return nearest(rows, vector(), limit(5), (r) => since === null || (r.occurred_at !== null && (r.occurred_at as string) >= since)).map((r) => ({
-        ...pick(r, ['id', 'story_id', 'headline', 'what_changed', 'occurred_at']),
-        similarity: r.similarity,
-      }));
-    }
-    case 'match_stories': {
-      // Relate's vector index answers; its score is (1 + cosine) / 2, so convert to plain cosine. Ask for more than needed, since the filters apply after.
-      const want = limit(5);
-      const stories = table('stories');
-      for (let k = want * 4; ; k *= 4) {
-        const found = read(
-          `CALL db.index.vector.queryNodes('${STORY_INDEX}', $k, $v) YIELD node, score RETURN properties(node) AS p, score ORDER BY score DESC`,
-          { k, v: vector() },
-        )
-          .map((r): Row & { similarity: number } => ({ ...toRow(stories, r.p as Record<string, unknown>), similarity: 2 * Number(r.score) - 1 }))
-          .filter((r) => r.status === 'active' && (since === null || (r.last_updated_at !== null && (r.last_updated_at as string) >= since)));
-        if (found.length >= want || k > 100_000) {
-          return found.slice(0, want).map((r) => ({ ...pick(r, ['id', 'title', 'summary', 'category', 'geography', 'last_updated_at']), similarity: r.similarity }));
-        }
-        if (read('MATCH (s:Tbl_stories) RETURN count(s) AS n')[0]?.n as number <= k) {
-          return found.map((r) => ({ ...pick(r, ['id', 'title', 'summary', 'category', 'geography', 'last_updated_at']), similarity: r.similarity }));
-        }
-      }
-    }
     default:
       throw new PgError(`function ${name} does not exist`, '42883');
   }
 }
 
-/** A Supabase-shaped client over the current Relate store. */
-export function createRelateDb(service: () => RelateService = getRelate) {
+/** True when operational tables live in Postgres: a row here may point at one (a user), and that parent cannot be checked from Relate. */
+let opsOutside = false;
+
+/** A Supabase-shaped client over the current Relate store. Pass opsOutside when the operational tables are kept elsewhere. */
+export function createRelateDb(service: () => RelateService = getRelate, options: { opsOutside?: boolean } = {}) {
+  opsOutside = options.opsOutside ?? false;
   return {
     from(table: string): Query {
       const def = TABLES.get(table);

@@ -2,16 +2,27 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { env } from '../config/env';
 import { errors } from './errors';
 import { createRelateDb } from './relateDb';
+import { OPS_RPCS, OPS_TABLES } from './relateSchema';
 
 /**
- * The application's database client. STORAGE=supabase talks to Postgres; STORAGE=relate answers the same calls from Relate alone (relateDb.ts),
- * which is the one place the Relate adapter is presented as a SupabaseClient: it implements the part of the query builder this API uses.
+ * The application's database client, in two parts. The core (news, plans, evidence, decisions, briefings, memory, feedback, actions) is always
+ * Relate, through the adapter in relateDb.ts. Operational data (see OPS_TABLES) is Postgres with STORAGE=supabase, or Relate too with
+ * STORAGE=relate. This is the one place the adapter is presented as a SupabaseClient: it implements the part of the query builder this API uses.
  * Service role: authorization is enforced in the API layer, never trusted from the client.
  */
-export const supabase: SupabaseClient =
-  env.STORAGE === 'relate'
-    ? (createRelateDb() as unknown as SupabaseClient)
-    : createClient(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
+export function routeClient(core: Pick<SupabaseClient, 'from' | 'rpc'>, ops: Pick<SupabaseClient, 'from' | 'rpc'>): SupabaseClient {
+  return {
+    from: (table: string) => (OPS_TABLES.has(table) ? ops : core).from(table),
+    rpc: (name: string, args?: Record<string, unknown>) => (OPS_RPCS.has(name) ? ops : core).rpc(name, args),
+  } as unknown as SupabaseClient;
+}
+
+const opsInRelate = env.STORAGE === 'relate';
+const relate = createRelateDb(undefined, { opsOutside: !opsInRelate }) as unknown as SupabaseClient;
+export const supabase: SupabaseClient = routeClient(
+  relate,
+  opsInRelate ? relate : createClient(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } }),
+);
 
 interface DbResult<T> {
   data: T | null;
