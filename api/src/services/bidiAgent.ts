@@ -6,6 +6,7 @@ import { AppError } from '../lib/errors';
 import { MODELS, ai } from '../lib/gemini';
 import { createLogger } from '../lib/logger';
 import { supabase, unwrap, unwrapVoid } from '../lib/supabase';
+import { corpus } from './corpus';
 import { FUNCTION_DECLARATIONS, SessionRefs, executeTool, loadSessionContext } from './bidi';
 import { BriefingDriver, partSeconds } from './briefingDriver';
 import { getLatestScript } from './script';
@@ -575,18 +576,10 @@ export class LiveSession {
       if (entries.some((e) => e.role === 'user')) {
         const result = await summarizeSession(entries);
         const stories = [...this.refs.discussedStoryIds];
-        const sources = stories.length
-          ? unwrap(
-              'story_sources.session',
-              await supabase
-                .from('story_sources')
-                .select('url, title, publisher')
-                .in('story_id', stories)
-                .order('published_at', { ascending: false })
-                .limit(6)
-                .returns<Array<{ url: string; title: string | null; publisher: string | null }>>(),
-            )
-          : [];
+        const sources = stories
+          .flatMap((id) => corpus.sourcesOfStory(id))
+          .sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''))
+          .slice(0, 6);
         summary = {
           summary: result.summary,
           keyPoints: result.key_points,

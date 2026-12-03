@@ -14,7 +14,6 @@ import { runDailyBatch } from './services/batch';
 import { isCatchUpWindow, isScheduledMinute } from './services/schedule';
 import { failOrphanedJobs } from './services/pipeline';
 import { initRelate, closeRelate } from './lib/relate';
-import { flushBacking } from './services/backing';
 import { bootstrapGraph } from './services/graphEmbed';
 import { startCommitmentMaintenance } from './services/commitmentMaintenance';
 
@@ -82,8 +81,6 @@ async function shutdown(signal: string): Promise<void> {
   log.info('shutting down', { signal });
   clearInterval(batchTimer);
   clearInterval(commitmentTimer);
-  // A redeploy on an ephemeral disk wipes the graph: hand every queued change to Supabase first, so the restore from it loses nothing.
-  await flushBacking().catch((err) => log.error('final backing flush failed', { err }));
   closeRelate();
   await endAllSessions('server_shutdown');
   io.close();

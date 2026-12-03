@@ -1,4 +1,5 @@
 import { runPatiently } from '../lib/gemini';
+import { listActiveAmbitions } from './ambitions';
 import { AppError, errors } from '../lib/errors';
 import { istDay } from '../domain/periods';
 import { searchFeeds } from '../lib/feeds';
@@ -81,18 +82,13 @@ export async function getLatestJob(userId: string): Promise<JobStatus | null> {
 }
 
 export async function searchConcepts(userId: string): Promise<string[]> {
-  const rows = unwrap(
-    'ambition_context.load',
-    await supabase
-      .from('ambitions')
-      .select('id, ambition_context(search_concepts)')
-      .eq('user_id', userId)
-      .eq('status', 'active')
-      .returns<Array<{ id: string; ambition_context: Array<{ search_concepts: string[] | null }> | null }>>(),
-  );
+  const ids = (await listActiveAmbitions(userId)).map((a) => a.id);
+  const rows = ids.length
+    ? unwrap('ambition_context.load', await supabase.from('ambition_context').select('ambition_id, search_concepts').in('ambition_id', ids).returns<Array<{ ambition_id: string; search_concepts: string[] | null }>>())
+    : [];
   const queries: string[] = [];
   for (const ambition of rows) {
-    const concepts = ambition.ambition_context?.[0]?.search_concepts ?? [];
+    const concepts = ambition.search_concepts ?? [];
     queries.push(...concepts.slice(0, QUERIES_PER_AMBITION));
   }
   return [...new Set(queries.map((q) => q.trim()).filter(Boolean))].slice(0, MAX_QUERIES);

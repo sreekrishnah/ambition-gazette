@@ -77,11 +77,13 @@ export async function extractAndResolve(relate: RelateService, kind: 'article' |
   return [...out].map(([id, mechanism]) => ({ id, mechanism }));
 }
 
-/** Writes Development -AFFECTS-> factor for every real development not yet processed. A failure is logged and retried on the next run. */
+/** Writes Development -AFFECTS-> factor for every real development not yet processed, those a person is shown first, then the newest. A failure is logged and retried on the next run. */
 async function extractDevelopmentFactors(relate: RelateService, deps: FactorDeps): Promise<number> {
   const rows = relate.query<{ id: string; headline: string; summary: string | null }>(
     `MATCH (d:Development) WHERE d.factorsExtractedAt IS NULL AND d.headline IS NOT NULL AND d.headline <> ''
-     RETURN d.id AS id, d.headline AS headline, d.summary AS summary ORDER BY d.publishedAt DESC LIMIT ${MAX_DEVELOPMENTS_PER_RUN}`
+     OPTIONAL MATCH (:Founder)-[seen:SAW {shown: true}]->(d)
+     WITH d, count(seen) AS shown
+     RETURN d.id AS id, d.headline AS headline, d.summary AS summary ORDER BY shown DESC, d.publishedAt DESC LIMIT ${MAX_DEVELOPMENTS_PER_RUN}`
   );
   let written = 0;
   for (const d of rows) {

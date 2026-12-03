@@ -29,8 +29,11 @@ const router = Router();
 // All graph endpoints require authentication
 router.use(requireAuth);
 
+// The app sends the ids the dashboard shows (bare); graph nodes carry a prefix. Accept both.
+const prefixed = (prefix: string, name: string) => z.string().trim().min(1, `${name} query parameter is required.`).transform((id) => (id.startsWith(prefix) ? id : `${prefix}${id}`));
+
 const DevelopmentQuerySchema = z.object({
-  developmentId: z.string().trim().min(1, 'developmentId query parameter is required.'),
+  developmentId: prefixed('dev_', 'developmentId'),
 });
 
 const FactorQuerySchema = z.object({
@@ -42,8 +45,8 @@ const AssumptionQuerySchema = z.object({
 });
 
 const ExplainPathQuerySchema = z.object({
-  developmentId: z.string().trim().min(1, 'developmentId query parameter is required.'),
-  ambitionId: z.string().trim().min(1, 'ambitionId query parameter is required.'),
+  developmentId: prefixed('dev_', 'developmentId'),
+  ambitionId: prefixed('amb_', 'ambitionId'),
 });
 
 function parseQuery<T>(schema: z.ZodType<T>, query: unknown): T {

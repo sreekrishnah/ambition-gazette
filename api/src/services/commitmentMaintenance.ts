@@ -1,6 +1,7 @@
 import { FOLLOW_UP_HOURS } from './actionLoop';
 import { sendFollowUpEmails } from './emailAlerts';
-import { flushOutbox } from './actionStore';
+import { getRelate } from '../lib/relate';
+import { actionRecords } from './actionNodes';
 import { latestStoryDevelopment } from './commitments';
 import { createLogger } from '../lib/logger';
 import { supabase, unwrap, unwrapMaybe, unwrapVoid } from '../lib/supabase';
@@ -40,11 +41,11 @@ export async function queueEventReassessments(now = new Date()): Promise<number>
   const claim = await supabase.from('commitment_job_runs').insert({ job_key: key, job_type: 'event_reassessment', status: 'started' }).select('id').maybeSingle<{ id: string }>();
   if (claim.error || !claim.data) return 0;
   try {
-    const commitments = unwrap('commitment.reassess.scan', await supabase.from('action_commitments').select('id,user_id,development_id,created_at').not('development_id', 'is', null).in('status', ['accepted', 'scheduled', 'in_progress', 'blocked']).returns<Array<{ id: string; user_id: string; development_id: string; created_at: string }>>());
+    const commitments = actionRecords({ statuses: ['accepted', 'scheduled', 'in_progress', 'blocked'], withDevelopment: true });
     const waiting = new Set(unwrap('commitment.reassess.waiting', await supabase.from('commitment_notifications').select('commitment_id').eq('kind', 'reassessment_ready').eq('status', 'pending').returns<Array<{ commitment_id: string }>>()).map((n) => n.commitment_id));
     let queued = 0;
     for (const commitment of commitments) {
-      if (waiting.has(commitment.id)) continue;
+      if (!commitment.development_id || waiting.has(commitment.id)) continue;
       const latest = await latestStoryDevelopment(commitment.development_id, commitment.created_at);
       if (!latest) continue;
       const answered = unwrapMaybe('commitment.reassess.answered', await supabase.from('commitment_reassessments').select('id').eq('commitment_id', commitment.id).eq('development_id', latest.developmentId).maybeSingle<{ id: string }>());
@@ -62,7 +63,6 @@ export async function queueEventReassessments(now = new Date()): Promise<number>
 
 export function startCommitmentMaintenance(): ReturnType<typeof setInterval> {
   const run = () => {
-    void flushOutbox().catch((err) => log.error('action outbox flush failed', { err }));
     void deliverDueCommitmentNotifications().catch((err) => log.error('notification delivery failed', { err }));
     void queueEventReassessments().catch((err) => log.error('event reassessment scan failed', { err }));
   };
@@ -80,13 +80,10 @@ const FOLLOW_UP_DAYS_MAX = 30;
 export async function rollOverDailyFollowUps(commitmentIds: string[], now = new Date()): Promise<number> {
   const ids = [...new Set(commitmentIds)];
   if (!ids.length) return 0;
-  const open = unwrap('commitment.followup.open', await supabase.from('action_commitments').select('id, user_id')
-    .in('id', ids).in('status', ['accepted', 'scheduled', 'in_progress', 'blocked'])
-    .gte('created_at', new Date(now.getTime() - FOLLOW_UP_DAYS_MAX * 86_400_000).toISOString())
-    .returns<Array<{ id: string; user_id: string }>>());
+  const open = actionRecords({ ids, statuses: ['accepted', 'scheduled', 'in_progress', 'blocked'], createdSince: new Date(now.getTime() - FOLLOW_UP_DAYS_MAX * 86_400_000).toISOString() });
   const next = new Date(now.getTime() + FOLLOW_UP_HOURS * 3_600_000).toISOString();
   for (const c of open) {
-    unwrapVoid('commitment.followup.review_at', await supabase.from('action_commitments').update({ review_at: next }).eq('id', c.id));
+    getRelate().executeWrite('MATCH (x:Action {id: $id}) SET x.reviewAt = $next', { id: `act_${c.id}`, next });
     unwrapVoid('commitment.followup.schedule', await supabase.from('commitment_notifications')
       .upsert({ user_id: c.user_id, commitment_id: c.id, kind: 'review_due', scheduled_for: next }, { onConflict: 'commitment_id,kind,scheduled_for', ignoreDuplicates: true }));
   }

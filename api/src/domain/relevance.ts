@@ -1,5 +1,5 @@
 import { AssumptionImpact, decideAttention, effectiveImpact } from './attention';
-import { Attention, MemoryRow, RelevanceBasis } from './types';
+import { Attention, RelevanceBasis } from './types';
 
 // Pure relevance rules. No I/O: callers supply retrieved memory, similarities and the (optional)
 // model assessment, which keeps the priority ladder deterministic and unit-testable.
@@ -16,12 +16,32 @@ export const THRESHOLDS = {
   // Query-vs-document cosine on this embedding model: related >= 0.62, unrelated <= 0.51. A stated interest is a
   // short phrase, so it must clear a higher bar than that to count as a match.
   memoryMatch: 0.68,
-  ambitionCandidate: 0.55,
+  // Measured on the live store (992 events a person): 0.55 let 41-50% through to the model, 0.6 about 13-16%.
+  ambitionCandidate: 0.6,
   ambitionConfidenceMin: 0.5,
   // A development at or above this world significance is considered by the must-know pass.
   generalSignificance: 0.75,
   minSubstringLength: 4,
 } as const;
+
+/** A memory that matches a development, as the graph found it (see services/relevanceGraph.ts). */
+export interface StandingHit {
+  id: string;
+  topic: string;
+  content: string;
+  rule: number;
+  effect: 'boost' | 'suppress';
+}
+
+/** What the graph says about the person's standing rules for one development: the ladder is resolved there, not here. */
+export interface Standing {
+  hits: StandingHit[];
+  /** The memory whose rejection wins on the ladder, if any. */
+  suppressedBy: StandingHit | null;
+  /** The best-ranked explicit follow (rank 1 or 2), if any. */
+  followedBy: StandingHit | null;
+  tracked: boolean;
+}
 
 export interface DevelopmentFacts {
   developmentId: string;
@@ -52,10 +72,10 @@ export interface AmbitionAssessment {
 
 export interface RelevanceInput {
   development: DevelopmentFacts;
-  memory: MemoryRow[];
-  memorySimilarity: Map<string, number>;
-  trackedStory: boolean;
+  standing: Standing;
   ambition: AmbitionCandidate | null;
+  /** The graph holds a path from this development through a market factor to one of the person's assumptions (see findExposure). */
+  graphReach?: boolean;
   assessment: AmbitionAssessment | null;
   identity: Record<string, string>;
   now: Date;
@@ -98,42 +118,6 @@ const BASIS_BY_RULE: Record<number, RelevanceBasis> = {
   7: 'general',
 };
 
-function includesTopic(haystack: string, topic: string): boolean {
-  return topic.length >= THRESHOLDS.minSubstringLength && haystack.includes(topic);
-}
-
-function memoryMatches(row: MemoryRow, dev: DevelopmentFacts, similarity: Map<string, number>): boolean {
-  const topic = row.topic ?? '';
-  if (topic.startsWith('story:')) return topic === `story:${dev.storyId}`;
-  if (topic.startsWith('development:')) return topic === `development:${dev.developmentId}`;
-  if (topic.startsWith('source:')) {
-    const domain = topic.slice('source:'.length);
-    return dev.publishers.length > 0 && dev.publishers.every((p) => p.toLowerCase() === domain);
-  }
-  const haystack = `${dev.storyTitle} ${dev.text} ${dev.entities.join(' ')}`.toLowerCase();
-  if (includesTopic(haystack, topic)) return true;
-  return (similarity.get(row.id) ?? 0) >= THRESHOLDS.memoryMatch;
-}
-
-function ruleFor(row: MemoryRow): { rule: number; effect: 'boost' | 'suppress' } | null {
-  switch (row.memory_type) {
-    case 'temporary_suppression':
-      return { rule: 1, effect: 'suppress' };
-    case 'temporary_interest':
-      return { rule: 1, effect: 'boost' };
-    case 'suppression':
-      return { rule: 2, effect: 'suppress' };
-    case 'interest':
-      // A guess made from a question the user once asked is not something they asked to follow.
-      if (row.source === 'inferred') return null;
-      return { rule: 2, effect: 'boost' };
-    case 'tracked_entity':
-      return { rule: 4, effect: 'boost' };
-    default:
-      return null;
-  }
-}
-
 function recencyFactor(occurredAt: string, now: Date): number {
   const ageDays = (now.getTime() - new Date(occurredAt).getTime()) / 86_400_000;
   if (ageDays < 2) return 1;
@@ -146,8 +130,8 @@ function priorityWeight(priority: number): number {
   return priority === 1 ? 1 : priority === 2 ? 0.92 : 0.84;
 }
 
-function describe(row: MemoryRow): string {
-  const topic = row.topic ?? row.content;
+function describe(row: StandingHit): string {
+  const topic = row.topic || row.content;
   if (topic.startsWith('story:') || topic.startsWith('development:')) return 'a story or update you marked';
   if (topic.startsWith('source:')) return `the source ${topic.slice(7)}`;
   return `"${topic}"`;
@@ -161,42 +145,24 @@ function location(identity: Record<string, string>, dev: DevelopmentFacts): bool
 }
 
 export function decideRelevance(input: RelevanceInput): RelevanceDecision {
-  const { development: dev, memory, memorySimilarity, trackedStory, ambition, assessment, identity, now } = input;
+  const { development: dev, standing, ambition, graphReach = false, assessment, identity, now } = input;
+  const trackedStory = standing.tracked;
 
-  const factors: Factor[] = [];
-  let suppressRule: number | null = null;
-  let suppressedReason: string | null = null;
-  let suppressedMemoryId: string | null = null;
-  // The strongest thing the user explicitly said they follow that matches this development.
-  let followed: { rule: number; detail: string } | null = null;
+  const factors: Factor[] = standing.hits.map((h) => ({
+    rule: h.rule,
+    basis: BASIS_BY_RULE[h.rule],
+    effect: h.effect,
+    detail: h.effect === 'suppress' ? `You asked to stop seeing ${describe(h)}` : `You asked to follow ${describe(h)}`,
+  }));
 
-  for (const row of memory) {
-    const mapped = ruleFor(row);
-    if (!mapped || !memoryMatches(row, dev, memorySimilarity)) continue;
-    const basis = BASIS_BY_RULE[mapped.rule];
-    const detail =
-      mapped.effect === 'suppress' ? `You asked to stop seeing ${describe(row)}` : `You asked to follow ${describe(row)}`;
-    factors.push({ rule: mapped.rule, basis, effect: mapped.effect, detail });
-
-    if (mapped.effect === 'suppress') {
-      if (suppressRule === null || mapped.rule < suppressRule) {
-        suppressRule = mapped.rule;
-        suppressedReason = detail;
-        suppressedMemoryId = row.id;
-      }
-      continue;
-    }
-    if (mapped.rule === 4) continue; // a tracked entity is handled with tracked stories below
-    if (followed === null || mapped.rule < followed.rule) followed = { rule: mapped.rule, detail };
-  }
-
-  // An explicit rejection beats an explicit follow of equal or lower rank (ties go to the rejection).
-  if (suppressRule !== null && (followed === null || suppressRule <= followed.rule)) {
+  // The ladder was resolved in the graph: an explicit rejection beats an explicit follow of equal or lower rank.
+  if (standing.suppressedBy) {
+    const hit = standing.suppressedBy;
     return {
       show: false,
       suppressed: true,
-      suppressedReason,
-      suppressedMemoryId,
+      suppressedReason: `You asked to stop seeing ${describe(hit)}`,
+      suppressedMemoryId: hit.id,
       basis: null,
       personalRelevance: 0,
       factors,
@@ -208,13 +174,14 @@ export function decideRelevance(input: RelevanceInput): RelevanceDecision {
       needsAmbitionAssessment: false,
     };
   }
+  const followed = standing.followedBy ? { rule: standing.followedBy.rule, detail: `You asked to follow ${describe(standing.followedBy)}` } : null;
 
   if (trackedStory) factors.push({ rule: 4, basis: 'tracked', effect: 'boost', detail: 'You are tracking this story' });
 
   // The model is asked once whenever something could justify showing the item: a plausible ambition match, an
   // interest the user stated, or a tracked story.
   const ambitionPlausible = ambition !== null && ambition.similarity >= THRESHOLDS.ambitionCandidate;
-  const eligible = ambitionPlausible || followed !== null || trackedStory;
+  const eligible = graphReach || ambitionPlausible || followed !== null || trackedStory;
   let needsAmbitionAssessment = false;
   let ambitionId: string | null = null;
   let ambitionWhy: string | null = null;

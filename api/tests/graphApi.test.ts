@@ -118,6 +118,13 @@ describe('Phase 2: Secure Cross-Ambition Impact APIs', () => {
     expect(saasImpact.propagationEvidence.mechanism).toContain('Packaging shortages throttle');
   });
 
+  // The app sends the bare id the dashboard shows; the graph node id carries a "dev_" prefix. Both must find the development.
+  it.each([['prefixed', FIXTURE_EVENT.development.id], ['bare', FIXTURE_EVENT.development.id.replace(/^dev_/, '')]])('finds the development by its %s id', async (_label, id) => {
+    const res = await fetch(`${baseUrl}/api/graph/tenant-impact?developmentId=${id}`, { headers: authHeaderFor('user_fx_saas_02') });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { impacts: unknown[] }).impacts.length).toBeGreaterThanOrEqual(1);
+  });
+
   // 3. Confidence, evidence tier, mechanism and weight survive query projection
   it('3. confirms confidence, evidence tier, mechanism and weight survive query projection', async () => {
     const res = await fetch(

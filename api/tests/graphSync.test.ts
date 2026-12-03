@@ -7,7 +7,8 @@ process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-key';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeRelate, initRelate, RelateService } from '../src/lib/relate';
 import { ensureGraphSchema, EMBEDDING_DIMENSIONS, findRelatedEvidence } from '../src/services/graphRetrieval';
-import { liveFounderId, parseVector, writeUserGraph, SyncInput } from '../src/services/graphSync';
+import { liveFounderId, parseVector } from '../src/services/graphSync';
+import { writeUserGraph, SyncInput } from './fixtures/seedUser';
 import { getLivePlanGraph, isLiveFounder, listLiveDevelopments } from '../src/services/liveGraph';
 import { bootstrapGraph } from '../src/services/graphEmbed';
 
@@ -62,7 +63,7 @@ describe('live sync of a real plan into Relate', () => {
 
   it('writes the plan, the evidence and the TESTS edges', () => {
     const summary = writeUserGraph(relate, input());
-    expect(summary).toEqual({ ambitions: 1, assumptions: 2, developments: 3, tests: 2, actions: 0 });
+    expect(summary).toEqual({ assumptions: 2, developments: 3, tests: 2 });
     expect(count('MATCH (:Founder)-[:PURSUES]->(:Ambition)-[:DEPENDS_ON]->(:Assumption) RETURN count(*) AS n')).toBe(2);
     const t = relate.query<{ effect: string; confidence: number }>('MATCH (:Development {id: "dev_d1"})-[t:TESTS]->(:Assumption {id: "assm_s1"}) RETURN t.effect AS effect, t.confidence AS confidence')[0];
     expect(t.effect).toBe('challenges');

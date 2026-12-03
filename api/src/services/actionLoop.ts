@@ -4,7 +4,7 @@ import { errors } from '../lib/errors';
 import { getRelate } from '../lib/relate';
 import { listAmbitions } from './ambitions';
 import { listCommitments } from './commitments';
-import { backingStatus, createAction, updateAction } from './actionStore';
+import { createAction, updateAction } from './actionStore';
 import { getBeliefLedger, type LedgerAssumption, type LedgerEvent } from './beliefLedger';
 import { actionProvenance, actionsByAssumption, isOpenStatus } from './graphActions';
 import { resolveFounderByUserId } from './realityGraph';
@@ -177,7 +177,7 @@ export async function getActionLoop(userId: string) {
   const ledger = await getBeliefLedger(userId, true);
   const founder = resolveFounderByUserId(userId);
   if (!ledger || !founder) return null;
-  // Open actions and the stage come from the graph (Action -ADDRESSES-> Assumption); Supabase is the backing and supplies only the due count.
+  // Open actions and the stage come from the graph (Action -ADDRESSES-> Assumption); The due count comes from the action list.
   const graphActions = actionsByAssumption(getRelate(), founder.id);
   // "Which evidence led to this action?": one traversal, attached to each open action below.
   const evidenceBy = new Map(actionProvenance(getRelate(), founder.id).map((p) => [p.actionId, p.evidence]));
@@ -203,7 +203,7 @@ export async function getActionLoop(userId: string) {
     const { stage, why } = ambitionStage(rows.map((r) => ({ verdict: r.verdict, open: r.open.filter((x) => x.status !== 'proposed').length })));
     return { id: g.id, title: g.title, stage, stageLabel: STAGE_LABEL[stage], why, assumptions: rows };
   }));
-  return { dueCount, backing: backingStatus(userId), ambitions };
+  return { dueCount, ambitions };
 }
 
 /** The step for one assumption, for a caller that has no loop page open (the voice agent): what is already on the list, or the current suggestion (null when none is justified). */

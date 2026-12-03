@@ -7,7 +7,8 @@ process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-key';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeRelate, initRelate, RelateService } from '../src/lib/relate';
 import { ensureGraphSchema, EMBEDDING_DIMENSIONS } from '../src/services/graphRetrieval';
-import { liveFounderId, writeUserGraph, type SyncInput } from '../src/services/graphSync';
+import { liveFounderId } from '../src/services/graphSync';
+import { writeUserGraph, type SyncInput } from './fixtures/seedUser';
 import { readLedger } from '../src/services/beliefLedger';
 import { verdictsInGraph } from '../src/services/graphVerdict';
 

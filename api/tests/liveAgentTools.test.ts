@@ -7,7 +7,7 @@ process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-key';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeRelate, initRelate, RelateService } from '../src/lib/relate';
 import { EMBEDDING_DIMENSIONS, ensureGraphSchema } from '../src/services/graphRetrieval';
-import { SyncInput, writeUserGraph } from '../src/services/graphSync';
+import { SyncInput, writeUserGraph } from './fixtures/seedUser';
 import { liveAmbitionImpacts, liveAssumptionContext, liveDevelopmentEvidence, liveExplainPath, liveRelatedEvidence } from '../src/services/liveAgentTools';
 
 const oneHot = (i: number, blend?: [number, number]) => {

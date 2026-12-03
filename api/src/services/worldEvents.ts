@@ -3,7 +3,7 @@ import { assessMustKnowEvents } from '../ai/tasks';
 import { cleanModelText } from '../ai/guard';
 import { THRESHOLDS } from '../domain/relevance';
 import { createLogger } from '../lib/logger';
-import { supabase, unwrap, unwrapVoid } from '../lib/supabase';
+import { Decision, decisions } from './decisions';
 import { DevelopmentRecord, EvaluatedDevelopment, UserRelevanceContext } from './relevance';
 
 const log = createLogger('world-events');
@@ -21,11 +21,6 @@ interface StoredWorldEvent {
   couldChange: string;
 }
 
-interface CoverageRow {
-  development_id: string;
-  relevance_reasons: Record<string, unknown> | null;
-}
-
 // The judgement depends on who the user is, so it is reused only while the profile is unchanged.
 function profileKey(ctx: UserRelevanceContext): string {
   const parts = [
@@ -36,8 +31,8 @@ function profileKey(ctx: UserRelevanceContext): string {
   return createHash('sha1').update(parts.join('|')).digest('hex').slice(0, 16);
 }
 
-function stored(row: CoverageRow | undefined, key: string): StoredWorldEvent | null {
-  const value = row?.relevance_reasons?.worldEvent as StoredWorldEvent | undefined;
+function stored(row: Decision | undefined, key: string): StoredWorldEvent | null {
+  const value = row?.reasons.worldEvent as StoredWorldEvent | undefined;
   return value && value.key === key ? value : null;
 }
 
@@ -48,22 +43,13 @@ export async function pickMustKnowEvents(
 ): Promise<EvaluatedDevelopment[]> {
   const handled = new Set(evaluated.filter((e) => e.decision.show || e.decision.suppressed).map((e) => e.developmentId));
   const candidates = devs
-    .filter((d) => (d.world_significance ?? 0) >= THRESHOLDS.generalSignificance && !handled.has(d.id))
-    .sort((a, b) => (b.world_significance ?? 0) - (a.world_significance ?? 0))
+    .filter((d) => (d.worldSignificance ?? 0) >= THRESHOLDS.generalSignificance && !handled.has(d.id))
+    .sort((a, b) => (b.worldSignificance ?? 0) - (a.worldSignificance ?? 0))
     .slice(0, MAX_CANDIDATES);
   if (candidates.length === 0 || ctx.ambitions.size === 0) return [];
 
   const key = profileKey(ctx);
-  const rows = unwrap(
-    'world.coverage',
-    await supabase
-      .from('world_coverage')
-      .select('development_id, relevance_reasons')
-      .eq('user_id', ctx.userId)
-      .in('development_id', candidates.map((c) => c.id))
-      .returns<CoverageRow[]>(),
-  );
-  const rowById = new Map(rows.map((r) => [r.development_id, r]));
+  const rowById = decisions.get(ctx.userId, candidates.map((c) => c.id));
   const results = new Map<string, StoredWorldEvent>();
   const toAsk: DevelopmentRecord[] = [];
   for (const dev of candidates) {
@@ -76,7 +62,7 @@ export async function pickMustKnowEvents(
     const verdicts = await assessMustKnowEvents({
       ambitions: [...ctx.ambitions.values()].map((a) => ({ title: a.title, description: a.description, horizon: a.horizon, geography: a.geography })),
       identity: ctx.identity,
-      events: toAsk.map((d) => ({ headline: d.headline, whatChanged: d.what_changed, why: d.significance_reason })),
+      events: toAsk.map((d) => ({ headline: d.headline, whatChanged: d.whatChanged, why: d.significanceReason })),
       language: ctx.reportLanguage,
     });
     for (const verdict of verdicts) {
@@ -98,23 +84,14 @@ export async function pickMustKnowEvents(
   for (const dev of candidates) {
     const result = results.get(dev.id) as StoredWorldEvent;
     const picked = pickedIds.has(dev.id);
-    const previous = rowById.get(dev.id)?.relevance_reasons ?? {};
-    unwrapVoid(
-      'world.store',
-      await supabase
-        .from('world_coverage')
-        .update({
-          relevance_reasons: { ...previous, worldEvent: result },
-          shown_to_user: picked,
-          relevance_basis: picked ? 'general' : null,
-          attention: picked ? 'know' : null,
-          personal_relevance: picked ? WORLD_EVENT_SCORE : 0,
-          override_triggered: picked,
-          override_type: picked ? 'must_know_world_event' : null,
-        })
-        .eq('user_id', ctx.userId)
-        .eq('development_id', dev.id),
-    );
+    const previous = rowById.get(dev.id)?.reasons ?? {};
+    decisions.save(ctx.userId, dev.id, {
+      reasons: { ...previous, worldEvent: result },
+      shown: picked,
+      basis: picked ? 'general' : null,
+      attention: picked ? 'know' : null,
+      personalRelevance: picked ? WORLD_EVENT_SCORE : 0,
+    });
   }
 
   log.info('must-know world events', { userId: ctx.userId, candidates: candidates.length, picked: picks.length });
@@ -122,7 +99,7 @@ export async function pickMustKnowEvents(
     const result = results.get(dev.id) as StoredWorldEvent;
     return {
       developmentId: dev.id,
-      storyId: dev.story_id,
+      storyId: dev.storyId,
       ambitionTitle: null,
       decision: {
         show: true,

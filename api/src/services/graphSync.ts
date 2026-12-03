@@ -13,22 +13,16 @@ import { EMBEDDING_DIMENSIONS } from './graphRetrieval';
  *                      Ambition -HAS_ACTION-> Action -ADDRESSES-> Assumption,  Action -TRIGGERED_BY-> Development
  *                                                                                      Development -CITED_BY-> Source
  *
- * Relate is the first layer for the user's own plan (ambitions, assumptions, judgments, actions); Supabase is the durable backing and the
- * only place article ingestion writes. Sync therefore never deletes or rebuilds: it adds what the graph lacks (a new or wiped store is
- * restored from Supabase) and adopts a copy another writer advanced. Developments, stories and sources are shared public evidence and are only merged.
+ * The user's own plan (ambitions, assumptions, judgments, actions) is written to the graph directly and lives only there, so sync never
+ * deletes or rebuilds it. What is left here is the Founder node and the factor links.
  */
 
 export const liveFounderId = (userId: string) => `founder_${userId}`;
 const hash = (s: string) => crypto.createHash('sha1').update(s).digest('hex').slice(0, 16);
 
 // shortcut: newest 1000 judgments across all assumptions (the most one Supabase request returns); a long history on one assumption could still push the oldest out, so page or cap per assumption when users reach that.
-const MAX_SIGNALS = 1000;
 const MAX_SOURCES_PER_DEVELOPMENT = 5;
 
-export interface AmbitionRow {
-  id: string; title: string; horizon: string | null;
-  description?: string | null; geography?: string | null; status?: string; priority?: number; created_at?: string; updated_at?: string | null;
-}
 export interface AssumptionRow {
   id: string; ambition_id: string; statement: string; status: string;
   challenged_by_development_id?: string | null; challenged_at?: string | null; challenge_reason?: string | null; decided_at?: string | null; created_at?: string; updated_at?: string;
@@ -38,7 +32,7 @@ interface DevelopmentRow { id: string; story_id: string; headline: string; summa
 interface StoryRow { id: string; title: string; category: string | null }
 interface SourceRow { development_id: string; url: string; publisher: string | null; published_at: string | null }
 
-export interface SyncSummary { ambitions: number; assumptions: number; developments: number; tests: number; actions: number }
+export interface SyncSummary { assumptions: number; developments: number; tests: number }
 
 /** An action as Supabase stores it. Optional fields are only present when read from the backing table. */
 export interface ActionRow {
@@ -47,8 +41,6 @@ export interface ActionRow {
   expected_outcome?: string | null; rationale?: string | null; version?: number; updated_at?: string | null; resolved_at?: string | null;
   idempotency_key?: string | null; action_fingerprint?: string | null; accepted_at?: string | null; resolution_reason?: string | null;
 }
-/** Where an action's latest state is durably stored: synced to Supabase, waiting in the outbox, or rejected by Supabase (needs a human). */
-export type Backing = 'synced' | 'pending' | 'conflict';
 export interface Tx { query: (cypher: string, params?: Record<string, ParamValue>) => { rows: Array<Record<string, unknown>> } }
 
 /** pgvector columns come back from PostgREST as a JSON string. */
@@ -61,79 +53,11 @@ export function parseVector(v: string | number[] | null | undefined): number[] |
 export interface SyncInput {
   userId: string;
   name: string;
-  ambitions: AmbitionRow[];
   assumptions: AssumptionRow[];
   signals: SignalRow[];
   developments: DevelopmentRow[];
   stories: StoryRow[];
   sources: SourceRow[];
-  actions?: ActionRow[];
-}
-
-/**
- * Relate is the source of truth for actions; Supabase is the durable backing. An action node carries its whole state
- * (status, version, review time, the ids it links to), so the graph can be rebuilt around it and it can be written
- * before Supabase has seen it. Edges are MATCHes: a missing assumption or development only means a missing edge.
- */
-export function writeActions(tx: Tx, actions: ActionRow[], backing: Backing, ownerUserId: string): void {
-  for (const x of actions) {
-    const id = `act_${x.id}`;
-    tx.query(
-      `MERGE (x:Action {id: $id})
-       SET x.title = $title, x.status = $status, x.priority = $priority, x.dueAt = $due, x.reviewAt = $review, x.createdAt = $created,
-           x.updatedAt = $updated, x.resolvedAt = $resolved, x.version = $version, x.expectedOutcome = $outcome, x.rationale = $rationale,
-           x.idempotencyKey = $idem, x.fingerprint = $fp, x.ownerUserId = $owner, x.ambitionId = $aid, x.assumptionId = $sid, x.developmentId = $did,
-           x.acceptedAt = $accepted, x.resolutionReason = $reason, x.backing = $backing`,
-      {
-        id, title: x.title, status: x.status, priority: x.priority, due: x.due_at ?? '', review: x.review_at ?? '', created: x.created_at,
-        updated: x.updated_at ?? x.created_at, resolved: x.resolved_at ?? '', version: x.version ?? 1, outcome: x.expected_outcome ?? '', rationale: x.rationale ?? '',
-        idem: x.idempotency_key ?? '', fp: x.action_fingerprint ?? '', owner: ownerUserId, aid: x.ambition_id, sid: x.assumption_id ?? '', did: x.development_id ?? '', accepted: x.accepted_at ?? '', reason: x.resolution_reason ?? '', backing,
-      }
-    );
-    linkAction(tx, id, x.ambition_id, x.assumption_id, x.development_id);
-  }
-}
-
-function linkAction(tx: Tx, id: string, ambitionId: string, assumptionId: string | null, developmentId: string | null): void {
-  tx.query(`MATCH (a:Ambition {id: $aid}), (x:Action {id: $id}) MERGE (a)-[:HAS_ACTION]->(x)`, { aid: `amb_${ambitionId}`, id });
-  if (assumptionId) tx.query(`MATCH (x:Action {id: $id}), (s:Assumption {id: $sid}) MERGE (x)-[:ADDRESSES]->(s)`, { id, sid: `assm_${assumptionId}` });
-  if (developmentId) tx.query(`MATCH (x:Action {id: $id}), (d:Development {id: $did}) MERGE (x)-[:TRIGGERED_BY]->(d)`, { id, did: `dev_${developmentId}` });
-}
-
-/**
- * Brings Supabase's actions into the graph without overwriting it: a row the graph lacks is added (a fresh or wiped store
- * is restored from the backing), and a row that another writer advanced (higher version) replaces a graph copy that is
- * fully synced. A graph copy that is pending or in conflict always wins: it holds changes Supabase has not received.
- */
-export function reconcileActions(tx: Tx, rows: ActionRow[], ownerUserId: string): void {
-  for (const row of rows) {
-    const have = tx.query('MATCH (x:Action {id: $id}) RETURN x.version AS version, x.backing AS backing', { id: `act_${row.id}` }).rows[0];
-    if (!have || (have.backing === 'synced' && Number(row.version ?? 1) > Number(have.version ?? 0))) writeActions(tx, [row], 'synced', ownerUserId);
-  }
-}
-
-/**
- * Ambitions follow the same rule as assumptions and actions: the graph holds the whole record; sync adds a missing one (new store, or
- * onboarding done in Supabase) and adopts a newer synced copy, and never deletes or rebuilds. There is no wipe any more, so the edges of
- * assumptions and actions are never dropped.
- */
-export function reconcileAmbitions(tx: Tx, rows: AmbitionRow[], ownerUserId: string, founderId: string): void {
-  for (const x of rows) {
-    const have = tx.query('MATCH (a:Ambition {id: $id}) RETURN a.updatedAt AS u, a.backing AS b', { id: `amb_${x.id}` }).rows[0];
-    const newer = have && have.b === 'synced' && String(x.updated_at ?? '') > String(have.u ?? '');
-    if (have && have.b && !newer) continue;
-    tx.query(
-      `MATCH (f:Founder {id: $fid})
-       MERGE (a:Ambition {id: $id})
-       SET a.title = $title, a.description = $description, a.horizon = $horizon, a.geography = $geography, a.status = $status, a.priorityRank = $rank,
-           a.priority = 'normal', a.createdAt = $created, a.updatedAt = $updated, a.ownerUserId = $owner, a.backing = 'synced'
-       MERGE (f)-[:PURSUES]->(a)`,
-      {
-        fid: founderId, id: `amb_${x.id}`, title: x.title, description: x.description ?? '', horizon: x.horizon ?? '', geography: x.geography ?? '', status: x.status ?? 'active',
-        rank: x.priority ?? 2, created: x.created_at ?? '', updated: x.updated_at ?? x.created_at ?? '', owner: ownerUserId,
-      }
-    );
-  }
 }
 
 /**
@@ -164,7 +88,10 @@ export function reconcileAssumptions(tx: Tx, rows: AssumptionRow[], ownerUserId:
 export function writeUserGraph(relate: RelateService, input: SyncInput): SyncSummary {
   const fid = liveFounderId(input.userId);
   const knownAssumptions = new Set(input.assumptions.map((a) => a.id));
-  const knownDevelopments = new Set(input.developments.map((d) => d.id));
+  // A judgement can only point at a development that is in the graph: one passed in, or one the corpus already wrote.
+  const ids = [...new Set(input.signals.map((x) => x.development_id))];
+  const stored = ids.length ? relate.query<{ id: string }>('MATCH (d:Development) WHERE d.id IN $ids RETURN d.id AS id', { ids: ids.map((i) => `dev_${i}`) }) : [];
+  const knownDevelopments = new Set([...input.developments.map((d) => d.id), ...stored.map((r) => String(r.id).replace(/^dev_/, ''))]);
   const tests = input.signals.filter((s) => knownAssumptions.has(s.assumption_id) && knownDevelopments.has(s.development_id));
 
   relate.transaction((tx) => {
@@ -173,7 +100,6 @@ export function writeUserGraph(relate: RelateService, input: SyncInput): SyncSum
        SET f.ownerUserId = $userId, f.name = $name, f.industry = 'Your plan'`,
       { fid, userId: input.userId, name: input.name }
     );
-    reconcileAmbitions(tx, input.ambitions, input.userId, fid);
     reconcileAssumptions(tx, input.assumptions, input.userId);
     for (const st of input.stories) {
       tx.query(`MERGE (st:Story {id: $id}) SET st.title = $title, st.category = $category`, {
@@ -213,34 +139,22 @@ export function writeUserGraph(relate: RelateService, input: SyncInput): SyncSum
         { ...params, effect: t.effect, confidence: Number(t.confidence), pc: Number(t.publisher_count), reason: t.reason.slice(0, 300), at: t.occurred_at }
       );
     }
-    reconcileActions(tx, input.actions ?? [], input.userId);
     return null;
   });
 
-  return { ambitions: input.ambitions.length, assumptions: input.assumptions.length, developments: input.developments.length, tests: tests.length, actions: (input.actions ?? []).length };
+  return { assumptions: input.assumptions.length, developments: input.developments.length, tests: tests.length };
 }
 
 async function loadInput(userId: string): Promise<SyncInput> {
   const user = unwrap('graphSync.user', await supabase.from('users').select('full_name').eq('id', userId).maybeSingle<{ full_name: string | null }>());
-  const ambitions = unwrap('graphSync.ambitions', await supabase.from('ambitions').select('id, title, horizon, description, geography, status, priority, created_at, updated_at').eq('user_id', userId).returns<AmbitionRow[]>());
-  const assumptions = unwrap('graphSync.assumptions', await supabase.from('ambition_assumptions').select('id, ambition_id, statement, status, challenged_by_development_id, challenged_at, challenge_reason, decided_at, created_at, updated_at').eq('user_id', userId).returns<AssumptionRow[]>());
-  const signals = unwrap(
-    'graphSync.signals',
-    await supabase.from('assumption_signals').select('assumption_id, development_id, effect, reason, confidence, publisher_count, occurred_at')
-      .eq('user_id', userId).order('occurred_at', { ascending: false }).limit(MAX_SIGNALS).returns<SignalRow[]>()
-  );
-  const actions = unwrap('graphSync.actions', await supabase.from('action_commitments').select('id, ambition_id, assumption_id, development_id, title, status, priority, due_at, review_at, created_at, expected_outcome, rationale, version, updated_at, resolved_at, idempotency_key, action_fingerprint, accepted_at, resolution_reason').eq('user_id', userId).returns<ActionRow[]>());
-  // An action's triggering development is loaded even when it fell outside the signal window, so the link can be drawn.
-  const devIds = [...new Set([...signals.map((s) => s.development_id), ...actions.flatMap((a) => (a.development_id ? [a.development_id] : []))])];
-  const developments = devIds.length
-    ? unwrap('graphSync.developments', await supabase.from('developments').select('id, story_id, headline, summary, occurred_at, evidence_strength, embedding').in('id', devIds).returns<DevelopmentRow[]>())
-    : [];
-  const storyIds = [...new Set(developments.map((d) => d.story_id))];
-  const stories = storyIds.length ? unwrap('graphSync.stories', await supabase.from('stories').select('id, title, category').in('id', storyIds).returns<StoryRow[]>()) : [];
-  const sources = devIds.length
-    ? unwrap('graphSync.sources', await supabase.from('story_sources').select('development_id, url, publisher, published_at').in('development_id', devIds).returns<SourceRow[]>())
-    : [];
-  return { userId, name: user?.full_name?.trim() || 'You', ambitions, assumptions, signals, developments, stories, sources, actions };
+  // Assumptions, their judgements and decisions are written to the graph directly (assumptions.ts); there is nothing to mirror.
+  const assumptions: AssumptionRow[] = [];
+  const signals: SignalRow[] = [];
+  // The news corpus is written into the graph at ingest (corpus.ts), so Development, Story and Source nodes already exist; only the user's own nodes and edges are mirrored here.
+  const developments: DevelopmentRow[] = [];
+  const stories: StoryRow[] = [];
+  const sources: SourceRow[] = [];
+  return { userId, name: user?.full_name?.trim() || 'You', assumptions, signals, developments, stories, sources };
 }
 
 export async function syncUserToGraph(userId: string, relate: RelateService = getRelate()): Promise<SyncSummary> {

@@ -7,7 +7,8 @@ process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-key';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeRelate, initRelate, RelateService } from '../src/lib/relate';
 import { ensureGraphSchema, EMBEDDING_DIMENSIONS } from '../src/services/graphRetrieval';
-import { liveFounderId, writeUserGraph, type ActionRow, type SyncInput } from '../src/services/graphSync';
+import { liveFounderId, type ActionRow } from '../src/services/graphSync';
+import { writeUserGraph, type SyncInput } from './fixtures/seedUser';
 import { actionProvenance, actionsByAssumption, groupProvenance, unaddressedPressure } from '../src/services/graphActions';
 
 const USER = '11111111-1111-4111-8111-111111111111';
@@ -44,7 +45,7 @@ describe('actions in the Relate graph', () => {
   afterEach(() => closeRelate());
 
   it('answers "which evidence led to this action": the trigger first, then the rest of the assumption\'s evidence, with outlets', () => {
-    expect(writeUserGraph(relate, input([action()])).actions).toBe(1);
+    writeUserGraph(relate, input([action()]));
     const [p] = actionProvenance(relate, FID);
     expect(p.title).toBe('Ask two installers about charges');
     expect(p.assumption).toBe('Net metering continues');
@@ -70,26 +71,11 @@ describe('actions in the Relate graph', () => {
     expect(unaddressedPressure(relate, FID).map((g) => g.assumptionId).sort()).toEqual(['assm_s1', 'assm_s2']);
   });
 
-  it('lists actions per assumption; a re-sync does not duplicate them, and Supabase only wins with a higher version', () => {
+  it('lists actions per assumption; writing the same action again updates it and does not duplicate it', () => {
     writeUserGraph(relate, input([action()]));
-    writeUserGraph(relate, input([action({ title: 'Same version, other title' })]));
-    expect(actionsByAssumption(relate, FID).get('assm_s1')!.map((a) => a.title)).toEqual(['Ask two installers about charges']);
-    writeUserGraph(relate, input([action({ title: 'Edited elsewhere', version: 2 })]));
-    const m = actionsByAssumption(relate, FID);
-    expect(m.get('assm_s1')!.map((a) => a.title)).toEqual(['Edited elsewhere']);
+    writeUserGraph(relate, input([action({ title: 'Edited', version: 2 })]));
+    expect(actionsByAssumption(relate, FID).get('assm_s1')!.map((a) => a.title)).toEqual(['Edited']);
     expect(Number(relate.query<{ n: number }>('MATCH (x:Action) RETURN count(x) AS n')[0].n)).toBe(1);
-  });
-
-  it('a wiped store is restored from the backing rows, with its edges, and answers the same provenance question', () => {
-    writeUserGraph(relate, input([action()]));
-    const before = actionProvenance(relate, FID);
-    closeRelate();
-    relate = initRelate({ dbPath: ':memory:' });
-    ensureGraphSchema(relate); // a redeploy on an ephemeral disk: empty store, Supabase still has every row
-    expect(actionProvenance(relate, FID)).toEqual([]);
-    writeUserGraph(relate, input([action()]));
-    expect(actionProvenance(relate, FID)).toEqual(before);
-    expect(unaddressedPressure(relate, FID).map((g) => g.assumptionId)).toEqual(['assm_s2']);
   });
 
   it('an action whose development is missing keeps its node but has no trigger edge', () => {

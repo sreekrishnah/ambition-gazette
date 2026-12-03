@@ -62,9 +62,7 @@ const dev: DevelopmentFacts = {
 describe('decideRelevance with assumptions', () => {
   const base: RelevanceInput = {
     development: dev,
-    memory: [],
-    memorySimilarity: new Map(),
-    trackedStory: false,
+    standing: { hits: [], suppressedBy: null, followedBy: null, tracked: false },
     ambition: { id: 'amb', title: 'Solar startup', priority: 1, similarity: 0.8 },
     assessment: { relation: 'direct', confidence: 0.9, whyItMatters: 'It affects pricing.', couldChange: 'This could raise costs.', assumptionImpact: challenge },
     identity: {},

@@ -8,7 +8,9 @@ import { errors } from '../lib/errors';
 import { createLogger } from '../lib/logger';
 import { getRelate } from '../lib/relate';
 import { supabase, unwrap, unwrapMaybe, unwrapVoid } from '../lib/supabase';
-import { ensureUserSynced } from './graphSync';
+import { corpus } from './corpus';
+import { decisions } from './decisions';
+import { ensureUserSynced, liveFounderId } from './graphSync';
 import { getProfile, listAmbitions } from './ambitions';
 
 const log = createLogger('evolution');
@@ -64,9 +66,7 @@ interface ReportItemRow {
   why_it_matters: string | null;
   attention: string | null;
   story_id: string;
-  stories: { title: string } | null;
-  developments: { occurred_at: string } | null;
-  daily_reports: { report_date: string };
+  report_date: string;
 }
 
 interface ChallengedRow {
@@ -74,7 +74,8 @@ interface ChallengedRow {
   statement: string;
   challenged_at: string | null;
   challenge_reason: string | null;
-  developments: { headline: string } | null;
+  challenged_by_development_id?: string | null;
+  developments?: { headline: string } | null;
 }
 
 async function lastCompletedRun(userId: string): Promise<string | null> {
@@ -95,28 +96,28 @@ interface PeriodRow {
 
 // A development stays in later briefings too, so it is filed under the first day it appeared.
 async function loadEntries(userId: string, ambitionId: string): Promise<EvolutionEntry[]> {
-  const rows = unwrap(
-    'evolution.items',
-    await supabase
-      .from('report_items')
-      .select('development_id, headline, continuity, why_it_matters, attention, story_id, stories(title), developments(occurred_at), daily_reports!inner(report_date, user_id)')
-      .eq('ambition_id', ambitionId)
-      .eq('daily_reports.user_id', userId)
-      .limit(ITEMS_LIMIT)
-      .returns<ReportItemRow[]>(),
+  // A walk through the graph: person -> briefings they received -> items about this ambition.
+  const rows = getRelate().query<ReportItemRow>(
+    `MATCH (:Founder {id: $fid})-[:RECEIVED]->(rep:Tbl_daily_reports)-[:INCLUDES]->(i:Tbl_report_items)-[:FOR_AMBITION]->(:Ambition {id: $aid})
+     RETURN i.development_id AS development_id, i.headline AS headline, i.continuity AS continuity, i.why_it_matters AS why_it_matters,
+            i.attention AS attention, i.story_id AS story_id, rep.report_date AS report_date
+     LIMIT ${ITEMS_LIMIT}`,
+    { fid: liveFounderId(userId), aid: `amb_${ambitionId}` },
   );
   const first = new Map<string, EvolutionEntry>();
+  const stories = corpus.stories([...new Set(rows.map((r) => r.story_id))]);
+  const devs = new Map(corpus.developments({ ids: [...new Set(rows.map((r) => r.development_id))], limit: rows.length }).map((d) => [d.id, d]));
   for (const r of rows) {
-    const fetchedOn = r.daily_reports.report_date;
+    const fetchedOn = r.report_date;
     const existing = first.get(r.development_id);
     if (existing && existing.fetchedOn <= fetchedOn) continue;
     first.set(r.development_id, {
       developmentId: r.development_id,
       storyId: r.story_id,
-      storyTitle: r.stories?.title ?? '',
+      storyTitle: stories.get(r.story_id)?.title ?? '',
       headline: r.headline,
       continuity: isContinuity(r.continuity) ? r.continuity : null,
-      occurredAt: r.developments?.occurred_at ?? `${fetchedOn}T00:00:00Z`,
+      occurredAt: devs.get(r.development_id)?.occurredAt ?? `${fetchedOn}T00:00:00Z`,
       fetchedOn,
       whyItMatters: r.why_it_matters?.trim() || null,
       attention: isAttention(r.attention) ? r.attention : null,
@@ -229,7 +230,7 @@ export async function refreshHistory(userId: string): Promise<void> {
   }
 }
 
-/** Ownership and the challenged assumptions come from Relate (the first layer); any graph failure falls back to the Supabase tables below. */
+/** Ownership and the challenged assumptions come from Relate (the first layer); */
 async function readFromGraph(userId: string, ambitionId: string): Promise<{ owns: boolean; challenged: ChallengedRow[] }> {
   await ensureUserSynced(userId);
   const relate = getRelate();
@@ -246,24 +247,12 @@ async function readFromGraph(userId: string, ambitionId: string): Promise<{ owns
 }
 
 export async function getEvolution(userId: string, ambitionId: string): Promise<Evolution> {
-  const fromGraph = await readFromGraph(userId, ambitionId).catch((err) => { log.warn('graph read failed; falling back to Supabase', { err }); return null; });
-  const owns = fromGraph
-    ? fromGraph.owns
-    : unwrapMaybe('evolution.ambition', await supabase.from('ambitions').select('id').eq('id', ambitionId).eq('user_id', userId).maybeSingle<{ id: string }>());
+  const { owns, challenged } = await readFromGraph(userId, ambitionId);
   if (!owns) throw errors.notFound('Ambition');
 
-  const [entries, storedPeriods, challenged, firstEvaluated, lastCheckedAt] = await Promise.all([
+  const [entries, storedPeriods, lastCheckedAt] = await Promise.all([
     loadEntries(userId, ambitionId),
     loadPeriodRows(userId, ambitionId),
-    fromGraph ? (Promise.resolve({ data: fromGraph.challenged, error: null }) as never) : supabase
-      .from('ambition_assumptions')
-      .select('id, statement, challenged_at, challenge_reason, developments:challenged_by_development_id(headline)')
-      .eq('user_id', userId)
-      .eq('ambition_id', ambitionId)
-      .eq('status', 'challenged')
-      .order('challenged_at', { ascending: false })
-      .returns<ChallengedRow[]>(),
-    supabase.from('world_coverage').select('evaluated_at').eq('user_id', userId).order('evaluated_at', { ascending: true }).limit(1).maybeSingle<{ evaluated_at: string }>(),
     lastCompletedRun(userId),
   ]);
 
@@ -278,18 +267,18 @@ export async function getEvolution(userId: string, ambitionId: string): Promise<
   const windowStart = istDay(new Date(Date.now() - QUIET_WINDOW_DAYS * 86_400_000));
   const inWindow = entries.filter((e) => e.fetchedOn >= windowStart);
   const latestDay = entries[0]?.fetchedOn;
-  const firstAt = unwrapMaybe('evolution.first', firstEvaluated)?.evaluated_at;
+  const firstAt = decisions.firstEvaluatedAt(userId);
   const observedDays = firstAt ? Math.min(QUIET_WINDOW_DAYS, Math.max(1, Math.ceil((Date.now() - new Date(firstAt).getTime()) / 86_400_000))) : 0;
 
   return {
     ambitionId,
     quiet: { lastCheckedAt, observedDays, windowDays: QUIET_WINDOW_DAYS, linkedInWindow: inWindow.length, lastLinkedAt: latestDay ? `${latestDay}T12:00:00Z` : null },
-    changedUnderstanding: unwrap('evolution.challenged', challenged).map((c) => ({
+    changedUnderstanding: challenged.map((c) => ({
       assumptionId: c.id,
       statement: c.statement,
       challengedAt: c.challenged_at,
       reason: c.challenge_reason,
-      headline: c.developments?.headline ?? null,
+      headline: c.developments?.headline ?? (c.challenged_by_development_id ? (corpus.developments({ ids: [c.challenged_by_development_id], limit: 1 })[0]?.headline ?? null) : null),
     })),
     periods,
   };

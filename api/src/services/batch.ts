@@ -1,4 +1,5 @@
 import { createLogger } from '../lib/logger';
+import { usersWithActiveAmbition } from './ambitions';
 import { supabase, unwrap, unwrapVoid } from '../lib/supabase';
 import { sendActionNeededEmails, sendAlertEmails } from './emailAlerts';
 import { runPipeline } from './pipeline';
@@ -57,11 +58,7 @@ export async function runDailyBatch(): Promise<void> {
   if (!claim) return;
 
   try {
-    const users = unwrap(
-      'batch.users',
-      await supabase.from('ambitions').select('user_id').eq('status', 'active').returns<Array<{ user_id: string }>>(),
-    );
-    const everyone = [...new Set(users.map((u) => u.user_id))];
+    const everyone = usersWithActiveAmbition();
     // The scheduled run counts as one of each user's two refreshes for the day; a user who has used both is skipped.
     // A retry does not charge again: the failure was ours, and charging twice would leave people without their manual refresh.
     const userIds: string[] = [];

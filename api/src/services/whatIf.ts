@@ -2,7 +2,8 @@ import type { RelateService } from '../lib/relate';
 import { ambitionStage, type Stage } from './actionLoop';
 import { readLedger, type Verdict } from './beliefLedger';
 import { actionsByAssumption, isOpenStatus } from './graphActions';
-import { writeActions, type Tx } from './graphSync';
+import { writeAction } from './actionNodes';
+import type { Tx } from './graphSync';
 
 class RolledBack<T> extends Error { constructor(readonly value: T) { super('what-if rolled back'); } }
 const bare = (id: string) => id.replace(/^(amb|assm)_/, '');
@@ -41,7 +42,7 @@ export function previewAccept(relate: RelateService, founderId: string, assumpti
   const before = stageOf(relate, founderId, verdicts);
   const draft = { id: 'whatif', ambition_id: bare(target.ambitionId), assumption_id: bare(target.id), development_id: null, title: 'What-if action', status: 'accepted', priority: 'medium', due_at: null, review_at: null, created_at: now };
   const after = rolledBack(relate, (tx) => {
-    writeActions(tx, [draft], 'pending', 'whatif');
+    writeAction(tx, draft, 'whatif');
     return stageOf({ query: (c, p) => tx.query(c, p).rows as never }, founderId, verdicts);
   });
   return { ambitionId: bare(target.ambitionId), before, after };

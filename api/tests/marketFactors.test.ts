@@ -8,7 +8,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeRelate, initRelate, RelateService } from '../src/lib/relate';
 import { backfillAssumptionFactors, linkAssumptionFactors } from '../src/services/assumptionFactors';
 import { EMBEDDING_DIMENSIONS, ensureGraphSchema, findExposure, setEmbedding } from '../src/services/graphRetrieval';
-import { liveFounderId, writeUserGraph } from '../src/services/graphSync';
+import { liveFounderId } from '../src/services/graphSync';
+import { writeUserGraph } from './fixtures/seedUser';
 import { GENERAL_FACTORS, seedGeneralFactors } from '../src/services/marketFactors';
 
 const USER = '11111111-1111-4111-8111-111111111111';

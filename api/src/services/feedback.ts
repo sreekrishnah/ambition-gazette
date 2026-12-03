@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import { errors } from '../lib/errors';
 import { createLogger } from '../lib/logger';
-import { supabase, unwrap, unwrapMaybe, unwrapVoid } from '../lib/supabase';
+import { supabase, unwrapMaybe } from '../lib/supabase';
+import { corpus } from './corpus';
+import { tracking } from './tracking';
 import { refreshBriefing } from './briefing';
 import { daysFromNow, remember } from './memory';
 import { getStory, trackStory, untrackStory } from './stories';
@@ -62,21 +64,16 @@ async function resolveTarget(userId: string, input: FeedbackInput): Promise<Targ
     developmentId = developmentId ?? item.development_id;
   }
   if (!storyId && developmentId) {
-    const dev = unwrapMaybe(
-      'developments.target',
-      await supabase.from('developments').select('story_id').eq('id', developmentId).maybeSingle<{ story_id: string }>(),
-    );
+    const dev = corpus.developments({ ids: [developmentId], limit: 1 })[0];
     if (!dev) throw errors.notFound('Development');
-    storyId = dev.story_id;
+    storyId = dev.storyId;
   }
   if (!storyId) throw errors.validation('Could not determine which story the feedback refers to.');
   return { storyId, developmentId, reportItemId };
 }
 
-async function publishersOf(storyId: string, developmentId: string | null): Promise<string[]> {
-  let query = supabase.from('story_sources').select('publisher').eq('story_id', storyId);
-  if (developmentId) query = query.eq('development_id', developmentId);
-  const rows = unwrap('story_sources.publishers', await query.returns<Array<{ publisher: string | null }>>());
+function publishersOf(storyId: string, developmentId: string | null): string[] {
+  const rows = corpus.sourcesOfStory(storyId).filter((r) => !developmentId || r.developmentId === developmentId);
   return [...new Set(rows.map((r) => r.publisher?.toLowerCase() ?? '').filter(Boolean))];
 }
 
@@ -86,22 +83,18 @@ async function publishersOf(storyId: string, developmentId: string | null): Prom
  */
 export async function applyFeedback(userId: string, input: FeedbackInput, background = false): Promise<{ effect: string }> {
   const target = await resolveTarget(userId, input);
-  const story = await getStory(target.storyId);
+  const story = getStory(target.storyId);
   const type = input.feedbackType;
   const expiresAt = type === 'not_interested_temporarily' && input.days ? daysFromNow(input.days) : null;
 
-  unwrapVoid(
-    'feedback.insert',
-    await supabase.from('feedback').insert({
-      user_id: userId,
-      story_id: target.storyId,
-      development_id: target.developmentId,
-      report_item_id: target.reportItemId,
-      feedback_type: type,
-      reason: input.reason ?? null,
-      expires_at: expiresAt ? expiresAt.toISOString() : null,
-    }),
-  );
+  tracking.addFeedback(userId, {
+    storyId: target.storyId,
+    developmentId: target.developmentId,
+    reportItemId: target.reportItemId,
+    type,
+    reason: input.reason ?? null,
+    expiresAt: expiresAt ? expiresAt.toISOString() : null,
+  });
 
   const note = input.reason ? `${type}: ${input.reason}` : type;
   let effect: string;
@@ -136,7 +129,7 @@ export async function applyFeedback(userId: string, input: FeedbackInput, backgr
       effect = 'interest_added';
       break;
     case 'source_not_trusted': {
-      const publishers = await publishersOf(story.id, target.developmentId);
+      const publishers = publishersOf(story.id, target.developmentId);
       if (publishers.length === 0) throw errors.validation('No source is recorded for this item.');
       for (const publisher of publishers) {
         await remember({ userId, type: 'suppression', topic: `source:${publisher}`, content: `Does not trust ${publisher}`, source: 'explicit', confidence: 1 });

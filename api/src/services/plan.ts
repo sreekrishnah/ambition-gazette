@@ -1,8 +1,6 @@
 import { AssumptionState, SignalEffect, deriveBelief } from '../domain/beliefs';
 import { env } from '../config/env';
-import { createLogger } from '../lib/logger';
 import { getRelate } from '../lib/relate';
-import { supabase, unwrap } from '../lib/supabase';
 import { ensureUserSynced } from './graphSync';
 import { Decision, toSignal } from './assumptions';
 import { loadSources } from './briefing';
@@ -61,11 +59,6 @@ export interface PlanStatus {
   replayUntil: string | null;
 }
 
-interface AmbitionRow {
-  id: string;
-  title: string;
-}
-
 interface AssumptionRecord {
   id: string;
   ambition_id: string;
@@ -83,7 +76,7 @@ interface SignalRecord {
   publisher_count: number;
   occurred_at: string;
   created_at: string;
-  developments: { headline: string } | null;
+  headline?: string;
 }
 
 interface DecisionRecord {
@@ -92,12 +85,7 @@ interface DecisionRecord {
   created_at: string;
 }
 
-const log = createLogger('plan');
-
-/**
- * The plan's ambitions, assumptions and judgments, read from Relate (the first layer). Decisions stay in Supabase: the graph keeps only when
- * the person last decided, the history is a Supabase record. A graph failure falls back to the Supabase tables, so the page never breaks on it.
- */
+/** The plan's ambitions, assumptions, judgements and the person's decisions, all read from Relate. */
 export async function readPlanFromGraph(userId: string) {
   await ensureUserSynced(userId);
   const relate = getRelate();
@@ -115,9 +103,12 @@ export async function readPlanFromGraph(userId: string) {
      ORDER BY t.occurredAt DESC`, { uid: userId }
   ).map((s) => ({
     assumption_id: strip(s.aid), development_id: strip(s.did), effect: s.effect, reason: s.reason, reconsider: none(s.reconsider), publisher_count: Number(s.pc),
-    occurred_at: s.at, created_at: none(s.created) ?? s.at, developments: { headline: s.headline ?? '' },
+    occurred_at: s.at, created_at: none(s.created) ?? s.at, headline: s.headline ?? '',
   }));
-  return { ambitions, assumptions, signals };
+  const decisions = relate.query<{ aid: string; decision: Decision; created: string }>(
+    `MATCH (x:Assumption {ownerUserId: $uid})-[:DECIDED]->(d:AssumptionDecision) RETURN x.id AS aid, d.decision AS decision, d.createdAt AS created ORDER BY d.createdAt DESC`, { uid: userId }
+  ).map((d) => ({ assumption_id: strip(d.aid), decision: d.decision, created_at: d.created }));
+  return { ambitions, assumptions, signals, decisions };
 }
 
 const EFFECT_ORDER: Record<SignalEffect, number> = { challenges: 0, opportunity: 1, supports: 2 };
@@ -155,7 +146,7 @@ function buildAssumption(
     effect: s.effect,
     reason: s.reason,
     reconsider: s.reconsider,
-    headline: s.developments?.headline ?? '',
+    headline: s.headline ?? '',
     occurredAt: s.occurred_at,
     publisherCount: s.publisher_count,
     counts: new Date(s.created_at).getTime() > baseline,
@@ -163,7 +154,7 @@ function buildAssumption(
   }));
   const timeline: TimelineEntry[] = [
     { at: record.created_at, kind: 'recorded' as const, text: 'You added this' },
-    ...signals.map((s): TimelineEntry => ({ at: s.occurred_at, kind: 'evidence', effect: s.effect, text: `${EFFECT_TEXT[s.effect]}: ${s.developments?.headline ?? ''}` })),
+    ...signals.map((s): TimelineEntry => ({ at: s.occurred_at, kind: 'evidence', effect: s.effect, text: `${EFFECT_TEXT[s.effect]}: ${s.headline ?? ''}` })),
     ...decisions.map((d): TimelineEntry => ({ at: d.created_at, kind: 'decision', decision: d.decision, text: DECISION_TEXT[d.decision] })),
   ]
     .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
@@ -172,32 +163,18 @@ function buildAssumption(
 }
 
 export async function getPlanStatus(userId: string): Promise<PlanStatus> {
-  const fromGraph = await readPlanFromGraph(userId).catch((err) => { log.warn('graph read failed; falling back to Supabase', { err }); return null; });
-  const ok = <T,>(data: T) => Promise.resolve({ data, error: null }) as never;
-  const [ambitions, assumptions, signals, decisions, lens] = await Promise.all([
-    fromGraph ? ok<AmbitionRow[]>(fromGraph.ambitions) : supabase.from('ambitions').select('id, title').eq('user_id', userId).eq('status', 'active').order('priority', { ascending: true }).returns<AmbitionRow[]>(),
-    fromGraph ? ok<AssumptionRecord[]>(fromGraph.assumptions) : supabase.from('ambition_assumptions').select('id, ambition_id, statement, decided_at, created_at').eq('user_id', userId).order('created_at', { ascending: true }).returns<AssumptionRecord[]>(),
-    fromGraph ? ok<SignalRecord[]>(fromGraph.signals) : supabase
-      .from('assumption_signals')
-      .select('assumption_id, development_id, effect, reason, reconsider, publisher_count, occurred_at, created_at, developments(headline)')
-      .eq('user_id', userId)
-      .order('occurred_at', { ascending: false })
-      .returns<SignalRecord[]>(),
-    supabase.from('assumption_decisions').select('assumption_id, decision, created_at').eq('user_id', userId).order('created_at', { ascending: false }).returns<DecisionRecord[]>(),
-    getLens(userId),
-  ]);
-  const signalRows = unwrap('plan.signals', signals);
-  const decisionRows = unwrap('plan.decisions', decisions);
-  const sources = await loadSources([...new Set(signalRows.map((s) => s.development_id))]);
+  const [plan, lens] = await Promise.all([readPlanFromGraph(userId), getLens(userId)]);
+  const { ambitions, assumptions, signals: signalRows, decisions: decisionRows } = plan;
+  const sources = loadSources([...new Set(signalRows.map((s) => s.development_id))]);
   const sourceList = new Map([...sources].map(([id, list]) => [id, list.map((s) => ({ name: s.name, url: s.url }))]));
 
   const byAssumption = <T extends { assumption_id: string }>(rows: T[], id: string) => rows.filter((r) => r.assumption_id === id);
-  const planAssumptions = unwrap('plan.assumptions', assumptions).map((a) => ({
+  const planAssumptions = assumptions.map((a) => ({
     ambitionId: a.ambition_id,
     assumption: buildAssumption(a, byAssumption(signalRows, a.id), byAssumption(decisionRows, a.id), sourceList),
   }));
 
-  const planAmbitions = unwrap('plan.ambitions', ambitions).map((a): PlanAmbition => {
+  const planAmbitions = ambitions.map((a): PlanAmbition => {
     const own = planAssumptions.filter((p) => p.ambitionId === a.id).map((p) => p.assumption);
     return { id: a.id, title: a.title, state: worst(own.map((o) => o.state)), assumptions: own };
   });

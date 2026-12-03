@@ -11,7 +11,8 @@ import type { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeRelate, initRelate, RelateService } from '../src/lib/relate';
 import { ensureGraphSchema, findSharedBets, findShockCascade, groupBets, type RootReach } from '../src/services/graphRetrieval';
-import { liveFounderId, writeUserGraph } from '../src/services/graphSync';
+import { liveFounderId } from '../src/services/graphSync';
+import { writeUserGraph } from './fixtures/seedUser';
 import { GENERAL_FACTORS, seedGeneralFactors } from '../src/services/marketFactors';
 
 const USER = '11111111-1111-4111-8111-111111111111';

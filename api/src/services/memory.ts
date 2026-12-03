@@ -1,8 +1,10 @@
 import { MemoryRow, MemorySource, MemoryType } from '../domain/types';
 import { embedText } from '../lib/gemini';
 import { createLogger } from '../lib/logger';
-import { rpcRows, supabase, unwrap, unwrapMaybe, unwrapVoid } from '../lib/supabase';
 import { errors } from '../lib/errors';
+import { memoryStore, MemoryMatch } from './memoryStore';
+
+export type { MemoryMatch };
 
 const log = createLogger('memory');
 
@@ -32,62 +34,38 @@ export interface RememberInput {
   embedding?: number[];
 }
 
-function eventRow(userId: string, memoryId: string, eventType: string, oldValue: string | null, newValue: string | null, source: string) {
-  return { user_id: userId, memory_id: memoryId, event_type: eventType, old_value: oldValue, new_value: newValue, source };
-}
-
 /**
- * Creates or updates the single active memory for (user, type, topic). Semantic topics are embedded;
+ * Creates or updates the single active memory for (user, type, topic) as a Memory node in Relate. Semantic topics are embedded;
  * if embedding fails nothing is written.
  */
 export async function remember(input: RememberInput): Promise<MemoryRow> {
   const topic = input.type === 'identity' ? input.topic.trim().toLowerCase() : normalizeTopic(input.topic);
   const content = input.content?.trim() || topic;
-  const existing = unwrapMaybe(
-    'memory.find',
-    await supabase
-      .from('user_memory')
-      .select('*')
-      .eq('user_id', input.userId)
-      .eq('memory_type', input.type)
-      .eq('topic', topic)
-      .eq('status', 'active')
-      .maybeSingle<MemoryRow>(),
-  );
+  const existing = memoryStore.find(input.userId, input.type, topic);
 
   const needsEmbedding = !isExactTopic(topic) && input.type !== 'identity';
   const embedding = needsEmbedding ? (input.embedding ?? (await embedText(topic, 'query'))) : undefined;
   const fields = {
     content,
-    strength: input.strength ?? null,
-    confidence: input.confidence ?? null,
+    strength: input.strength,
+    confidence: input.confidence,
     source: input.source,
     valid_until: input.validUntil ? input.validUntil.toISOString() : null,
     structured_value: input.structured ?? null,
-    priority: input.priority ?? null,
-    updated_at: new Date().toISOString(),
-    ...(embedding ? { embedding } : {}),
+    priority: input.priority,
+    embedding,
   };
 
   if (existing) {
-    const row = unwrap(
-      'memory.update',
-      await supabase.from('user_memory').update(fields).eq('id', existing.id).eq('user_id', input.userId).select('*').single<MemoryRow>(),
-    );
-    unwrapVoid('memory.event', await supabase.from('memory_events').insert(eventRow(input.userId, row.id, 'UPDATE', existing.content, content, input.source)));
+    const row = memoryStore.update(input.userId, existing.id, fields);
+    if (!row) throw errors.notFound('Memory item');
+    memoryStore.addEvent(input.userId, row.id, { type: 'UPDATE', oldValue: existing.content, newValue: content, source: input.source });
     log.info('memory updated', { userId: input.userId, type: input.type, topic });
     return row;
   }
 
-  const row = unwrap(
-    'memory.insert',
-    await supabase
-      .from('user_memory')
-      .insert({ user_id: input.userId, memory_type: input.type, topic, status: 'active', ...fields })
-      .select('*')
-      .single<MemoryRow>(),
-  );
-  unwrapVoid('memory.event', await supabase.from('memory_events').insert(eventRow(input.userId, row.id, 'CREATE', null, content, input.source)));
+  const row = memoryStore.insert(input.userId, input.type, topic, fields);
+  memoryStore.addEvent(input.userId, row.id, { type: 'CREATE', oldValue: null, newValue: content, source: input.source });
   log.info('memory created', { userId: input.userId, type: input.type, topic });
   return row;
 }
@@ -97,25 +75,17 @@ function isLive(row: MemoryRow, now = new Date()): boolean {
 }
 
 export async function listMemory(userId: string, types?: MemoryType[]): Promise<MemoryRow[]> {
-  let query = supabase.from('user_memory').select('*').eq('user_id', userId).order('created_at', { ascending: false });
-  if (types && types.length > 0) query = query.in('memory_type', types);
-  const rows = unwrap('memory.list', await query.returns<MemoryRow[]>());
-  return rows;
+  return memoryStore.list(userId, types);
 }
 
 // Active, unexpired memory. A single user's memory is small, so it is loaded whole for rule evaluation.
 export async function getActiveMemory(userId: string): Promise<MemoryRow[]> {
-  const rows = await listMemory(userId);
   const now = new Date();
-  return rows.filter((r) => isLive(r, now));
-}
-
-export interface MemoryMatch extends MemoryRow {
-  similarity: number;
+  return memoryStore.list(userId).filter((r) => isLive(r, now));
 }
 
 export async function retrieveSimilarMemory(userId: string, embedding: number[], limit = 10): Promise<MemoryMatch[]> {
-  return rpcRows<MemoryMatch>('match_memory', { p_user_id: userId, p_embedding: embedding, p_limit: limit });
+  return memoryStore.match(userId, embedding, limit);
 }
 
 export async function getIdentity(userId: string): Promise<Record<string, string>> {
@@ -126,42 +96,19 @@ export async function getIdentity(userId: string): Promise<Record<string, string
 }
 
 export async function setMemoryStatus(userId: string, id: string, status: 'active' | 'archived'): Promise<MemoryRow> {
-  const row = unwrapMaybe(
-    'memory.setStatus',
-    await supabase
-      .from('user_memory')
-      .update({ status, updated_at: new Date().toISOString() })
-      .eq('id', id)
-      .eq('user_id', userId)
-      .select('*')
-      .maybeSingle<MemoryRow>(),
-  );
+  const row = memoryStore.setStatus(userId, id, status);
   if (!row) throw errors.notFound('Memory item');
-  unwrapVoid('memory.event', await supabase.from('memory_events').insert(eventRow(userId, row.id, status === 'active' ? 'RESTORE' : 'ARCHIVE', null, null, 'explicit')));
+  memoryStore.addEvent(userId, row.id, { type: status === 'active' ? 'RESTORE' : 'ARCHIVE', oldValue: null, newValue: null, source: 'explicit' });
   return row;
 }
 
 export async function deleteMemory(userId: string, id: string): Promise<void> {
-  const row = unwrapMaybe(
-    'memory.delete',
-    await supabase.from('user_memory').delete().eq('id', id).eq('user_id', userId).select('id').maybeSingle<{ id: string }>(),
-  );
-  if (!row) throw errors.notFound('Memory item');
+  if (!memoryStore.remove(userId, id)) throw errors.notFound('Memory item');
 }
 
 // Marks expired temporary memory as archived so listings stay accurate.
 export async function archiveExpiredMemory(): Promise<number> {
-  const rows = unwrap(
-    'memory.expire',
-    await supabase
-      .from('user_memory')
-      .update({ status: 'archived', updated_at: new Date().toISOString() })
-      .eq('status', 'active')
-      .lt('valid_until', new Date().toISOString())
-      .select('id')
-      .returns<Array<{ id: string }>>(),
-  );
-  return rows.length;
+  return memoryStore.expire();
 }
 
 export function daysFromNow(days: number): Date {

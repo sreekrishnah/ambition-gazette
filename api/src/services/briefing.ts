@@ -1,20 +1,24 @@
 import { SignalEffect } from '../domain/beliefs';
+import { ambitionTitle } from './ambitions';
 import { ATTENTION_RANK } from '../domain/attention';
 import { Attention, Continuity, RelevanceBasis, isAttention, isContinuity } from '../domain/types';
 import { briefingWindow } from '../config/env';
 import { runPatiently } from '../lib/gemini';
 import { createLogger } from '../lib/logger';
 import { supabase, unwrap, unwrapMaybe, unwrapVoid } from '../lib/supabase';
-import { recomputeUserAssumptions } from './assumptions';
+import { listAssumptions, recomputeUserAssumptions } from './assumptions';
 import { getBeliefLedger, promoteByThread, threadNote } from './beliefLedger';
 import { ensureUserSynced } from './graphSync';
-import { DevelopmentRecord, EvaluatedDevelopment, evaluateMany, loadDevelopments, loadUserContext } from './relevance';
+import { evaluateMany, loadDevelopments, loadUserContext } from './relevance';
+import { corpus } from './corpus';
+import { decisions } from './decisions';
+import { tracking } from './tracking';
 import { pickMustKnowEvents } from './worldEvents';
 
 const log = createLogger('briefing');
 
 // Every development in the window is weighed against the plan; a lower cap silently dropped older ones that still mattered.
-const WINDOW_MAX_DEVELOPMENTS = 500;
+const WINDOW_MAX_DEVELOPMENTS = 1500;
 
 export interface BriefingSource {
   name: string;
@@ -77,73 +81,26 @@ export async function refreshBriefing(userId: string, options: RefreshOptions = 
   backgroundBuilds.set(userId, next);
 }
 
-interface SourceRow {
-  development_id: string | null;
-  url: string;
-  title: string | null;
-  publisher: string | null;
-  published_at: string | null;
-}
-
 export function istDate(now = new Date()): string {
   return new Date(now.getTime() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
 /** The first usable picture from the articles behind each development; only plain https links are passed on. */
-async function loadImages(developmentIds: string[]): Promise<Map<string, string>> {
+function loadImages(developmentIds: string[]): Map<string, string> {
   const images = new Map<string, string>();
-  if (developmentIds.length === 0) return images;
-  const rows = unwrap(
-    'sources.images',
-    await supabase
-      .from('story_sources')
-      .select('development_id, articles(image_url)')
-      .in('development_id', developmentIds)
-      .returns<Array<{ development_id: string | null; articles: { image_url: string | null } | null }>>(),
-  );
-  for (const row of rows) {
-    const url = row.articles?.image_url;
-    if (row.development_id && url && url.length <= 600 && url.startsWith('https://') && !images.has(row.development_id)) images.set(row.development_id, url);
+  for (const [id, list] of corpus.sourcesOfDevelopments(developmentIds)) {
+    const url = list.find((x) => x.imageUrl && x.imageUrl.length <= 600 && x.imageUrl.startsWith('https://'))?.imageUrl;
+    if (url) images.set(id, url);
   }
   return images;
 }
 
-export async function loadSources(developmentIds: string[]): Promise<Map<string, BriefingSource[]>> {
+export function loadSources(developmentIds: string[]): Map<string, BriefingSource[]> {
   const bySource = new Map<string, BriefingSource[]>();
-  if (developmentIds.length === 0) return bySource;
-  const rows = unwrap(
-    'sources.load',
-    await supabase
-      .from('story_sources')
-      .select('development_id, url, title, publisher, published_at')
-      .in('development_id', developmentIds)
-      .returns<SourceRow[]>(),
-  );
-  for (const row of rows) {
-    if (!row.development_id) continue;
-    const list = bySource.get(row.development_id) ?? [];
-    list.push({ name: row.publisher ?? 'Source', url: row.url, title: row.title, publishedAt: row.published_at });
-    bySource.set(row.development_id, list);
+  for (const [id, list] of corpus.sourcesOfDevelopments(developmentIds)) {
+    bySource.set(id, list.map((x) => ({ name: x.publisher ?? 'Source', url: x.url, title: x.title, publishedAt: x.publishedAt })));
   }
   return bySource;
-}
-
-// One briefing row per story: the latest shown development carries "what changed".
-function latestPerStory(shown: EvaluatedDevelopment[], devs: Map<string, DevelopmentRecord>): EvaluatedDevelopment[] {
-  const best = new Map<string, EvaluatedDevelopment>();
-  for (const item of shown) {
-    const current = best.get(item.storyId);
-    const itemTime = new Date(devs.get(item.developmentId)?.occurred_at ?? 0).getTime();
-    const currentTime = current ? new Date(devs.get(current.developmentId)?.occurred_at ?? 0).getTime() : -1;
-    if (!current || itemTime > currentTime) best.set(item.storyId, item);
-  }
-  return [...best.values()].sort(
-    (a, b) =>
-      ATTENTION_RANK[a.decision.attention ?? 'fyi'] - ATTENTION_RANK[b.decision.attention ?? 'fyi'] ||
-      // Unavoidable world events follow the items that are about the user's own goals.
-      Number(a.decision.basis === 'general') - Number(b.decision.basis === 'general') ||
-      b.decision.personalRelevance - a.decision.personalRelevance,
-  );
 }
 
 export interface BriefingBuildResult {
@@ -176,17 +133,25 @@ export async function buildBriefing(
     log.warn('evidence thread unavailable', { userId, err: (err as Error).message });
     return null;
   })) ?? [];
-  const { items: decided, promoted } = promoteByThread(evaluated, ledger, (id) => devById.get(id)?.occurred_at.slice(0, 10));
+  const { items: decided, promoted } = promoteByThread(evaluated, ledger, (id) => devById.get(id)?.occurredAt.slice(0, 10));
   if (promoted.length > 0) {
     log.info('weak reports promoted by the evidence thread', { userId, count: promoted.length });
-    unwrapVoid('coverage.promote', await supabase.from('world_coverage').update({ shown_to_user: true, attention: 'know' }).eq('user_id', userId).in('development_id', promoted));
+    for (const id of promoted) decisions.save(userId, id, { shown: true, attention: 'know' });
   }
   options.onProgress?.('Checking for unavoidable world events');
   // A story-scoped rebuild (after feedback on one story) leaves the world-events judgement alone.
-  const worldEvents = options.storyId ? [] : await pickMustKnowEvents(ctx, devs, decided);
+  // The must-know pass is an extra model call; if the model is unavailable the briefing is still built from the decisions already made.
+  const worldEvents = options.storyId
+    ? []
+    : await pickMustKnowEvents(ctx, devs, decided).catch((err) => {
+        log.warn('must-know pass skipped', { userId, err: (err as Error).message });
+        return [];
+      });
 
-  const shown = latestPerStory([...decided.filter((e) => e.decision.show), ...worldEvents], devById);
-  const sources = await loadSources(shown.map((s) => s.developmentId));
+  // The graph chooses and orders what is shown (one item per story, urgent first); every choice is a :SAW edge written above.
+  const evaluatedById = new Map([...decided, ...worldEvents].map((e) => [e.developmentId, e]));
+  const shown = decisions.briefing(userId, devs.map((d) => d.id)).flatMap((id) => evaluatedById.get(id) ?? []);
+  const sources = loadSources(shown.map((s) => s.developmentId));
 
   const report = unwrap(
     'report.upsert',
@@ -212,15 +177,15 @@ export async function buildBriefing(
       const dev = devById.get(item.developmentId);
       if (!dev) throw new Error(`development ${item.developmentId} missing from window`);
       const impact = item.decision.assumption;
-      const thread = impact ? threadNote(ledger.find((l) => l.id === `assm_${impact.assumptionId}`)?.events ?? [], impact.effect, dev.occurred_at.slice(0, 10)) : null;
+      const thread = impact ? threadNote(ledger.find((l) => l.id === `assm_${impact.assumptionId}`)?.events ?? [], impact.effect, dev.occurredAt.slice(0, 10)) : null;
       return {
         report_id: report.id,
         development_id: dev.id,
-        story_id: dev.story_id,
+        story_id: dev.storyId,
         ambition_id: item.decision.ambitionId,
         headline: dev.headline,
         summary: dev.summary,
-        what_changed: dev.what_changed,
+        what_changed: dev.whatChanged,
         continuity: dev.continuity,
         why_it_matters: item.decision.whyItMatters,
         could_change: item.decision.couldChange,
@@ -232,7 +197,7 @@ export async function buildBriefing(
         assumption_effect: item.decision.assumption?.effect === 'none' ? null : (item.decision.assumption?.effect ?? null),
         assumption_reconsider: item.decision.assumption?.effect === 'challenges' ? item.decision.assumption.reconsider?.trim() || null : null,
         personal_relevance: item.decision.personalRelevance,
-        world_significance: dev.world_significance,
+        world_significance: dev.worldSignificance,
         confidence: item.decision.personalRelevance,
         sources: sources.get(dev.id) ?? [],
       };
@@ -264,10 +229,6 @@ interface ReportItemRow {
   personal_relevance: number | null;
   world_significance: number | null;
   sources: BriefingSource[] | null;
-  developments: { occurred_at: string; evidence_strength: string | null } | null;
-  ambition_assumptions: { statement: string } | null;
-  stories: { title: string; category: string | null; geography: string | null } | null;
-  ambitions: { title: string } | null;
 }
 
 export async function getLatestReport(userId: string): Promise<{ id: string; reportDate: string; generatedAt: string | null } | null> {
@@ -336,23 +297,22 @@ export async function getReportItems(
     await supabase
       .from('report_items')
       .select(
-        'id, development_id, story_id, ambition_id, headline, summary, what_changed, continuity, why_it_matters, could_change, relevance_basis, attention, assumption_id, assumption_note, assumption_reconsider, assumption_effect, personal_relevance, world_significance, sources, developments(occurred_at, evidence_strength), stories(title, category, geography), ambitions(title), ambition_assumptions(statement)',
+        'id, development_id, story_id, ambition_id, headline, summary, what_changed, continuity, why_it_matters, could_change, relevance_basis, attention, assumption_id, assumption_note, assumption_reconsider, assumption_effect, personal_relevance, world_significance, sources',
       )
       .eq('report_id', report.id)
       .returns<ReportItemRow[]>(),
   );
-  const tracked = unwrap(
-    'tracked.ids',
-    await supabase.from('tracked_stories').select('story_id').eq('user_id', userId).returns<Array<{ story_id: string }>>(),
-  );
-  const trackedIds = new Set(tracked.map((t) => t.story_id));
-  const images = await loadImages(rows.map((r) => r.development_id));
+  const trackedIds = tracking.ids(userId);
+  const statements = new Map((await listAssumptions(userId)).map((a) => [a.id, a.statement]));
+  const images = loadImages(rows.map((r) => r.development_id));
+  const devs = new Map(corpus.developments({ ids: rows.map((r) => r.development_id), limit: rows.length }).map((d) => [d.id, d]));
+  const stories = corpus.stories([...new Set(rows.map((r) => r.story_id))]);
 
   const items: BriefingItem[] = rows.map((r) => ({
     id: r.id,
     developmentId: r.development_id,
     storyId: r.story_id,
-    storyTitle: r.stories?.title ?? '',
+    storyTitle: stories.get(r.story_id)?.title ?? '',
     headline: r.headline,
     summary: r.summary,
     whatChanged: r.what_changed,
@@ -363,16 +323,16 @@ export async function getReportItems(
     relevanceScore: r.personal_relevance ?? 0,
     attention: isAttention(r.attention) ? r.attention : 'fyi',
     assumption:
-      r.assumption_id && r.ambition_assumptions && r.assumption_note && r.assumption_effect
-        ? { id: r.assumption_id, statement: r.ambition_assumptions.statement, note: r.assumption_note, reconsider: r.assumption_reconsider, effect: r.assumption_effect }
+      r.assumption_id && statements.get(r.assumption_id) && r.assumption_note && r.assumption_effect
+        ? { id: r.assumption_id, statement: statements.get(r.assumption_id) as string, note: r.assumption_note, reconsider: r.assumption_reconsider, effect: r.assumption_effect }
         : null,
-    evidenceStrength: r.developments?.evidence_strength ?? null,
+    evidenceStrength: devs.get(r.development_id)?.evidenceStrength ?? null,
     worldSignificance: r.world_significance,
     ambitionId: r.ambition_id,
-    ambitionTitle: r.ambitions?.title ?? null,
-    occurredAt: r.developments?.occurred_at ?? report.generatedAt ?? new Date().toISOString(),
-    category: r.stories?.category ?? null,
-    geography: r.stories?.geography ?? null,
+    ambitionTitle: r.ambition_id ? ambitionTitle(r.ambition_id) : null,
+    occurredAt: devs.get(r.development_id)?.occurredAt ?? report.generatedAt ?? new Date().toISOString(),
+    category: stories.get(r.story_id)?.category ?? null,
+    geography: stories.get(r.story_id)?.geography ?? null,
     sources: r.sources ?? [],
     imageUrl: images.get(r.development_id) ?? null,
     tracked: trackedIds.has(r.story_id),

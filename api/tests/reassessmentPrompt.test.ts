@@ -29,17 +29,29 @@ vi.mock('../src/lib/supabase', () => {
   };
 });
 
-import { queueEventReassessments } from '../src/services/commitmentMaintenance';
-import { reassessCommitment } from '../src/services/commitments';
+vi.mock('../src/services/corpus', () => ({
+  corpus: {
+    developments: () => [{ id: 'd0', storyId: 's1', occurredAt: '2026-11-01T00:00:00Z', headline: 'Original' }],
+    developmentsOfStory: () => [{ id: 'd1', storyId: 's1', occurredAt: '2026-11-05T00:00:00Z', headline: 'Charges announced' }],
+  },
+}));
 
-const COMMITMENT = { id: 'c1', user_id: 'u1', development_id: 'd0', created_at: '2026-11-01T00:00:00Z', status: 'accepted', version: 1 };
+import { queueEventReassessments } from '../src/services/commitmentMaintenance';
+import { reassessCommitment } from '../src/services/actionStore';
+
+import { closeRelate, initRelate } from '../src/lib/relate';
+import { writeAction } from '../src/services/actionNodes';
+import { ensureGraphSchema } from '../src/services/graphRetrieval';
+
+const ACTION = { id: 'c1', ambition_id: 'a1', assumption_id: 'x', development_id: 'd0', title: 'Ask two installers', expected_outcome: 'Know the margin', priority: 'high', status: 'accepted', review_at: null, due_at: null, created_at: '2026-11-01T00:00:00Z', updated_at: '2026-11-01T00:00:00Z', version: 1 };
+function seedAction() { closeRelate(); const relate = initRelate({ dbPath: ':memory:' }); ensureGraphSchema(relate); relate.transaction((tx) => { writeAction(tx, ACTION, 'u1'); return null; }); }
+
 const writes = (table: string, op: string) => calls.filter((c) => c.table === table && c.ops.some((o) => o.op === op));
 
 beforeEach(() => {
+  seedAction();
   calls.length = 0;
   db = {
-    action_commitments: { many: [COMMITMENT], one: COMMITMENT },
-    developments: { one: { id: 'd1', story_id: 's1', occurred_at: '2026-11-05T00:00:00Z', headline: 'Charges announced' } },
     commitment_job_runs: { one: { id: 'run1' } },
   };
 });

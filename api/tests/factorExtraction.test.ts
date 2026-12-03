@@ -10,7 +10,8 @@ import type { ExtractedFactor } from '../src/ai/tasks';
 import { linkAssumptionFactors } from '../src/services/assumptionFactors';
 import { backfillDevelopmentFactors, type FactorDeps, LLM_AFFECTS_CONFIDENCE, LLM_EDGE_WEIGHT, resolveFactor } from '../src/services/factorExtraction';
 import { EMBEDDING_DIMENSIONS, ensureGraphSchema, findExposure, findSharedFactors, setEmbedding } from '../src/services/graphRetrieval';
-import { liveFounderId, writeUserGraph } from '../src/services/graphSync';
+import { liveFounderId } from '../src/services/graphSync';
+import { writeUserGraph } from './fixtures/seedUser';
 import { GENERAL_FACTORS, seedGeneralFactors } from '../src/services/marketFactors';
 
 const U1 = '11111111-1111-4111-8111-111111111111';
@@ -66,6 +67,15 @@ describe('factor extraction', () => {
     expect(relate.query("MATCH (:Development {id: 'dev_duty'})-[r:AFFECTS]->(m) RETURN m.id AS f, r.source AS s, r.confidence AS c")).toEqual([{ f: 'mf_trade_tariffs', s: 'llm', c: LLM_AFFECTS_CONFIDENCE }]);
     await backfillDevelopmentFactors(relate, deps);
     expect(calls.extract).toBe(1);
+  });
+
+  it('extracts the developments a person is shown before newer ones nobody sees', async () => {
+    relate.executeWrite(`UNWIND range(1, 25) AS i CREATE (:Development {id: 'dev_x' + toString(i), headline: 'h' + toString(i), publishedAt: '2026-11-01T00:00:' + toString(10 + i)})`);
+    relate.executeWrite("MATCH (d:Development {id: 'dev_x1'}) CREATE (:Founder {id: 'f_seen'})-[:SAW {shown: true}]->(d)");
+    await backfillDevelopmentFactors(relate, fakeDeps({ factors: [duty] }).deps);
+    const done = (id: string) => relate.query<{ at: string | null }>('MATCH (d:Development {id: $id}) RETURN d.factorsExtractedAt AS at', { id })[0].at;
+    expect(done('dev_x1')).not.toBeNull();
+    expect(done('dev_x2')).toBeNull();
   });
 
   it('retries an article whose extraction failed, and leaves it unmarked', async () => {

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { hasActiveAmbition } from '../services/ambitions';
 import { z } from 'zod';
 import { env } from '../config/env';
 import { AppError, errors } from '../lib/errors';
@@ -88,11 +89,7 @@ router.get(
       await supabase.from('users').select('id, email, full_name, password_hash').eq('id', userId).maybeSingle<UserRow>(),
     );
     if (!user) throw errors.unauthenticated();
-    const ambition = unwrapMaybe(
-      'ambitions.any',
-      await supabase.from('ambitions').select('id').eq('user_id', userId).eq('status', 'active').limit(1).maybeSingle<{ id: string }>(),
-    );
-    res.json({ success: true, user: publicUser(user), hasAmbition: ambition !== null });
+    res.json({ success: true, user: publicUser(user), hasAmbition: hasActiveAmbition(userId) });
   }),
 );
 

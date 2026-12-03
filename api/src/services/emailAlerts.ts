@@ -5,6 +5,7 @@ import { createLogger } from '../lib/logger';
 import { supabase, unwrap, unwrapMaybe, unwrapVoid } from '../lib/supabase';
 import { getBriefingItems, istDate } from './briefing';
 import { acceptSuggestion, getActionLoop, type Suggestion } from './actionLoop';
+import { actionRecords } from './actionNodes';
 import { createAction } from './actionStore';
 import { applyFeedback } from './feedback';
 
@@ -231,8 +232,7 @@ export async function sendFollowUpEmails(userIds: string[], now = new Date()): P
   let sent = 0;
   for (const user of users) {
     try {
-      const open = unwrap('email.followup.open', await supabase.from('action_commitments').select('title, status, due_at')
-        .eq('user_id', user.id).lte('review_at', now.toISOString()).in('status', ['accepted', 'scheduled', 'in_progress', 'blocked']).returns<Array<{ title: string; status: string; due_at: string | null }>>());
+      const open = actionRecords({ userId: user.id, statuses: ['accepted', 'scheduled', 'in_progress', 'blocked'] }).filter((a) => a.review_at !== null && a.review_at <= now.toISOString());
       if (open.length === 0 || !(await claimOnce(`followup_email:${user.id}:${istDate(now)}`, 'followup_email', { count: open.length }))) continue;
       const mail = renderFollowUpEmail(user.id, user.full_name, open.map((o) => ({ title: o.title, status: o.status, dueAt: o.due_at })));
       await transport.sendMail({ from: env.MAIL_FROM, to: user.email, ...mail });

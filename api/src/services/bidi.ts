@@ -4,7 +4,9 @@ import { env } from '../config/env';
 import { errors } from '../lib/errors';
 import { embedText } from '../lib/gemini';
 import { createLogger } from '../lib/logger';
-import { rpcRows, supabase, unwrap, unwrapMaybe } from '../lib/supabase';
+import { supabase, unwrapMaybe } from '../lib/supabase';
+import { corpus } from './corpus';
+import { decisions } from './decisions';
 import { listAmbitions } from './ambitions';
 import { BriefingItem, getBriefingItems, refreshBriefing } from './briefing';
 import { DOSSIER_ITEMS, loadStoryHistory } from './dossier';
@@ -21,9 +23,9 @@ import {
 } from './graphAgentTools';
 import { prepareLiveUser } from './liveGraph';
 import { liveAmbitionImpacts, liveAssumptionContext, liveDevelopmentEvidence, liveExplainPath, liveRelatedEvidence } from './liveAgentTools';
-import { updateAction } from './actionStore';
+import { reassessCommitment, updateAction } from './actionStore';
 import { addLoopAction, nextStepFor } from './actionLoop';
-import { getExecutionProfile, listCommitments, reassessCommitment, ReassessSchema, UpdateCommitmentSchema } from './commitments';
+import { getExecutionProfile, listCommitments, ReassessSchema, UpdateCommitmentSchema } from './commitments';
 
 const log = createLogger('live-tools');
 
@@ -210,31 +212,13 @@ function briefingForModel(refs: SessionRefs, item: BriefingItem) {
   };
 }
 
-async function storedFactors(userId: string, developmentId: string): Promise<string[]> {
-  const row = unwrapMaybe(
-    'coverage.factors',
-    await supabase
-      .from('world_coverage')
-      .select('relevance_reasons')
-      .eq('user_id', userId)
-      .eq('development_id', developmentId)
-      .maybeSingle<{ relevance_reasons: { factors?: Array<{ detail?: string }> } | null }>(),
-  );
-  return (row?.relevance_reasons?.factors ?? []).flatMap((f) => (typeof f.detail === 'string' ? [f.detail] : []));
+function storedFactors(userId: string, developmentId: string): string[] {
+  const factors = decisions.get(userId, [developmentId]).get(developmentId)?.reasons.factors as Array<{ detail?: string }> | undefined;
+  return (factors ?? []).flatMap((f) => (typeof f.detail === 'string' ? [f.detail] : []));
 }
 
-async function latestDevelopmentId(storyId: string): Promise<string | null> {
-  const row = unwrapMaybe(
-    'developments.latest',
-    await supabase
-      .from('developments')
-      .select('id')
-      .eq('story_id', storyId)
-      .order('occurred_at', { ascending: false })
-      .limit(1)
-      .maybeSingle<{ id: string }>(),
-  );
-  return row?.id ?? null;
+function latestDevelopmentId(storyId: string): string | null {
+  return corpus.latestDevelopment(storyId)?.id ?? null;
 }
 
 export async function loadSessionContext(userId: string) {
@@ -309,18 +293,14 @@ export async function executeTool(userId: string, refs: SessionRefs, name: strin
     case 'search_relevant_events': {
       const query = args.query as string;
       const vector = await embedText(query, 'query');
-      const matches = await rpcRows<{ id: string; title: string; similarity: number }>('match_stories', {
-        p_embedding: vector,
-        p_limit: (args.limit as number | undefined) ?? 3,
-        p_since: null,
-      });
+      const matches = corpus.matchStories(vector, (args.limit as number | undefined) ?? 3, new Date(0));
       const close = matches.filter((m) => m.similarity >= 0.55);
       if (close.length === 0) return { results: [], note: 'No stored story matches that.' };
 
       // The spoken answer waits on this call, so independent reads run together.
       const [{ items }, latestPerStory] = await Promise.all([
         getBriefingItems(userId, 50),
-        Promise.all(close.map(async (story) => (await loadDevelopments({ storyId: story.id, limit: 1 }))[0])),
+        Promise.all(close.map(async (story) => (loadDevelopments({ storyId: story.id, limit: 1 }))[0])),
       ]);
       const results = close.map((story, index) => {
         const latest = latestPerStory[index];
@@ -330,8 +310,8 @@ export async function executeTool(userId: string, refs: SessionRefs, name: strin
           ref,
           story: story.title,
           headline: latest?.headline ?? null,
-          whatChanged: trim(latest?.what_changed),
-          occurredAt: latest?.occurred_at.slice(0, 10) ?? null,
+          whatChanged: trim(latest?.whatChanged),
+          occurredAt: latest?.occurredAt.slice(0, 10) ?? null,
           whyItMatters: inBriefing?.whyItMatters ?? null,
           couldChange: inBriefing?.couldChange ?? null,
         };
@@ -361,7 +341,7 @@ export async function executeTool(userId: string, refs: SessionRefs, name: strin
     }
     case 'explain_relevance': {
       const target = refs.resolve(parseRef(args.story_ref));
-      const devId = target.developmentId ?? (await latestDevelopmentId(target.storyId));
+      const devId = target.developmentId ?? latestDevelopmentId(target.storyId);
       if (!devId) throw errors.notFound('Development');
 
       // The briefing already stored this evaluation; answering from it avoids a model call mid-conversation.
@@ -375,7 +355,7 @@ export async function executeTool(userId: string, refs: SessionRefs, name: strin
           ambition: stored.ambitionTitle,
           whyItMatters: stored.whyItMatters,
           couldChange: stored.couldChange,
-          factors: await storedFactors(userId, devId),
+          factors: storedFactors(userId, devId),
           note: stored.whyItMatters ? undefined : 'No link to the ambitions or preferences on record could be established.',
         };
       }
@@ -436,7 +416,7 @@ export async function executeTool(userId: string, refs: SessionRefs, name: strin
     case 'submit_feedback': {
       const target = refs.resolve(parseRef(args.story_ref));
       const type = args.feedback_type as (typeof FEEDBACK_TYPES)[number];
-      const developmentId = type === 'already_know' ? (target.developmentId ?? (await latestDevelopmentId(target.storyId))) : null;
+      const developmentId = type === 'already_know' ? (target.developmentId ?? latestDevelopmentId(target.storyId)) : null;
       const result = await applyFeedback(
         userId,
         {

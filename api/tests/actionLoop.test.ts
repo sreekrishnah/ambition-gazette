@@ -4,15 +4,14 @@ process.env.GEMINI_API_KEY = 'test-gemini-key';
 process.env.SUPABASE_URL = 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-key';
 
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // A recording stand-in for the Supabase query builder: every call returns the builder, awaiting it yields `rows`.
 const calls: Array<{ table: string; op: string; args: unknown[] }> = [];
-let rows: unknown[] = [];
 vi.mock('../src/lib/supabase', () => {
   const builder = (table: string): unknown => new Proxy({}, {
     get: (_t, op: string) => {
-      if (op === 'then') return (res: (v: unknown) => void) => res({ data: rows, error: null });
+      if (op === 'then') return (res: (v: unknown) => void) => res({ data: [], error: null });
       return (...args: unknown[]) => { calls.push({ table, op, args }); return builder(table); };
     },
   });
@@ -28,6 +27,9 @@ import { adviseFor, ambitionStage, evidenceKey, newEvidenceSince, outcomesFor, r
 import { outcomesPromptSection } from '../src/ai/tasks';
 import type { SuggestionStore } from '../src/services/suggestionStore';
 import { rollOverDailyFollowUps } from '../src/services/commitmentMaintenance';
+import { closeRelate, initRelate, RelateService } from '../src/lib/relate';
+import { writeAction } from '../src/services/actionNodes';
+import { ensureGraphSchema } from '../src/services/graphRetrieval';
 import type { LedgerAssumption, LedgerEvent } from '../src/services/beliefLedger';
 
 const ev = (over: Partial<LedgerEvent> = {}): LedgerEvent => ({ developmentId: 'dev_11111111-1111-1111-1111-111111111111', headline: 'Govt proposes net metering charges', firstReported: '2026-11-24', effect: 'challenges', confidence: 0.9, reason: 'Charges would cut resale income.', articles: 5, outlets: [{ publisher: 'a', url: 'u' }, { publisher: 'b', url: 'v' }], disputed: false, ...over });
@@ -82,19 +84,32 @@ describe('ambitionStage', () => {
 });
 
 describe('rollOverDailyFollowUps', () => {
-  it('reschedules only open actions to the next day, and only for ids it was given', async () => {
-    calls.length = 0;
-    rows = [{ id: 'c1', user_id: 'u1' }];
+  let relate: RelateService;
+  const action = (id: string, status: string, created: string) => ({ id, ambition_id: 'a1', assumption_id: null, development_id: null, title: 'Ask two installers', status, priority: 'high', due_at: null, review_at: '2026-11-26T05:00:00.000Z', created_at: created, version: 1 });
+  const reviewOf = (id: string) => relate.query<{ r: string }>('MATCH (x:Action {id: $id}) RETURN x.reviewAt AS r', { id: `act_${id}` })[0].r;
+  beforeEach(() => {
+    closeRelate(); relate = initRelate({ dbPath: ':memory:' }); ensureGraphSchema(relate); calls.length = 0;
+    relate.transaction((tx) => {
+      writeAction(tx, action('c1', 'accepted', '2026-11-20T00:00:00Z'), 'u1');
+      writeAction(tx, action('c2', 'accepted', '2026-11-20T00:00:00Z'), 'u1');
+      writeAction(tx, action('c3', 'completed', '2026-11-20T00:00:00Z'), 'u1');
+      writeAction(tx, action('c4', 'accepted', '2026-09-01T00:00:00Z'), 'u1');
+      return null;
+    });
+  });
+  afterEach(() => closeRelate());
+
+  it('reschedules only open, recent actions to the next day, and only for ids it was given', async () => {
     const now = new Date('2026-11-26T06:00:00Z');
-    expect(await rollOverDailyFollowUps(['c1', 'c1', 'c2'], now)).toBe(1);
+    expect(await rollOverDailyFollowUps(['c1', 'c1', 'c3', 'c4'], now)).toBe(1); // c3 is finished, c4 is older than 30 days
     const next = '2026-11-27T06:00:00.000Z';
-    expect(calls.find((c) => c.op === 'update')!.args[0]).toEqual({ review_at: next });
+    expect(reviewOf('c1')).toBe(next);
+    expect(reviewOf('c2')).toBe('2026-11-26T05:00:00.000Z'); // not asked for
+    expect(reviewOf('c3')).toBe('2026-11-26T05:00:00.000Z');
+    expect(reviewOf('c4')).toBe('2026-11-26T05:00:00.000Z');
     expect(calls.find((c) => c.op === 'upsert')!.args[0]).toMatchObject({ commitment_id: 'c1', kind: 'review_due', scheduled_for: next });
-    expect(calls.find((c) => c.op === 'in' && Array.isArray(c.args[1]) && (c.args[1] as string[]).includes('accepted'))).toBeTruthy();
-    expect(calls.find((c) => c.op === 'in' && c.args[0] === 'id')!.args[1]).toEqual(['c1', 'c2']);
   });
   it('does nothing for an empty list', async () => {
-    calls.length = 0;
     expect(await rollOverDailyFollowUps([])).toBe(0);
     expect(calls).toHaveLength(0);
   });
