@@ -1,0 +1,796 @@
+{
+  "generatedAt": "2026-11-26T16:55:19.465Z",
+  "embeddingModel": "gemini-embedding-001",
+  "caseCount": 52,
+  "positives": 36,
+  "negatives": 16,
+  "caveat": "Labels written by the project authors; n is small. Treat as a sanity check, not an accuracy claim.",
+  "results": {
+    "query": {
+      "floorChosenOnCalibrateSplit": 0.8,
+      "calibrate": {
+        "floor": 0.8,
+        "positives": 18,
+        "negatives": 8,
+        "top1": 0.8888888888888888,
+        "top3": 1,
+        "precision": 0.8,
+        "recall": 0.8888888888888888,
+        "specificity": 0.75,
+        "f1": 0.8421052631578948
+      },
+      "test": {
+        "floor": 0.8,
+        "positives": 18,
+        "negatives": 8,
+        "top1": 1,
+        "top3": 1,
+        "precision": 0.9473684210526315,
+        "recall": 1,
+        "specificity": 0.875,
+        "f1": 0.972972972972973
+      },
+      "all": {
+        "floor": 0.8,
+        "positives": 36,
+        "negatives": 16,
+        "top1": 0.9444444444444444,
+        "top3": 1,
+        "precision": 0.8717948717948718,
+        "recall": 0.9444444444444444,
+        "specificity": 0.8125,
+        "f1": 0.9066666666666667
+      }
+    },
+    "document": {
+      "floorChosenOnCalibrateSplit": 0.88,
+      "calibrate": {
+        "floor": 0.88,
+        "positives": 18,
+        "negatives": 8,
+        "top1": 1,
+        "top3": 1,
+        "precision": 0.9,
+        "recall": 1,
+        "specificity": 0.75,
+        "f1": 0.9473684210526316
+      },
+      "test": {
+        "floor": 0.88,
+        "positives": 18,
+        "negatives": 8,
+        "top1": 1,
+        "top3": 1,
+        "precision": 0.85,
+        "recall": 0.9444444444444444,
+        "specificity": 0.625,
+        "f1": 0.8947368421052632
+      },
+      "all": {
+        "floor": 0.88,
+        "positives": 36,
+        "negatives": 16,
+        "top1": 1,
+        "top3": 1,
+        "precision": 0.875,
+        "recall": 0.9722222222222222,
+        "specificity": 0.6875,
+        "f1": 0.9210526315789473
+      }
+    },
+    "keyword": {
+      "floorChosenOnCalibrateSplit": 0.4,
+      "calibrate": {
+        "floor": 0.4,
+        "positives": 18,
+        "negatives": 8,
+        "top1": 0.6111111111111112,
+        "top3": 0.6666666666666666,
+        "precision": 1,
+        "recall": 0.1111111111111111,
+        "specificity": 1,
+        "f1": 0.19999999999999998
+      },
+      "test": {
+        "floor": 0.4,
+        "positives": 18,
+        "negatives": 8,
+        "top1": 0.7222222222222222,
+        "top3": 0.8888888888888888,
+        "precision": 1,
+        "recall": 0.1111111111111111,
+        "specificity": 1,
+        "f1": 0.19999999999999998
+      },
+      "all": {
+        "floor": 0.4,
+        "positives": 36,
+        "negatives": 16,
+        "top1": 0.6666666666666666,
+        "top3": 0.7777777777777778,
+        "precision": 1,
+        "recall": 0.1111111111111111,
+        "specificity": 1,
+        "f1": 0.19999999999999998
+      }
+    }
+  },
+  "perCase": [
+    {
+      "id": "p01",
+      "expected": "mf_healthcare_data_governance",
+      "queryBest": {
+        "id": "mf_healthcare_data_governance",
+        "score": 0.817203938961029
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_healthcare_data_governance",
+        "score": 0.9055845737457275
+      }
+    },
+    {
+      "id": "p02",
+      "expected": "mf_healthcare_data_governance",
+      "queryBest": {
+        "id": "mf_healthcare_data_governance",
+        "score": 0.8103210926055908
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_healthcare_data_governance",
+        "score": 0.9103021621704102
+      }
+    },
+    {
+      "id": "p03",
+      "expected": "mf_healthcare_data_governance",
+      "queryBest": {
+        "id": "mf_healthcare_data_governance",
+        "score": 0.8274703621864319
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_healthcare_data_governance",
+        "score": 0.9138361811637878
+      }
+    },
+    {
+      "id": "p04",
+      "expected": "mf_healthcare_data_governance",
+      "queryBest": {
+        "id": "mf_healthcare_data_governance",
+        "score": 0.804628312587738
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_healthcare_data_governance",
+        "score": 0.8906455039978027
+      }
+    },
+    {
+      "id": "p05",
+      "expected": "mf_healthcare_data_governance",
+      "queryBest": {
+        "id": "mf_healthcare_data_governance",
+        "score": 0.8006190061569214
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_healthcare_data_governance",
+        "score": 0.896797776222229
+      }
+    },
+    {
+      "id": "p06",
+      "expected": "mf_cloud_infra_capacity",
+      "queryBest": {
+        "id": "mf_cloud_infra_capacity",
+        "score": 0.8366419076919556
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_cloud_infra_capacity",
+        "score": 0.9238644242286682
+      }
+    },
+    {
+      "id": "p07",
+      "expected": "mf_cloud_infra_capacity",
+      "queryBest": {
+        "id": "mf_cloud_infra_capacity",
+        "score": 0.8531299829483032
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_cloud_infra_capacity",
+        "score": 0.9399459958076477
+      }
+    },
+    {
+      "id": "p08",
+      "expected": "mf_cloud_infra_capacity",
+      "queryBest": {
+        "id": "mf_cloud_infra_capacity",
+        "score": 0.822286069393158
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_cloud_infra_capacity",
+        "score": 0.9064992070198059
+      }
+    },
+    {
+      "id": "p09",
+      "expected": "mf_cloud_infra_capacity",
+      "queryBest": {
+        "id": "mf_cloud_infra_capacity",
+        "score": 0.8479987978935242
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_cloud_infra_capacity",
+        "score": 0.929643988609314
+      }
+    },
+    {
+      "id": "p10",
+      "expected": "mf_cloud_infra_capacity",
+      "queryBest": {
+        "id": "mf_cloud_infra_capacity",
+        "score": 0.8231058120727539
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_cloud_infra_capacity",
+        "score": 0.9234563112258911
+      }
+    },
+    {
+      "id": "p11",
+      "expected": "mf_battery_import_tariff",
+      "queryBest": {
+        "id": "mf_battery_import_tariff",
+        "score": 0.8554351329803467
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_battery_import_tariff",
+        "score": 0.9396437406539917
+      }
+    },
+    {
+      "id": "p12",
+      "expected": "mf_battery_import_tariff",
+      "queryBest": {
+        "id": "mf_battery_import_tariff",
+        "score": 0.849040150642395
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_battery_import_tariff",
+        "score": 0.9320775270462036
+      }
+    },
+    {
+      "id": "p13",
+      "expected": "mf_battery_import_tariff",
+      "queryBest": {
+        "id": "mf_battery_import_tariff",
+        "score": 0.8173737525939941
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_battery_import_tariff",
+        "score": 0.9140853881835938
+      }
+    },
+    {
+      "id": "p14",
+      "expected": "mf_battery_import_tariff",
+      "queryBest": {
+        "id": "mf_battery_import_tariff",
+        "score": 0.850186824798584
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_battery_import_tariff",
+        "score": 0.9238739013671875
+      }
+    },
+    {
+      "id": "p15",
+      "expected": "mf_battery_import_tariff",
+      "queryBest": {
+        "id": "mf_battery_import_tariff",
+        "score": 0.8680583238601685
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_battery_import_tariff",
+        "score": 0.9408978819847107
+      }
+    },
+    {
+      "id": "p16",
+      "expected": "mf_inference_compute_cost",
+      "queryBest": {
+        "id": "mf_inference_compute_cost",
+        "score": 0.8564866781234741
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_inference_compute_cost",
+        "score": 0.9247993230819702
+      }
+    },
+    {
+      "id": "p17",
+      "expected": "mf_inference_compute_cost",
+      "queryBest": {
+        "id": "mf_inference_compute_cost",
+        "score": 0.8360021114349365
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_inference_compute_cost",
+        "score": 0.9109459519386292
+      }
+    },
+    {
+      "id": "p18",
+      "expected": "mf_inference_compute_cost",
+      "queryBest": {
+        "id": "mf_inference_compute_cost",
+        "score": 0.8223536014556885
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_inference_compute_cost",
+        "score": 0.9122856855392456
+      }
+    },
+    {
+      "id": "p19",
+      "expected": "mf_inference_compute_cost",
+      "queryBest": {
+        "id": "mf_inference_compute_cost",
+        "score": 0.8409395217895508
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_inference_compute_cost",
+        "score": 0.9147888422012329
+      }
+    },
+    {
+      "id": "p20",
+      "expected": "mf_inference_compute_cost",
+      "queryBest": {
+        "id": "mf_inference_compute_cost",
+        "score": 0.8227533102035522
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_inference_compute_cost",
+        "score": 0.9029663801193237
+      }
+    },
+    {
+      "id": "p21",
+      "expected": "mf_semiconductor_edge_supply",
+      "queryBest": {
+        "id": "mf_semiconductor_edge_supply",
+        "score": 0.8131431341171265
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_semiconductor_edge_supply",
+        "score": 0.8936569690704346
+      }
+    },
+    {
+      "id": "p22",
+      "expected": "mf_semiconductor_edge_supply",
+      "queryBest": {
+        "id": "mf_semiconductor_edge_supply",
+        "score": 0.8455179333686829
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_semiconductor_edge_supply",
+        "score": 0.9184088706970215
+      }
+    },
+    {
+      "id": "p23",
+      "expected": "mf_semiconductor_edge_supply",
+      "queryBest": {
+        "id": "mf_semiconductor_edge_supply",
+        "score": 0.8267387747764587
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_semiconductor_edge_supply",
+        "score": 0.9043664932250977
+      }
+    },
+    {
+      "id": "p24",
+      "expected": "mf_semiconductor_edge_supply",
+      "queryBest": {
+        "id": "mf_semiconductor_edge_supply",
+        "score": 0.8396984338760376
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_semiconductor_edge_supply",
+        "score": 0.9114701151847839
+      }
+    },
+    {
+      "id": "p25",
+      "expected": "mf_semiconductor_edge_supply",
+      "queryBest": {
+        "id": "mf_semiconductor_edge_supply",
+        "score": 0.8291977643966675
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_semiconductor_edge_supply",
+        "score": 0.9108471870422363
+      }
+    },
+    {
+      "id": "p26",
+      "expected": "mf_advanced_packaging_foundry",
+      "queryBest": {
+        "id": "mf_advanced_packaging_foundry",
+        "score": 0.8482972383499146
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_advanced_packaging_foundry",
+        "score": 0.9459775686264038
+      }
+    },
+    {
+      "id": "p27",
+      "expected": "mf_advanced_packaging_foundry",
+      "queryBest": {
+        "id": "mf_advanced_packaging_foundry",
+        "score": 0.8001877665519714
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_advanced_packaging_foundry",
+        "score": 0.8973097205162048
+      }
+    },
+    {
+      "id": "p28",
+      "expected": "mf_advanced_packaging_foundry",
+      "queryBest": {
+        "id": "mf_advanced_packaging_foundry",
+        "score": 0.8174817562103271
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_advanced_packaging_foundry",
+        "score": 0.9224968552589417
+      }
+    },
+    {
+      "id": "p29",
+      "expected": "mf_advanced_packaging_foundry",
+      "queryBest": {
+        "id": "mf_semiconductor_edge_supply",
+        "score": 0.8178603053092957
+      },
+      "queryRankOfTruth": 2,
+      "documentBest": {
+        "id": "mf_advanced_packaging_foundry",
+        "score": 0.9155408143997192
+      }
+    },
+    {
+      "id": "p30",
+      "expected": "mf_advanced_packaging_foundry",
+      "queryBest": {
+        "id": "mf_advanced_packaging_foundry",
+        "score": 0.8027153015136719
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_advanced_packaging_foundry",
+        "score": 0.8767702579498291
+      }
+    },
+    {
+      "id": "n01",
+      "expected": null,
+      "queryBest": {
+        "id": "mf_semiconductor_edge_supply",
+        "score": 0.7604597806930542
+      },
+      "queryRankOfTruth": null,
+      "documentBest": {
+        "id": "mf_advanced_packaging_foundry",
+        "score": 0.8551430106163025
+      }
+    },
+    {
+      "id": "n02",
+      "expected": null,
+      "queryBest": {
+        "id": "mf_cloud_infra_capacity",
+        "score": 0.7555739879608154
+      },
+      "queryRankOfTruth": null,
+      "documentBest": {
+        "id": "mf_advanced_packaging_foundry",
+        "score": 0.853561520576477
+      }
+    },
+    {
+      "id": "n03",
+      "expected": null,
+      "queryBest": {
+        "id": "mf_inference_compute_cost",
+        "score": 0.7618797421455383
+      },
+      "queryRankOfTruth": null,
+      "documentBest": {
+        "id": "mf_inference_compute_cost",
+        "score": 0.8625468015670776
+      }
+    },
+    {
+      "id": "n04",
+      "expected": null,
+      "queryBest": {
+        "id": "mf_semiconductor_edge_supply",
+        "score": 0.7701682448387146
+      },
+      "queryRankOfTruth": null,
+      "documentBest": {
+        "id": "mf_semiconductor_edge_supply",
+        "score": 0.8670269250869751
+      }
+    },
+    {
+      "id": "n05",
+      "expected": null,
+      "queryBest": {
+        "id": "mf_battery_import_tariff",
+        "score": 0.7331055998802185
+      },
+      "queryRankOfTruth": null,
+      "documentBest": {
+        "id": "mf_advanced_packaging_foundry",
+        "score": 0.8282575011253357
+      }
+    },
+    {
+      "id": "n06",
+      "expected": null,
+      "queryBest": {
+        "id": "mf_cloud_infra_capacity",
+        "score": 0.7436348795890808
+      },
+      "queryRankOfTruth": null,
+      "documentBest": {
+        "id": "mf_battery_import_tariff",
+        "score": 0.8586117029190063
+      }
+    },
+    {
+      "id": "n07",
+      "expected": null,
+      "queryBest": {
+        "id": "mf_battery_import_tariff",
+        "score": 0.7372620105743408
+      },
+      "queryRankOfTruth": null,
+      "documentBest": {
+        "id": "mf_advanced_packaging_foundry",
+        "score": 0.853455662727356
+      }
+    },
+    {
+      "id": "n08",
+      "expected": null,
+      "queryBest": {
+        "id": "mf_semiconductor_edge_supply",
+        "score": 0.7845641374588013
+      },
+      "queryRankOfTruth": null,
+      "documentBest": {
+        "id": "mf_advanced_packaging_foundry",
+        "score": 0.8903143405914307
+      }
+    },
+    {
+      "id": "h01",
+      "expected": "mf_advanced_packaging_foundry",
+      "queryBest": {
+        "id": "mf_semiconductor_edge_supply",
+        "score": 0.8208276629447937
+      },
+      "queryRankOfTruth": 2,
+      "documentBest": {
+        "id": "mf_advanced_packaging_foundry",
+        "score": 0.9148057699203491
+      }
+    },
+    {
+      "id": "h02",
+      "expected": "mf_cloud_infra_capacity",
+      "queryBest": {
+        "id": "mf_cloud_infra_capacity",
+        "score": 0.8230047225952148
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_cloud_infra_capacity",
+        "score": 0.9143692255020142
+      }
+    },
+    {
+      "id": "h03",
+      "expected": "mf_inference_compute_cost",
+      "queryBest": {
+        "id": "mf_inference_compute_cost",
+        "score": 0.8125121593475342
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_inference_compute_cost",
+        "score": 0.8803852200508118
+      }
+    },
+    {
+      "id": "h04",
+      "expected": "mf_healthcare_data_governance",
+      "queryBest": {
+        "id": "mf_healthcare_data_governance",
+        "score": 0.8149330615997314
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_healthcare_data_governance",
+        "score": 0.9028438329696655
+      }
+    },
+    {
+      "id": "h05",
+      "expected": "mf_semiconductor_edge_supply",
+      "queryBest": {
+        "id": "mf_semiconductor_edge_supply",
+        "score": 0.8241902589797974
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_semiconductor_edge_supply",
+        "score": 0.8991125226020813
+      }
+    },
+    {
+      "id": "h06",
+      "expected": "mf_battery_import_tariff",
+      "queryBest": {
+        "id": "mf_battery_import_tariff",
+        "score": 0.8613914251327515
+      },
+      "queryRankOfTruth": 1,
+      "documentBest": {
+        "id": "mf_battery_import_tariff",
+        "score": 0.9421350955963135
+      }
+    },
+    {
+      "id": "nh01",
+      "expected": null,
+      "queryBest": {
+        "id": "mf_healthcare_data_governance",
+        "score": 0.75367671251297
+      },
+      "queryRankOfTruth": null,
+      "documentBest": {
+        "id": "mf_healthcare_data_governance",
+        "score": 0.8646228909492493
+      }
+    },
+    {
+      "id": "nh02",
+      "expected": null,
+      "queryBest": {
+        "id": "mf_battery_import_tariff",
+        "score": 0.754523515701294
+      },
+      "queryRankOfTruth": null,
+      "documentBest": {
+        "id": "mf_battery_import_tariff",
+        "score": 0.8775690197944641
+      }
+    },
+    {
+      "id": "nh03",
+      "expected": null,
+      "queryBest": {
+        "id": "mf_battery_import_tariff",
+        "score": 0.8063632249832153
+      },
+      "queryRankOfTruth": null,
+      "documentBest": {
+        "id": "mf_battery_import_tariff",
+        "score": 0.9090529084205627
+      }
+    },
+    {
+      "id": "nh04",
+      "expected": null,
+      "queryBest": {
+        "id": "mf_cloud_infra_capacity",
+        "score": 0.8017799854278564
+      },
+      "queryRankOfTruth": null,
+      "documentBest": {
+        "id": "mf_cloud_infra_capacity",
+        "score": 0.8893497586250305
+      }
+    },
+    {
+      "id": "nh05",
+      "expected": null,
+      "queryBest": {
+        "id": "mf_healthcare_data_governance",
+        "score": 0.7632570266723633
+      },
+      "queryRankOfTruth": null,
+      "documentBest": {
+        "id": "mf_healthcare_data_governance",
+        "score": 0.8724398612976074
+      }
+    },
+    {
+      "id": "nh06",
+      "expected": null,
+      "queryBest": {
+        "id": "mf_advanced_packaging_foundry",
+        "score": 0.7883328795433044
+      },
+      "queryRankOfTruth": null,
+      "documentBest": {
+        "id": "mf_advanced_packaging_foundry",
+        "score": 0.8991551399230957
+      }
+    },
+    {
+      "id": "nh07",
+      "expected": null,
+      "queryBest": {
+        "id": "mf_semiconductor_edge_supply",
+        "score": 0.8018991947174072
+      },
+      "queryRankOfTruth": null,
+      "documentBest": {
+        "id": "mf_semiconductor_edge_supply",
+        "score": 0.8969591856002808
+      }
+    },
+    {
+      "id": "nh08",
+      "expected": null,
+      "queryBest": {
+        "id": "mf_healthcare_data_governance",
+        "score": 0.7363705039024353
+      },
+      "queryRankOfTruth": null,
+      "documentBest": {
+        "id": "mf_healthcare_data_governance",
+        "score": 0.8506147861480713
+      }
+    }
+  ]
+}

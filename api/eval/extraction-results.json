@@ -1,0 +1,810 @@
+{
+  "generatedAt": "2026-11-26T18:07:09.290Z",
+  "embeddingModel": "gemini-embedding-001",
+  "cases": 20,
+  "currentMergeFloor": 0.9,
+  "known": {
+    "names": 16,
+    "rows": [
+      {
+        "rule": "similarity",
+        "floor": 0.8,
+        "correct": 0.813,
+        "duplicate": 0,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.8,
+        "correct": 0.313,
+        "duplicate": 0.5,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.81,
+        "correct": 0.813,
+        "duplicate": 0,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.81,
+        "correct": 0.313,
+        "duplicate": 0.5,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.82,
+        "correct": 0.813,
+        "duplicate": 0,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.82,
+        "correct": 0.313,
+        "duplicate": 0.5,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.83,
+        "correct": 0.813,
+        "duplicate": 0,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.83,
+        "correct": 0.313,
+        "duplicate": 0.5,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.84,
+        "correct": 0.813,
+        "duplicate": 0,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.84,
+        "correct": 0.313,
+        "duplicate": 0.5,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.85,
+        "correct": 0.813,
+        "duplicate": 0,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.85,
+        "correct": 0.313,
+        "duplicate": 0.5,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.86,
+        "correct": 0.813,
+        "duplicate": 0,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.86,
+        "correct": 0.313,
+        "duplicate": 0.5,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.87,
+        "correct": 0.813,
+        "duplicate": 0,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.87,
+        "correct": 0.313,
+        "duplicate": 0.5,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.88,
+        "correct": 0.813,
+        "duplicate": 0,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.88,
+        "correct": 0.313,
+        "duplicate": 0.5,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.89,
+        "correct": 0.813,
+        "duplicate": 0,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.89,
+        "correct": 0.313,
+        "duplicate": 0.5,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.9,
+        "correct": 0.813,
+        "duplicate": 0,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.9,
+        "correct": 0.313,
+        "duplicate": 0.5,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.91,
+        "correct": 0.813,
+        "duplicate": 0,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.91,
+        "correct": 0.313,
+        "duplicate": 0.5,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.92,
+        "correct": 0.813,
+        "duplicate": 0,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.92,
+        "correct": 0.313,
+        "duplicate": 0.5,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.93,
+        "correct": 0.813,
+        "duplicate": 0,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.93,
+        "correct": 0.313,
+        "duplicate": 0.5,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.94,
+        "correct": 0.813,
+        "duplicate": 0,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.94,
+        "correct": 0.313,
+        "duplicate": 0.5,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.95,
+        "correct": 0.813,
+        "duplicate": 0,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.95,
+        "correct": 0.313,
+        "duplicate": 0.5,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.96,
+        "correct": 0.75,
+        "duplicate": 0.063,
+        "wrongMerge": 0.188
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.96,
+        "correct": 0.313,
+        "duplicate": 0.5,
+        "wrongMerge": 0.188
+      }
+    ],
+    "perName": [
+      {
+        "caseId": "e01",
+        "expected": [
+          "mf_trade_tariffs"
+        ],
+        "name": "Import Duties, Tariffs & Customs Rules",
+        "category": "trade_policy",
+        "bestFactor": "mf_trade_tariffs",
+        "bestScore": 1
+      },
+      {
+        "caseId": "e02",
+        "expected": [
+          "mf_trade_tariffs"
+        ],
+        "name": "Import Duties, Tariffs & Customs Rules",
+        "category": "trade_policy",
+        "bestFactor": "mf_trade_tariffs",
+        "bestScore": 1
+      },
+      {
+        "caseId": "e03",
+        "expected": [
+          "mf_supply_chain"
+        ],
+        "name": "Shipping, Logistics & Supply Chain Disruption",
+        "category": "demand",
+        "bestFactor": "mf_supply_chain",
+        "bestScore": 0.978
+      },
+      {
+        "caseId": "e04",
+        "expected": [
+          "mf_currency_inflation"
+        ],
+        "name": "Currency Movements & Inflation",
+        "category": "demand",
+        "bestFactor": "mf_currency_inflation",
+        "bestScore": 0.972
+      },
+      {
+        "caseId": "e05",
+        "expected": [
+          "mf_component_prices"
+        ],
+        "name": "Component & Raw-Material Prices (modules, chips, metals)",
+        "category": "input_costs",
+        "bestFactor": "mf_component_prices",
+        "bestScore": 1
+      },
+      {
+        "caseId": "e06",
+        "expected": [
+          "mf_energy_grid_policy"
+        ],
+        "name": "Electricity Tariffs, Grid Access & Net-Metering Rules",
+        "category": "regulation",
+        "bestFactor": "mf_energy_grid_policy",
+        "bestScore": 0.987
+      },
+      {
+        "caseId": "e07",
+        "expected": [
+          "mf_clean_energy_incentives"
+        ],
+        "name": "Clean-Energy Subsidies & Incentive Schemes",
+        "category": "demand",
+        "bestFactor": "mf_clean_energy_incentives",
+        "bestScore": 0.98
+      },
+      {
+        "caseId": "e08",
+        "expected": [
+          "mf_financing_cost"
+        ],
+        "name": "Interest Rates & Access to Credit or Funding",
+        "category": "demand",
+        "bestFactor": "mf_financing_cost",
+        "bestScore": 0.952
+      },
+      {
+        "caseId": "e09",
+        "expected": [
+          "mf_customer_demand"
+        ],
+        "name": "Customer Demand & Willingness to Pay",
+        "category": "demand",
+        "bestFactor": "mf_customer_demand",
+        "bestScore": 1
+      },
+      {
+        "caseId": "e10",
+        "expected": [
+          "mf_competition"
+        ],
+        "name": "Competitor Entry, Pricing & Market Consolidation",
+        "category": "demand",
+        "bestFactor": "mf_competition",
+        "bestScore": 0.979
+      },
+      {
+        "caseId": "e11",
+        "expected": [
+          "mf_sector_regulation"
+        ],
+        "name": "Sector Regulation, Licensing & Compliance Requirements",
+        "category": "regulation",
+        "bestFactor": "mf_sector_regulation",
+        "bestScore": 1
+      },
+      {
+        "caseId": "e12",
+        "expected": [
+          "mf_ai_tooling"
+        ],
+        "name": "AI Tooling & Workflow Automation Capability",
+        "category": "demand",
+        "bestFactor": "mf_ai_tooling",
+        "bestScore": 0.968
+      },
+      {
+        "caseId": "e13",
+        "expected": [
+          "mf_hiring_market"
+        ],
+        "name": "Hiring Market, Skills Demand & Wages",
+        "category": "demand",
+        "bestFactor": "mf_hiring_market",
+        "bestScore": 0.979
+      },
+      {
+        "caseId": "e14",
+        "expected": [],
+        "name": "Customer Demand & Willingness to Pay",
+        "category": "demand",
+        "bestFactor": "mf_customer_demand",
+        "bestScore": 1
+      },
+      {
+        "caseId": "e15",
+        "expected": [],
+        "name": "Sector Regulation, Licensing & Compliance Requirements",
+        "category": "regulation",
+        "bestFactor": "mf_sector_regulation",
+        "bestScore": 1
+      },
+      {
+        "caseId": "e18",
+        "expected": [],
+        "name": "Sector Regulation, Licensing & Compliance Requirements",
+        "category": "regulation",
+        "bestFactor": "mf_sector_regulation",
+        "bestScore": 1
+      }
+    ]
+  },
+  "free": {
+    "names": 17,
+    "rows": [
+      {
+        "rule": "similarity",
+        "floor": 0.8,
+        "correct": 0.588,
+        "duplicate": 0,
+        "wrongMerge": 0.412
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.8,
+        "correct": 0.412,
+        "duplicate": 0.235,
+        "wrongMerge": 0.353
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.81,
+        "correct": 0.588,
+        "duplicate": 0,
+        "wrongMerge": 0.412
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.81,
+        "correct": 0.412,
+        "duplicate": 0.235,
+        "wrongMerge": 0.353
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.82,
+        "correct": 0.588,
+        "duplicate": 0,
+        "wrongMerge": 0.412
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.82,
+        "correct": 0.412,
+        "duplicate": 0.235,
+        "wrongMerge": 0.353
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.83,
+        "correct": 0.588,
+        "duplicate": 0,
+        "wrongMerge": 0.412
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.83,
+        "correct": 0.412,
+        "duplicate": 0.235,
+        "wrongMerge": 0.353
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.84,
+        "correct": 0.588,
+        "duplicate": 0,
+        "wrongMerge": 0.412
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.84,
+        "correct": 0.412,
+        "duplicate": 0.235,
+        "wrongMerge": 0.353
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.85,
+        "correct": 0.588,
+        "duplicate": 0,
+        "wrongMerge": 0.412
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.85,
+        "correct": 0.412,
+        "duplicate": 0.235,
+        "wrongMerge": 0.353
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.86,
+        "correct": 0.588,
+        "duplicate": 0,
+        "wrongMerge": 0.412
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.86,
+        "correct": 0.412,
+        "duplicate": 0.235,
+        "wrongMerge": 0.353
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.87,
+        "correct": 0.588,
+        "duplicate": 0,
+        "wrongMerge": 0.412
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.87,
+        "correct": 0.412,
+        "duplicate": 0.235,
+        "wrongMerge": 0.353
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.88,
+        "correct": 0.588,
+        "duplicate": 0,
+        "wrongMerge": 0.412
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.88,
+        "correct": 0.412,
+        "duplicate": 0.235,
+        "wrongMerge": 0.353
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.89,
+        "correct": 0.588,
+        "duplicate": 0,
+        "wrongMerge": 0.412
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.89,
+        "correct": 0.412,
+        "duplicate": 0.235,
+        "wrongMerge": 0.353
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.9,
+        "correct": 0.588,
+        "duplicate": 0,
+        "wrongMerge": 0.412
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.9,
+        "correct": 0.412,
+        "duplicate": 0.235,
+        "wrongMerge": 0.353
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.91,
+        "correct": 0.706,
+        "duplicate": 0,
+        "wrongMerge": 0.294
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.91,
+        "correct": 0.471,
+        "duplicate": 0.235,
+        "wrongMerge": 0.294
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.92,
+        "correct": 0.765,
+        "duplicate": 0,
+        "wrongMerge": 0.235
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.92,
+        "correct": 0.529,
+        "duplicate": 0.235,
+        "wrongMerge": 0.235
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.93,
+        "correct": 0.765,
+        "duplicate": 0.118,
+        "wrongMerge": 0.118
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.93,
+        "correct": 0.588,
+        "duplicate": 0.294,
+        "wrongMerge": 0.118
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.94,
+        "correct": 0.647,
+        "duplicate": 0.353,
+        "wrongMerge": 0
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.94,
+        "correct": 0.529,
+        "duplicate": 0.471,
+        "wrongMerge": 0
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.95,
+        "correct": 0.588,
+        "duplicate": 0.412,
+        "wrongMerge": 0
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.95,
+        "correct": 0.529,
+        "duplicate": 0.471,
+        "wrongMerge": 0
+      },
+      {
+        "rule": "similarity",
+        "floor": 0.96,
+        "correct": 0.529,
+        "duplicate": 0.471,
+        "wrongMerge": 0
+      },
+      {
+        "rule": "similarity+category",
+        "floor": 0.96,
+        "correct": 0.471,
+        "duplicate": 0.529,
+        "wrongMerge": 0
+      }
+    ],
+    "perName": [
+      {
+        "caseId": "e01",
+        "expected": [
+          "mf_trade_tariffs"
+        ],
+        "name": "Import duties, tariffs and customs rules",
+        "category": "trade_policy",
+        "bestFactor": "mf_trade_tariffs",
+        "bestScore": 0.991
+      },
+      {
+        "caseId": "e02",
+        "expected": [
+          "mf_trade_tariffs"
+        ],
+        "name": "Import duties, tariffs and customs rules",
+        "category": "trade_policy",
+        "bestFactor": "mf_trade_tariffs",
+        "bestScore": 0.991
+      },
+      {
+        "caseId": "e03",
+        "expected": [
+          "mf_supply_chain"
+        ],
+        "name": "Ocean freight and shipping rates",
+        "category": "transport",
+        "bestFactor": "mf_supply_chain",
+        "bestScore": 0.924
+      },
+      {
+        "caseId": "e04",
+        "expected": [
+          "mf_currency_inflation"
+        ],
+        "name": "Exchange rates and currency fluctuations",
+        "category": "trade_policy",
+        "bestFactor": "mf_trade_tariffs",
+        "bestScore": 0.934
+      },
+      {
+        "caseId": "e05",
+        "expected": [
+          "mf_component_prices"
+        ],
+        "name": "Polysilicon prices",
+        "category": "input_costs",
+        "bestFactor": "mf_component_prices",
+        "bestScore": 0.954
+      },
+      {
+        "caseId": "e06",
+        "expected": [
+          "mf_energy_grid_policy"
+        ],
+        "name": "Rooftop solar net metering buyback rates",
+        "category": "energy_policy",
+        "bestFactor": "mf_energy_grid_policy",
+        "bestScore": 0.962
+      },
+      {
+        "caseId": "e07",
+        "expected": [
+          "mf_clean_energy_incentives"
+        ],
+        "name": "Government subsidies and renewable energy incentives",
+        "category": "trade_policy",
+        "bestFactor": "mf_clean_energy_incentives",
+        "bestScore": 0.96
+      },
+      {
+        "caseId": "e08",
+        "expected": [
+          "mf_financing_cost"
+        ],
+        "name": "Interest rates and access to credit",
+        "category": "demand",
+        "bestFactor": "mf_financing_cost",
+        "bestScore": 0.934
+      },
+      {
+        "caseId": "e09",
+        "expected": [
+          "mf_customer_demand"
+        ],
+        "name": "Consumer spending on home improvement",
+        "category": "demand",
+        "bestFactor": "mf_customer_demand",
+        "bestScore": 0.928
+      },
+      {
+        "caseId": "e11",
+        "expected": [
+          "mf_sector_regulation"
+        ],
+        "name": "Licensing and certification regulations",
+        "category": "trade_policy",
+        "bestFactor": "mf_trade_tariffs",
+        "bestScore": 0.94
+      },
+      {
+        "caseId": "e12",
+        "expected": [
+          "mf_ai_tooling"
+        ],
+        "name": "Artificial intelligence automation",
+        "category": "technology",
+        "bestFactor": "mf_ai_tooling",
+        "bestScore": 0.94
+      },
+      {
+        "caseId": "e13",
+        "expected": [
+          "mf_hiring_market"
+        ],
+        "name": "Tech labor market conditions",
+        "category": "demand",
+        "bestFactor": "mf_hiring_market",
+        "bestScore": 0.944
+      },
+      {
+        "caseId": "e14",
+        "expected": [],
+        "name": "Electricity and power demand",
+        "category": "demand",
+        "bestFactor": "mf_customer_demand",
+        "bestScore": 0.927
+      },
+      {
+        "caseId": "e15",
+        "expected": [],
+        "name": "Land acquisition and property rights",
+        "category": "regulation",
+        "bestFactor": "mf_sector_regulation",
+        "bestScore": 0.91
+      },
+      {
+        "caseId": "e17",
+        "expected": [],
+        "name": "Weather and climate conditions",
+        "category": "demand",
+        "bestFactor": "mf_customer_demand",
+        "bestScore": 0.919
+      },
+      {
+        "caseId": "e18",
+        "expected": [],
+        "name": "Healthcare regulations and approvals",
+        "category": "regulation",
+        "bestFactor": "mf_sector_regulation",
+        "bestScore": 0.929
+      },
+      {
+        "caseId": "e20",
+        "expected": [],
+        "name": "Water availability and resource management",
+        "category": "environment",
+        "bestFactor": "mf_financing_cost",
+        "bestScore": 0.904
+      }
+    ]
+  }
+}

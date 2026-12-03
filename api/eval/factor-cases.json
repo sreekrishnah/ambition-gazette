@@ -1,0 +1,265 @@
+{
+  "note": "Labelled by the authors of this project, so labels may share the authors' bias. 36 positives and 16 negatives, written independently of the seed headlines. Easy cases (p*, n*) use each factor's own vocabulary; hard cases (h*, nh*) avoid it, and the hard negatives are near-misses (a retail data breach, solar tariffs, a cloud outage, an unrelated AI bill) that a keyword matcher would accept. Cases are split by index parity: even = calibrate (choose the similarity floor), odd = test (report).",
+  "cases": [
+    {
+      "id": "p01",
+      "text": "EU adopts stricter rules on sharing patient records with AI vendors",
+      "factor": "mf_healthcare_data_governance"
+    },
+    {
+      "id": "p02",
+      "text": "Hospital network fined over unauthorised access to clinical data",
+      "factor": "mf_healthcare_data_governance"
+    },
+    {
+      "id": "p03",
+      "text": "New privacy law requires consent before health data is used to train models",
+      "factor": "mf_healthcare_data_governance"
+    },
+    {
+      "id": "p04",
+      "text": "Regulators propose audit trail mandate for medical imaging software",
+      "factor": "mf_healthcare_data_governance"
+    },
+    {
+      "id": "p05",
+      "text": "HIPAA enforcement update targets cloud-hosted diagnostic tools",
+      "factor": "mf_healthcare_data_governance"
+    },
+    {
+      "id": "p06",
+      "text": "Utility warns data centre campuses of grid connection delays through 2028",
+      "factor": "mf_cloud_infra_capacity"
+    },
+    {
+      "id": "p07",
+      "text": "Hyperscaler pauses new cloud region as power supply falls short",
+      "factor": "mf_cloud_infra_capacity"
+    },
+    {
+      "id": "p08",
+      "text": "Northern Virginia substation overloaded as server farms expand",
+      "factor": "mf_cloud_infra_capacity"
+    },
+    {
+      "id": "p09",
+      "text": "Cloud providers ration GPU cluster capacity amid power constraints",
+      "factor": "mf_cloud_infra_capacity"
+    },
+    {
+      "id": "p10",
+      "text": "Regional power regulator caps electricity for large datacentres",
+      "factor": "mf_cloud_infra_capacity"
+    },
+    {
+      "id": "p11",
+      "text": "Government raises customs duty on imported lithium-ion cells",
+      "factor": "mf_battery_import_tariff"
+    },
+    {
+      "id": "p12",
+      "text": "New anti-dumping levy hits battery packs from overseas suppliers",
+      "factor": "mf_battery_import_tariff"
+    },
+    {
+      "id": "p13",
+      "text": "Trade ministry restricts export of battery-grade graphite",
+      "factor": "mf_battery_import_tariff"
+    },
+    {
+      "id": "p14",
+      "text": "Importers face 40 percent surcharge on industrial battery modules",
+      "factor": "mf_battery_import_tariff"
+    },
+    {
+      "id": "p15",
+      "text": "Port authority holds lithium cell shipments pending new tariff paperwork",
+      "factor": "mf_battery_import_tariff"
+    },
+    {
+      "id": "p16",
+      "text": "GPU rental prices jump 30 percent as demand for AI inference surges",
+      "factor": "mf_inference_compute_cost"
+    },
+    {
+      "id": "p17",
+      "text": "Cloud provider cuts per-token pricing for large language model hosting",
+      "factor": "mf_inference_compute_cost"
+    },
+    {
+      "id": "p18",
+      "text": "Spot prices for A100 and H100 instances double within a month",
+      "factor": "mf_inference_compute_cost"
+    },
+    {
+      "id": "p19",
+      "text": "Startups warn inference bills are erasing margins on AI products",
+      "factor": "mf_inference_compute_cost"
+    },
+    {
+      "id": "p20",
+      "text": "New serving chip promises to halve the cost of running large models",
+      "factor": "mf_inference_compute_cost"
+    },
+    {
+      "id": "p21",
+      "text": "Shortage of microcontrollers delays robot and drone production lines",
+      "factor": "mf_semiconductor_edge_supply"
+    },
+    {
+      "id": "p22",
+      "text": "Edge AI accelerator lead times stretch to 40 weeks",
+      "factor": "mf_semiconductor_edge_supply"
+    },
+    {
+      "id": "p23",
+      "text": "Automotive chip allocation cut hits embedded controller makers",
+      "factor": "mf_semiconductor_edge_supply"
+    },
+    {
+      "id": "p24",
+      "text": "Supplier of vision processors warns of constrained shipments",
+      "factor": "mf_semiconductor_edge_supply"
+    },
+    {
+      "id": "p25",
+      "text": "Industrial IoT firms scramble as SoC deliveries slip",
+      "factor": "mf_semiconductor_edge_supply"
+    },
+    {
+      "id": "p26",
+      "text": "Foundry's chip-on-wafer packaging lines at capacity through next year",
+      "factor": "mf_advanced_packaging_foundry"
+    },
+    {
+      "id": "p27",
+      "text": "Substrate maker halts shipments after contamination in ABF film",
+      "factor": "mf_advanced_packaging_foundry"
+    },
+    {
+      "id": "p28",
+      "text": "Leading chipmaker delays advanced packaging expansion in Taiwan",
+      "factor": "mf_advanced_packaging_foundry"
+    },
+    {
+      "id": "p29",
+      "text": "Interposer shortage constrains output of flagship AI accelerators",
+      "factor": "mf_advanced_packaging_foundry"
+    },
+    {
+      "id": "p30",
+      "text": "Fire at packaging plant disrupts HBM module assembly",
+      "factor": "mf_advanced_packaging_foundry"
+    },
+    {
+      "id": "n01",
+      "text": "Smartphone maker unveils new camera lens system at launch event",
+      "factor": null
+    },
+    {
+      "id": "n02",
+      "text": "Central bank holds interest rates steady for third meeting",
+      "factor": null
+    },
+    {
+      "id": "n03",
+      "text": "Streaming service raises monthly subscription price",
+      "factor": null
+    },
+    {
+      "id": "n04",
+      "text": "AI startup raises 50 million dollars to build a customer service chatbot",
+      "factor": null
+    },
+    {
+      "id": "n05",
+      "text": "Football club signs veteran striker on a two-year deal",
+      "factor": null
+    },
+    {
+      "id": "n06",
+      "text": "Wheat prices fall after a larger than expected harvest",
+      "factor": null
+    },
+    {
+      "id": "n07",
+      "text": "Airline cancels hundreds of flights during pilots strike",
+      "factor": null
+    },
+    {
+      "id": "n08",
+      "text": "Chipmaker's quarterly revenue beats analyst estimates",
+      "factor": null
+    },
+    {
+      "id": "h01",
+      "text": "Memory stack supply tightens as AI accelerator orders surge",
+      "factor": "mf_advanced_packaging_foundry"
+    },
+    {
+      "id": "h02",
+      "text": "Data centre builders postpone projects as gas turbines are backordered",
+      "factor": "mf_cloud_infra_capacity"
+    },
+    {
+      "id": "h03",
+      "text": "Founders complain that serving one chatbot query now costs more than the ad revenue it earns",
+      "factor": "mf_inference_compute_cost"
+    },
+    {
+      "id": "h04",
+      "text": "Ministry orders review of hospital data sharing agreements with technology partners",
+      "factor": "mf_healthcare_data_governance"
+    },
+    {
+      "id": "h05",
+      "text": "Drone makers cut output because motor controller chips cannot be sourced",
+      "factor": "mf_semiconductor_edge_supply"
+    },
+    {
+      "id": "h06",
+      "text": "Customs notice adds a levy on cathode material imports used by cell manufacturers",
+      "factor": "mf_battery_import_tariff"
+    },
+    {
+      "id": "nh01",
+      "text": "Retailer data breach exposes millions of customer emails",
+      "factor": null
+    },
+    {
+      "id": "nh02",
+      "text": "Electric vehicle sales hit a record in Europe",
+      "factor": null
+    },
+    {
+      "id": "nh03",
+      "text": "Solar panel import duty raised to protect local manufacturers",
+      "factor": null
+    },
+    {
+      "id": "nh04",
+      "text": "Popular apps go offline for two hours during cloud outage",
+      "factor": null
+    },
+    {
+      "id": "nh05",
+      "text": "Parliament debates general artificial intelligence regulation bill",
+      "factor": null
+    },
+    {
+      "id": "nh06",
+      "text": "Memory chip prices rise on strong smartphone demand",
+      "factor": null
+    },
+    {
+      "id": "nh07",
+      "text": "Chip designer unveils new neural processor architecture at conference",
+      "factor": null
+    },
+    {
+      "id": "nh08",
+      "text": "Hospital opens new cardiology wing after two years of construction",
+      "factor": null
+    }
+  ]
+}

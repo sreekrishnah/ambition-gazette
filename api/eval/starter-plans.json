@@ -1,0 +1,39 @@
+{
+  "note": "STARTER PLANS written by us, not real people. Same shape as eval/assumption-cases.json; `npm run graph:real -- --plan <key>` judges real news against one and writes it to graph-store/ with isSynthetic = false (the news is real, the plan is a stand-in). They exist so several plans share market factors in the committed store. No user data.",
+  "ambitions": {
+    "ev-charging": {
+      "title": "Run a fast-charging network for electric vehicles in Indian cities",
+      "description": "Install and operate public fast chargers in metro car parks and highways.",
+      "horizon": "1-3 years",
+      "geography": "India",
+      "assumptions": [
+        { "id": "ev-incentives", "statement": "Government incentives for EV buyers and charging stations continue through 2027." },
+        { "id": "ev-components", "statement": "Imported charger components and battery cells stay affordable despite import duties." },
+        { "id": "ev-power", "statement": "Electricity tariffs for public charging stay low enough to price competitively." }
+      ],
+      "queries": [
+        "EV charging subsidy India",
+        "EV charger import duty India",
+        "electricity tariff EV charging stations India"
+      ]
+    },
+    "d2c-electronics": {
+      "title": "Sell imported consumer electronics online to customers in India",
+      "description": "A small direct-to-consumer brand importing gadgets and selling through its own site.",
+      "horizon": "1-2 years",
+      "geography": "India",
+      "assumptions": [
+        { "id": "d2c-duty", "statement": "Import duties on consumer electronics stay at today's levels." },
+        { "id": "d2c-freight", "statement": "Shipping and freight costs from Asia stay predictable." },
+        { "id": "d2c-demand", "statement": "Customers keep buying imported gadgets as household spending holds up." },
+        { "id": "d2c-credit", "statement": "I can keep getting working-capital loans at a reasonable interest rate." }
+      ],
+      "queries": [
+        "consumer electronics import duty India",
+        "container freight rates India imports",
+        "RBI interest rate small business loans",
+        "consumer electronics demand India"
+      ]
+    }
+  }
+}

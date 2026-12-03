@@ -1,0 +1,6 @@
+{
+  "note": "Author-labelled (the same people who built the feature), so this is a sanity check, not independent accuracy. Each group lists development ids of graph-store/ that report ONE event; every article not listed is a different event. Only 1 multi-article event exists in the 14 real articles: n is tiny and the margin between the weakest same-event pair and the strongest different-event pair is about 0.02.",
+  "events": [
+    ["dev_6c34e5d5f196864f", "dev_9b77c2f5f9c85ba9", "dev_8079ea073c6d22f9", "dev_fdcdb12da2faa691", "dev_77bda4bde6906d4c"]
+  ]
+}

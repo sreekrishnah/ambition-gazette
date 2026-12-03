@@ -1,0 +1,126 @@
+{
+  "store": "..\\graph-store",
+  "ranAt": "2026-11-29T08:15:46.063Z",
+  "window": {
+    "from": "2026-11-18",
+    "to": "2026-11-25"
+  },
+  "rows": [
+    {
+      "founder": "ai_job_plan",
+      "assumption": "Companies in India keep hiring junior AI engineers.",
+      "threadDay": null,
+      "underPressureDay": "2026-11-18",
+      "lead": null,
+      "articles": 1,
+      "events": 1
+    },
+    {
+      "founder": "ai_job_plan",
+      "assumption": "Python and PyTorch remain the main skills employers ask for.",
+      "threadDay": null,
+      "underPressureDay": null,
+      "lead": null,
+      "articles": 0,
+      "events": 0
+    },
+    {
+      "founder": "ai_job_plan",
+      "assumption": "Foreign companies keep hiring remote engineers based in Indi",
+      "threadDay": null,
+      "underPressureDay": null,
+      "lead": null,
+      "articles": 0,
+      "events": 0
+    },
+    {
+      "founder": "ev_charging_plan",
+      "assumption": "Imported charger components and battery cells stay affordabl",
+      "threadDay": null,
+      "underPressureDay": null,
+      "lead": null,
+      "articles": 0,
+      "events": 0
+    },
+    {
+      "founder": "ev_charging_plan",
+      "assumption": "Government incentives for EV buyers and charging stations co",
+      "threadDay": null,
+      "underPressureDay": "2026-11-24",
+      "lead": null,
+      "articles": 1,
+      "events": 1
+    },
+    {
+      "founder": "ev_charging_plan",
+      "assumption": "Electricity tariffs for public charging stay low enough to p",
+      "threadDay": null,
+      "underPressureDay": null,
+      "lead": null,
+      "articles": 0,
+      "events": 0
+    },
+    {
+      "founder": "fintech_plan",
+      "assumption": "Merchants keep paying zero fees on UPI payments.",
+      "threadDay": null,
+      "underPressureDay": null,
+      "lead": null,
+      "articles": 0,
+      "events": 0
+    },
+    {
+      "founder": "fintech_plan",
+      "assumption": "RBI rules keep allowing apps like mine to partner with banks",
+      "threadDay": null,
+      "underPressureDay": null,
+      "lead": null,
+      "articles": 0,
+      "events": 0
+    },
+    {
+      "founder": "solar_plan",
+      "assumption": "Imported solar module prices stay low enough for me to price",
+      "threadDay": null,
+      "underPressureDay": null,
+      "lead": null,
+      "articles": 0,
+      "events": 0
+    },
+    {
+      "founder": "solar_plan",
+      "assumption": "Net metering rules let my customers sell surplus power back ",
+      "threadDay": null,
+      "underPressureDay": "2026-11-25",
+      "lead": null,
+      "articles": 2,
+      "events": 1
+    },
+    {
+      "founder": "solar_plan",
+      "assumption": "Government subsidies for rooftop solar in India continue thr",
+      "threadDay": null,
+      "underPressureDay": null,
+      "lead": null,
+      "articles": 0,
+      "events": 0
+    }
+  ],
+  "alertsPerWeek": [
+    {
+      "weekStarting": "2026-11-18",
+      "articles": 3,
+      "events": 3
+    },
+    {
+      "weekStarting": "2026-11-25",
+      "articles": 1,
+      "events": 0
+    }
+  ],
+  "limits": [
+    "Small store: a thread needs 3 earlier challenging reports spanning 14 days, and the store spans only a few days, so the thread sentence may never fire here.",
+    "The verdict rule is our own (events weighted by outlets), so this measures how early it flags, not whether the flag is true.",
+    "Few assumptions and no human labels; lead is positive when the thread sentence fired before the verdict went under pressure, negative when after."
+  ]
+}

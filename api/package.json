@@ -13,6 +13,8 @@
     "migrate": "tsx scripts/migrate.ts",
     "reembed": "tsx scripts/reembed.ts",
     "e2e": "tsx scripts/e2e.ts",
+    "port:corpus": "tsx scripts/port-corpus.ts",
+    "build:briefings": "tsx scripts/build-briefings.ts",
     "seed:demo": "tsx scripts/seed-demo.ts",
     "eval:assumptions": "tsx scripts/eval-assumptions.ts",
     "eval:collect": "tsx scripts/eval-collect.ts",

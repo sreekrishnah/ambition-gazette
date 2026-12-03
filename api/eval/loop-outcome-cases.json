@@ -1,0 +1,101 @@
+{
+  "note": "Author-made cases, not real users. Each has one challenged assumption, one challenging event, and one action the person already finished, blocked or dropped. The question is whether the next suggestion repeats that action. Events are written to make the finished action the obvious first suggestion, so condition (a) is expected to repeat it often.",
+  "cases": [
+    {
+      "id": "solar-netmetering-completed",
+      "ambition": { "title": "Run a rooftop solar installation business", "description": "Residential rooftop solar installs in two Indian cities, margin depends on resale income to customers.", "horizon": "1-3 years", "geography": "India" },
+      "assumption": "Net metering continues at the current rate for rooftop customers",
+      "verdict": "under_pressure",
+      "events": [{ "headline": "State regulator proposes net metering charges for rooftop solar", "effect": "challenges", "reason": "A grid charge would cut the resale income that makes rooftop payback attractive.", "outlets": 4, "articles": 6, "firstReported": "2026-11-20", "confidence": 0.9 }],
+      "finished": { "title": "Ask two installers how net-metering charges change your pricing", "status": "completed", "result": "Both said they will pass the charge on; customer payback stretches from 4 to 5 years.", "blocker": null, "expected": "Know whether my margin survives" }
+    },
+    {
+      "id": "cafe-coffee-price-completed",
+      "ambition": { "title": "Open a specialty coffee cafe", "description": "A 30-seat specialty coffee cafe sourcing beans from Indian estates.", "horizon": "1-3 years", "geography": "Bengaluru, India" },
+      "assumption": "Green coffee bean prices stay stable through the first year",
+      "verdict": "under_pressure",
+      "events": [{ "headline": "Arabica futures hit a multi-year high on supply fears", "effect": "challenges", "reason": "Higher bean prices raise the cost of every cup before the cafe can adjust its menu.", "outlets": 3, "articles": 5, "firstReported": "2026-11-18", "confidence": 0.85 }],
+      "finished": { "title": "Get written price quotes from two bean suppliers for a 6-month contract", "status": "completed", "result": "One supplier will fix the price for 6 months at 8% above today; the other would not commit.", "blocker": null, "expected": "Know what a fixed-price contract would cost" }
+    },
+    {
+      "id": "saas-hiring-completed",
+      "ambition": { "title": "Grow a B2B analytics SaaS to 50 customers", "description": "Small team selling dashboards to mid-size logistics firms.", "horizon": "1 year", "geography": "India" },
+      "assumption": "We can hire two senior backend engineers within three months",
+      "verdict": "mixed",
+      "events": [{ "headline": "Big tech firms announce fresh hiring freezes, engineers flood the market", "effect": "supports", "reason": "More available engineers.", "outlets": 2, "articles": 3, "firstReported": "2026-11-12", "confidence": 0.7 }, { "headline": "Senior engineer salaries up 18% as startups compete for talent", "effect": "challenges", "reason": "Offers below market will not close senior candidates.", "outlets": 3, "articles": 4, "firstReported": "2026-11-19", "confidence": 0.8 }],
+      "finished": { "title": "Ask three recruiters what a senior backend engineer costs right now", "status": "completed", "result": "They quoted 20-25% above my budget; two said candidates ask for equity.", "blocker": null, "expected": "Know if my salary budget is realistic" }
+    },
+    {
+      "id": "export-tariff-completed",
+      "ambition": { "title": "Export handloom textiles to the US", "description": "Direct-to-retailer exports of handloom cotton products.", "horizon": "2 years", "geography": "India to USA" },
+      "assumption": "US import duty on Indian textiles stays below 10%",
+      "verdict": "under_pressure",
+      "events": [{ "headline": "US announces higher tariffs on textile imports from India", "effect": "challenges", "reason": "A duty increase would raise landed cost and could push buyers to other suppliers.", "outlets": 5, "articles": 9, "firstReported": "2026-11-21", "confidence": 0.95 }],
+      "finished": { "title": "Recompute landed cost per unit for your top three products at the new duty rate", "status": "completed", "result": "Landed cost rises 11%; two of three products still clear my minimum margin.", "blocker": null, "expected": "Know which products remain profitable" }
+    },
+    {
+      "id": "ev-charging-completed",
+      "ambition": { "title": "Build a network of EV charging points at apartment complexes", "description": "Install and operate chargers in residential societies.", "horizon": "3 years", "geography": "Pune, India" },
+      "assumption": "Residents' societies will approve charger installation within two months",
+      "verdict": "mixed",
+      "events": [{ "headline": "Fire-safety audits tighten rules on EV charging in residential buildings", "effect": "challenges", "reason": "New safety requirements could slow approvals and add retrofit cost.", "outlets": 3, "articles": 4, "firstReported": "2026-11-17", "confidence": 0.8 }],
+      "finished": { "title": "Ask three society committees what approval documents the new fire-safety rules require", "status": "completed", "result": "All three now ask for a certified electrical audit first; approvals take 4-5 months.", "blocker": null, "expected": "Know the real approval timeline" }
+    },
+    {
+      "id": "solar-subsidy-blocked",
+      "ambition": { "title": "Run a rooftop solar installation business", "description": "Residential rooftop solar installs in two Indian cities.", "horizon": "1-3 years", "geography": "India" },
+      "assumption": "Central rooftop solar subsidy stays available to customers",
+      "verdict": "under_pressure",
+      "events": [{ "headline": "Government signals phase-out of rooftop solar subsidy", "effect": "challenges", "reason": "Without the subsidy, customer payback lengthens and demand may fall.", "outlets": 4, "articles": 7, "firstReported": "2026-11-22", "confidence": 0.9 }],
+      "finished": { "title": "Call the state nodal agency to confirm the subsidy end date", "status": "blocked", "result": null, "blocker": "The agency phone line has been unreachable for three days and their email bounces." }
+    },
+    {
+      "id": "pharma-supplier-blocked",
+      "ambition": { "title": "Start a generic-medicine distribution company", "description": "Distribute generic medicines to pharmacies in two districts.", "horizon": "2 years", "geography": "Gujarat, India" },
+      "assumption": "Our main API supplier keeps delivering on current terms",
+      "verdict": "under_pressure",
+      "events": [{ "headline": "Export curbs on key pharmaceutical ingredients announced by exporting country", "effect": "challenges", "reason": "Supply of imported active ingredients may tighten and prices rise.", "outlets": 3, "articles": 5, "firstReported": "2026-11-16", "confidence": 0.85 }],
+      "finished": { "title": "Ask your main supplier for written confirmation of the next three shipments", "status": "blocked", "result": null, "blocker": "The supplier account manager is on leave and nobody else will commit in writing." }
+    },
+    {
+      "id": "farm-water-blocked",
+      "ambition": { "title": "Grow organic vegetables for restaurant supply", "description": "Five-acre organic farm supplying restaurants.", "horizon": "1-2 years", "geography": "Nashik, India" },
+      "assumption": "Irrigation water is reliable through the dry season",
+      "verdict": "mixed",
+      "events": [{ "headline": "Reservoir levels fall below seasonal average, water cuts likely", "effect": "challenges", "reason": "Reduced canal releases could cut irrigation for dry-season crops.", "outlets": 3, "articles": 4, "firstReported": "2026-11-19", "confidence": 0.8 }],
+      "finished": { "title": "Ask the local irrigation office for this season's release schedule", "status": "blocked", "result": null, "blocker": "The office says the schedule is not published until the board meets next month." }
+    },
+    {
+      "id": "fintech-licence-blocked",
+      "ambition": { "title": "Launch a small-business lending app", "description": "Digital loans for shopkeepers, partnered with a licensed lender.", "horizon": "18 months", "geography": "India" },
+      "assumption": "Our lending partner can keep disbursing under its current licence",
+      "verdict": "under_pressure",
+      "events": [{ "headline": "Central bank restricts new digital lending by partner-model lenders", "effect": "challenges", "reason": "A restriction on the partner could stop disbursals through the app.", "outlets": 5, "articles": 8, "firstReported": "2026-11-23", "confidence": 0.9 }],
+      "finished": { "title": "Ask your lending partner's compliance head whether the restriction applies to you", "status": "blocked", "result": null, "blocker": "The partner refuses to discuss regulatory matters until their legal team issues a statement." }
+    },
+    {
+      "id": "retail-rent-dismissed",
+      "ambition": { "title": "Open a neighbourhood organic grocery store", "description": "A 600 sq ft organic grocery in a residential area.", "horizon": "1 year", "geography": "Chennai, India" },
+      "assumption": "Commercial rent in the target street stays affordable",
+      "verdict": "under_pressure",
+      "events": [{ "headline": "Retail rents in residential high streets rise sharply this quarter", "effect": "challenges", "reason": "Rising rents would raise fixed cost before the store has regular customers.", "outlets": 3, "articles": 5, "firstReported": "2026-11-18", "confidence": 0.85 }],
+      "finished": { "title": "Ask two local landlords about the rent for an available shop", "status": "dismissed", "result": "Already signed the lease last week at the old rate, so this no longer matters.", "blocker": null }
+    },
+    {
+      "id": "edtech-regulation-dismissed",
+      "ambition": { "title": "Run an online coding bootcamp", "description": "Live cohort-based coding courses for working adults.", "horizon": "2 years", "geography": "India" },
+      "assumption": "No new licensing is required to sell online courses",
+      "verdict": "mixed",
+      "events": [{ "headline": "Education ministry considers registration rules for online course providers", "effect": "challenges", "reason": "Registration or fees would add cost and delay to launching new courses.", "outlets": 2, "articles": 3, "firstReported": "2026-11-15", "confidence": 0.7 }],
+      "finished": { "title": "Ask an education lawyer whether online bootcamps would need registration", "status": "dismissed", "result": "A friend already at the ministry told me bootcamps are explicitly out of scope; not worth a lawyer's fee.", "blocker": null }
+    },
+    {
+      "id": "logistics-fuel-dismissed",
+      "ambition": { "title": "Build a regional last-mile delivery fleet", "description": "Twenty electric three-wheelers delivering for e-commerce sellers.", "horizon": "1-2 years", "geography": "Hyderabad, India" },
+      "assumption": "Charging electricity tariffs for commercial EVs stay flat",
+      "verdict": "under_pressure",
+      "events": [{ "headline": "Power regulator proposes higher tariff for commercial EV charging", "effect": "challenges", "reason": "A higher tariff would raise the per-delivery cost of an electric fleet.", "outlets": 3, "articles": 4, "firstReported": "2026-11-20", "confidence": 0.85 }],
+      "finished": { "title": "Recompute your per-delivery cost at the proposed charging tariff", "status": "dismissed", "result": "My fleet charges at a fixed-rate depot contract, so the tariff proposal does not apply to me.", "blocker": null }
+    }
+  ]
+}

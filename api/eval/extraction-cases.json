@@ -1,0 +1,131 @@
+{
+  "note": "Author-labelled, 20 cases. `factors` lists the curated factor ids that would be a correct merge target; an empty list means none of the 12 curated factors fits, so a new factor (or no factor) is the right outcome. e14 and e15 are debatable (power demand is arguably customer demand; a land ruling is arguably sector regulation); the first run mapped both to existing factors. Replace or extend with labels from someone other than the authors before quoting the numbers.",
+  "cases": [
+    {
+      "id": "e01",
+      "text": "India raises basic customs duty on imported solar modules and cells",
+      "factors": [
+        "mf_trade_tariffs"
+      ]
+    },
+    {
+      "id": "e02",
+      "text": "US announces new tariffs on lithium-ion batteries from China",
+      "factors": [
+        "mf_trade_tariffs"
+      ]
+    },
+    {
+      "id": "e03",
+      "text": "Red Sea disruption pushes container freight rates up 40 percent",
+      "factors": [
+        "mf_supply_chain"
+      ]
+    },
+    {
+      "id": "e04",
+      "text": "Rupee falls to a record low against the dollar",
+      "factors": [
+        "mf_currency_inflation"
+      ]
+    },
+    {
+      "id": "e05",
+      "text": "Polysilicon prices drop for the fifth straight month",
+      "factors": [
+        "mf_component_prices"
+      ]
+    },
+    {
+      "id": "e06",
+      "text": "State regulator proposes lower buyback rates for rooftop solar net metering",
+      "factors": [
+        "mf_energy_grid_policy"
+      ]
+    },
+    {
+      "id": "e07",
+      "text": "Government extends the rooftop solar subsidy scheme by two years",
+      "factors": [
+        "mf_clean_energy_incentives"
+      ]
+    },
+    {
+      "id": "e08",
+      "text": "Central bank holds interest rates as lending to small businesses tightens",
+      "factors": [
+        "mf_financing_cost"
+      ]
+    },
+    {
+      "id": "e09",
+      "text": "Consumer spending on home improvement falls for a third quarter",
+      "factors": [
+        "mf_customer_demand"
+      ]
+    },
+    {
+      "id": "e10",
+      "text": "Two largest installers merge and cut residential prices",
+      "factors": [
+        "mf_competition"
+      ]
+    },
+    {
+      "id": "e11",
+      "text": "New licensing rules require certified installers for grid-connected systems",
+      "factors": [
+        "mf_sector_regulation"
+      ]
+    },
+    {
+      "id": "e12",
+      "text": "AI coding assistants now automate most routine support ticket triage",
+      "factors": [
+        "mf_ai_tooling"
+      ]
+    },
+    {
+      "id": "e13",
+      "text": "Tech layoffs ease as demand for machine-learning engineers rises",
+      "factors": [
+        "mf_hiring_market"
+      ]
+    },
+    {
+      "id": "e14",
+      "text": "Heatwave sets record power demand across northern states",
+      "factors": []
+    },
+    {
+      "id": "e15",
+      "text": "Court ruling on land acquisition delays three large wind farms",
+      "factors": []
+    },
+    {
+      "id": "e16",
+      "text": "Local startup wins an award for its mobile app design",
+      "factors": []
+    },
+    {
+      "id": "e17",
+      "text": "Monsoon rainfall deficit cuts kharif crop output in central India",
+      "factors": []
+    },
+    {
+      "id": "e18",
+      "text": "Regulator approves first oral GLP-1 pill for obesity treatment",
+      "factors": []
+    },
+    {
+      "id": "e19",
+      "text": "Cyberattack on a major payments processor halts card transactions for hours",
+      "factors": []
+    },
+    {
+      "id": "e20",
+      "text": "Drought drains reservoirs across southern states, forcing water rationing",
+      "factors": []
+    }
+  ]
+}

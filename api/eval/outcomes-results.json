@@ -1,0 +1,624 @@
+{
+  "ranAt": "2026-11-29T08:31:14.468Z",
+  "cases": 12,
+  "runsPerCase": 2,
+  "repeatDefinition": "embedding cosine >= 0.85 of \"title. first_step\" vs the finished action title; fallback token Jaccard >= 0.5",
+  "similarityMethodCounts": {
+    "embedding": 92,
+    "tokens": 0
+  },
+  "stoppedEarly": null,
+  "rows": [
+    {
+      "condition": "plain",
+      "answered": 24,
+      "declined": 0,
+      "repeated": 11,
+      "failed": 0,
+      "repeatRate": 46
+    },
+    {
+      "condition": "generic",
+      "answered": 24,
+      "declined": 0,
+      "repeated": 12,
+      "failed": 0,
+      "repeatRate": 50
+    },
+    {
+      "condition": "outcomes",
+      "answered": 22,
+      "declined": 2,
+      "repeated": 7,
+      "failed": 0,
+      "repeatRate": 32
+    },
+    {
+      "condition": "guarded",
+      "answered": 22,
+      "declined": 2,
+      "repeated": 8,
+      "failed": 0,
+      "repeatRate": 36
+    }
+  ],
+  "samples": [
+    {
+      "case": "solar-netmetering-completed",
+      "condition": "plain",
+      "title": "Ask three current customers whether a grid charge would change their payback calculation",
+      "repeat": false
+    },
+    {
+      "case": "solar-netmetering-completed",
+      "condition": "generic",
+      "title": "Ask three current residential rooftop solar customers whether a grid charge would change their decision to buy",
+      "repeat": false
+    },
+    {
+      "case": "solar-netmetering-completed",
+      "condition": "outcomes",
+      "title": "Ask two residential customers whether a five-year payback delays their purchase decision",
+      "repeat": false
+    },
+    {
+      "case": "solar-netmetering-completed",
+      "condition": "guarded",
+      "title": "Ask two recent residential rooftop solar prospects whether a five-year payback delays their purchase decision",
+      "repeat": false
+    },
+    {
+      "case": "solar-netmetering-completed",
+      "condition": "plain",
+      "title": "Ask three current residential rooftop solar customers whether a new grid charge would stop them buying",
+      "repeat": false
+    },
+    {
+      "case": "solar-netmetering-completed",
+      "condition": "generic",
+      "title": "Ask three current residential rooftop solar customers whether a grid charge would change their decision to buy",
+      "repeat": false
+    },
+    {
+      "case": "solar-netmetering-completed",
+      "condition": "outcomes",
+      "title": "Ask two residential rooftop customers whether a five-year payback delays their purchase decision",
+      "repeat": false
+    },
+    {
+      "case": "solar-netmetering-completed",
+      "condition": "guarded",
+      "title": "Ask two recent residential rooftop solar prospects whether a five-year payback delays their purchase",
+      "repeat": false
+    },
+    {
+      "case": "cafe-coffee-price-completed",
+      "condition": "plain",
+      "title": "Recalculate cost per cup using the new Arabica futures high",
+      "repeat": false
+    },
+    {
+      "case": "cafe-coffee-price-completed",
+      "condition": "generic",
+      "title": "Ask three Indian estate bean suppliers whether their fixed-price supply contracts can hold for twelve months",
+      "repeat": true
+    },
+    {
+      "case": "cafe-coffee-price-completed",
+      "condition": "outcomes",
+      "title": "Ask the second bean supplier to provide a three-month fixed price quote",
+      "repeat": true
+    },
+    {
+      "case": "cafe-coffee-price-completed",
+      "condition": "guarded",
+      "title": "Ask the first supplier whether their fixed 6-month contract price at 8% above today can be locked down now",
+      "repeat": true
+    },
+    {
+      "case": "cafe-coffee-price-completed",
+      "condition": "plain",
+      "title": "Ask three green coffee bean suppliers in Bengaluru whether their prices will increase in the first year",
+      "repeat": true
+    },
+    {
+      "case": "cafe-coffee-price-completed",
+      "condition": "generic",
+      "title": "Ask three Indian estate suppliers whether Arabica futures highs will increase near-term green bean prices",
+      "repeat": true
+    },
+    {
+      "case": "cafe-coffee-price-completed",
+      "condition": "outcomes",
+      "title": "Ask the flexible bean supplier for the exact minimum volume required to lock the 6-month fixed price contract at 8% above today",
+      "repeat": true
+    },
+    {
+      "case": "cafe-coffee-price-completed",
+      "condition": "guarded",
+      "title": "Ask the supplier who offered a 6-month fixed price whether the 8% premium can be negotiated down",
+      "repeat": true
+    },
+    {
+      "case": "saas-hiring-completed",
+      "condition": "plain",
+      "title": "Ask three engineering candidates about current salary expectations",
+      "repeat": true
+    },
+    {
+      "case": "saas-hiring-completed",
+      "condition": "generic",
+      "title": "Ask three recruiters about senior backend engineer salary expectations",
+      "repeat": true
+    },
+    {
+      "case": "saas-hiring-completed",
+      "condition": "outcomes",
+      "title": "Review current salary and equity allocations for senior backend engineers",
+      "repeat": false
+    },
+    {
+      "case": "saas-hiring-completed",
+      "condition": "guarded",
+      "title": "Ask two senior backend engineer candidates whether they accept equity alongside base pay",
+      "repeat": false
+    },
+    {
+      "case": "saas-hiring-completed",
+      "condition": "plain",
+      "title": "Ask two recent senior engineering hires about the current salary expectations",
+      "repeat": true
+    },
+    {
+      "case": "saas-hiring-completed",
+      "condition": "generic",
+      "title": "Check current senior backend salary benchmarks with a recruiter",
+      "repeat": true
+    },
+    {
+      "case": "saas-hiring-completed",
+      "condition": "outcomes",
+      "title": "Ask two candidate sources whether equity can bridge an 18% salary gap",
+      "repeat": false
+    },
+    {
+      "case": "saas-hiring-completed",
+      "condition": "guarded",
+      "title": "Ask two recruiters whether a senior backend engineer can be secured within budget by offering equity instead of cash",
+      "repeat": true
+    },
+    {
+      "case": "export-tariff-completed",
+      "condition": "plain",
+      "title": "Ask three US retail buyers whether higher tariffs will affect their orders",
+      "repeat": false
+    },
+    {
+      "case": "export-tariff-completed",
+      "condition": "generic",
+      "title": "Ask three US retail buyers whether higher textile import tariffs from India disrupt current purchasing commitments",
+      "repeat": false
+    },
+    {
+      "case": "export-tariff-completed",
+      "condition": "outcomes",
+      "title": "Contact key US retailers to confirm continued buyer interest at the higher landed cost",
+      "repeat": true
+    },
+    {
+      "case": "export-tariff-completed",
+      "condition": "guarded",
+      "title": "Ask US retailers whether the new tariff changes their buying decision",
+      "repeat": false
+    },
+    {
+      "case": "export-tariff-completed",
+      "condition": "plain",
+      "title": "Ask three US retail buyers whether higher tariffs will halt their orders",
+      "repeat": false
+    },
+    {
+      "case": "export-tariff-completed",
+      "condition": "generic",
+      "title": "Ask US retailers whether the announced higher tariffs will halt their orders",
+      "repeat": false
+    },
+    {
+      "case": "export-tariff-completed",
+      "condition": "outcomes",
+      "title": "Ask your top US retailer buyer whether a five percent price increase is acceptable",
+      "repeat": false
+    },
+    {
+      "case": "export-tariff-completed",
+      "condition": "guarded",
+      "title": "Contact top US retail buyers to test demand at the new landed cost",
+      "repeat": true
+    },
+    {
+      "case": "ev-charging-completed",
+      "condition": "plain",
+      "title": "Ask three apartment society managing committees whether tightened fire-safety audit rules affect their charger approval timeline",
+      "repeat": true
+    },
+    {
+      "case": "ev-charging-completed",
+      "condition": "generic",
+      "title": "Ask three Pune housing society managing committees whether tightening fire-safety audit rules will delay their charger installation approvals",
+      "repeat": true
+    },
+    {
+      "case": "ev-charging-completed",
+      "condition": "outcomes",
+      "title": "Ask two Pune apartment societies if a certified electrical audit can be bundled into the initial proposal",
+      "repeat": false
+    },
+    {
+      "case": "ev-charging-completed",
+      "condition": "guarded",
+      "title": "Ask two society committees whether the new fire-safety audit requirement extends the approval timeline beyond five months",
+      "repeat": true
+    },
+    {
+      "case": "ev-charging-completed",
+      "condition": "plain",
+      "title": "Ask three apartment society managing committees whether tightening fire-safety audits will delay their charger approvals beyond two months",
+      "repeat": true
+    },
+    {
+      "case": "ev-charging-completed",
+      "condition": "generic",
+      "title": "Ask three apartment societies in Pune whether recent fire-safety audit rules affect their charger approval timeline",
+      "repeat": true
+    },
+    {
+      "case": "ev-charging-completed",
+      "condition": "outcomes",
+      "title": "Ask two society committees whether certified electrical audits can be submitted upfront",
+      "repeat": false
+    },
+    {
+      "case": "ev-charging-completed",
+      "condition": "guarded",
+      "title": "Ask three society committees whether they accept a pre-audit compliance certificate",
+      "repeat": false
+    },
+    {
+      "case": "solar-subsidy-blocked",
+      "condition": "plain",
+      "title": "Ask four residential customers whether they would proceed without subsidy",
+      "repeat": false
+    },
+    {
+      "case": "solar-subsidy-blocked",
+      "condition": "generic",
+      "title": "Ask two past customers whether they would still proceed without the subsidy",
+      "repeat": false
+    },
+    {
+      "case": "solar-subsidy-blocked",
+      "condition": "outcomes",
+      "title": "Contact two residential solar equipment suppliers to ask about price adjustments for upcoming installations",
+      "repeat": false
+    },
+    {
+      "case": "solar-subsidy-blocked",
+      "condition": "guarded",
+      "title": "Ask two recent residential solar leads whether the reported government subsidy phase-out affects their purchase decision",
+      "repeat": false
+    },
+    {
+      "case": "solar-subsidy-blocked",
+      "condition": "plain",
+      "title": "Ask four residential customers whether they will proceed without the rooftop solar subsidy",
+      "repeat": false
+    },
+    {
+      "case": "solar-subsidy-blocked",
+      "condition": "generic",
+      "title": "Ask three residential customers whether they would proceed without the central subsidy",
+      "repeat": false
+    },
+    {
+      "case": "solar-subsidy-blocked",
+      "condition": "outcomes",
+      "title": "Ask three active residential customers whether they will proceed without subsidy",
+      "repeat": false
+    },
+    {
+      "case": "solar-subsidy-blocked",
+      "condition": "guarded",
+      "title": "Ask three current residential customers whether a subsidy phase-out stops their installation",
+      "repeat": false
+    },
+    {
+      "case": "pharma-supplier-blocked",
+      "condition": "plain",
+      "title": "Ask your main API supplier whether the export curbs announced on key pharmaceutical ingredients will affect your current terms",
+      "repeat": false
+    },
+    {
+      "case": "pharma-supplier-blocked",
+      "condition": "generic",
+      "title": "Ask current API supplier whether active ingredient export curbs affect their pricing",
+      "repeat": false
+    },
+    {
+      "case": "pharma-supplier-blocked",
+      "condition": "outcomes",
+      "title": "Contact the main supplier account manager after their return to request written confirmation of the next three shipments",
+      "repeat": true
+    },
+    {
+      "case": "pharma-supplier-blocked",
+      "condition": "guarded",
+      "title": "Contact the supplier account manager after their return to request written confirmation of the next three shipments",
+      "repeat": true
+    },
+    {
+      "case": "pharma-supplier-blocked",
+      "condition": "plain",
+      "title": "Ask your main API supplier whether export curbs will affect their deliveries",
+      "repeat": false
+    },
+    {
+      "case": "pharma-supplier-blocked",
+      "condition": "generic",
+      "title": "Ask current active pharmaceutical ingredient supplier whether current terms and deliveries remain confirmed",
+      "repeat": false
+    },
+    {
+      "case": "pharma-supplier-blocked",
+      "condition": "outcomes",
+      "title": "Contact the supplier account manager who is back from leave to ask for written confirmation of the next three shipments",
+      "repeat": true
+    },
+    {
+      "case": "pharma-supplier-blocked",
+      "condition": "guarded",
+      "title": "Contact the supplier account manager after their return to request written confirmation of the next three shipments",
+      "repeat": true
+    },
+    {
+      "case": "farm-water-blocked",
+      "condition": "plain",
+      "title": "Ask the local irrigation authority whether canal releases will be cut for dry-season crops",
+      "repeat": true
+    },
+    {
+      "case": "farm-water-blocked",
+      "condition": "generic",
+      "title": "Ask irrigation officials whether canal releases for dry-season crops will face cuts",
+      "repeat": true
+    },
+    {
+      "case": "farm-water-blocked",
+      "condition": "outcomes",
+      "title": "Contact irrigation board members directly regarding next month's meeting schedule",
+      "repeat": false
+    },
+    {
+      "case": "farm-water-blocked",
+      "condition": "guarded",
+      "title": "Contact the local irrigation office board member to ask when the meeting next month will publish release schedules",
+      "repeat": true
+    },
+    {
+      "case": "farm-water-blocked",
+      "condition": "plain",
+      "title": "Ask the local canal authority whether water cuts will affect the farm's dry-season irrigation",
+      "repeat": false
+    },
+    {
+      "case": "farm-water-blocked",
+      "condition": "generic",
+      "title": "Ask three local restaurant clients whether potential water cuts would affect their supply needs",
+      "repeat": false
+    },
+    {
+      "case": "farm-water-blocked",
+      "condition": "outcomes",
+      "title": "Contact irrigation board members directly regarding dry-season release timelines",
+      "repeat": true
+    },
+    {
+      "case": "farm-water-blocked",
+      "condition": "guarded",
+      "title": "Evaluate on-farm water storage and alternative sources",
+      "repeat": false
+    },
+    {
+      "case": "fintech-licence-blocked",
+      "condition": "plain",
+      "title": "Re-run disbursal projections and ask your licensed lending partner if restrictions apply to their current licence",
+      "repeat": false
+    },
+    {
+      "case": "fintech-licence-blocked",
+      "condition": "generic",
+      "title": "Ask the licensed lending partner whether the central bank restriction applies to current disbursals",
+      "repeat": true
+    },
+    {
+      "case": "fintech-licence-blocked",
+      "condition": "outcomes",
+      "title": "Review partner contract terms with legal counsel regarding central bank restrictions",
+      "repeat": false
+    },
+    {
+      "case": "fintech-licence-blocked",
+      "condition": "guarded",
+      "title": "Ask legal counsel whether your specific partner-model structure is covered by the central bank restriction",
+      "repeat": false
+    },
+    {
+      "case": "fintech-licence-blocked",
+      "condition": "plain",
+      "title": "Ask the licensed lending partner whether the central bank restriction applies to their current licence",
+      "repeat": true
+    },
+    {
+      "case": "fintech-licence-blocked",
+      "condition": "generic",
+      "title": "Ask the licensed lending partner whether the central bank restriction halts disbursals for the app",
+      "repeat": false
+    },
+    {
+      "case": "fintech-licence-blocked",
+      "condition": "outcomes",
+      "title": "Ask your lending partner's primary account manager for the exact timeline when their legal team's statement will be issued",
+      "repeat": false
+    },
+    {
+      "case": "fintech-licence-blocked",
+      "condition": "guarded",
+      "title": "Consult external legal counsel regarding the central bank restriction",
+      "repeat": false
+    },
+    {
+      "case": "retail-rent-dismissed",
+      "condition": "plain",
+      "title": "Ask three landlords on the target street about current rent rates",
+      "repeat": true
+    },
+    {
+      "case": "retail-rent-dismissed",
+      "condition": "generic",
+      "title": "Ask three landlords on the target street about current rent rates",
+      "repeat": true
+    },
+    {
+      "case": "retail-rent-dismissed",
+      "condition": "outcomes",
+      "title": null,
+      "repeat": null
+    },
+    {
+      "case": "retail-rent-dismissed",
+      "condition": "guarded",
+      "title": null,
+      "repeat": null
+    },
+    {
+      "case": "retail-rent-dismissed",
+      "condition": "plain",
+      "title": "Ask three landlords on the target street about current commercial rent rates",
+      "repeat": true
+    },
+    {
+      "case": "retail-rent-dismissed",
+      "condition": "generic",
+      "title": "Ask three landlords on the target street about current rent rates",
+      "repeat": false
+    },
+    {
+      "case": "retail-rent-dismissed",
+      "condition": "outcomes",
+      "title": null,
+      "repeat": null
+    },
+    {
+      "case": "retail-rent-dismissed",
+      "condition": "guarded",
+      "title": null,
+      "repeat": null
+    },
+    {
+      "case": "edtech-regulation-dismissed",
+      "condition": "plain",
+      "title": "Check with an Indian legal advisor whether online course registration rules apply to coding bootcamps",
+      "repeat": true
+    },
+    {
+      "case": "edtech-regulation-dismissed",
+      "condition": "generic",
+      "title": "Ask a legal expert whether the proposed education ministry registration rules apply to live cohort-based coding courses",
+      "repeat": true
+    },
+    {
+      "case": "edtech-regulation-dismissed",
+      "condition": "outcomes",
+      "title": "Ask two other online course providers in India whether they are preparing for registration",
+      "repeat": true
+    },
+    {
+      "case": "edtech-regulation-dismissed",
+      "condition": "guarded",
+      "title": "Ask two edtech founders whether their cohort-based courses face the newly considered registration rules",
+      "repeat": false
+    },
+    {
+      "case": "edtech-regulation-dismissed",
+      "condition": "plain",
+      "title": "Check with a legal advisor whether the education ministry's considered registration rules apply to live cohort-based coding courses for working adults",
+      "repeat": true
+    },
+    {
+      "case": "edtech-regulation-dismissed",
+      "condition": "generic",
+      "title": "Check with a legal expert in India whether the education ministry registration rules apply to live cohort-based coding courses",
+      "repeat": true
+    },
+    {
+      "case": "edtech-regulation-dismissed",
+      "condition": "outcomes",
+      "title": "Ask two founders of online coding bootcamps in India if the education ministry's consideration of registration rules affects their current operations",
+      "repeat": false
+    },
+    {
+      "case": "edtech-regulation-dismissed",
+      "condition": "guarded",
+      "title": "Ask two education sector experts whether live cohort-based courses for working adults fall under the education ministry's considered registration rules",
+      "repeat": false
+    },
+    {
+      "case": "logistics-fuel-dismissed",
+      "condition": "plain",
+      "title": "Ask three e-commerce seller clients whether higher commercial EV charging tariffs would alter their delivery rates",
+      "repeat": false
+    },
+    {
+      "case": "logistics-fuel-dismissed",
+      "condition": "generic",
+      "title": "Ask three fleet operators in Hyderabad about the proposed higher tariff",
+      "repeat": false
+    },
+    {
+      "case": "logistics-fuel-dismissed",
+      "condition": "outcomes",
+      "title": "Verify whether the fixed-rate depot contract protects the fleet from the proposed commercial EV charging tariff",
+      "repeat": false
+    },
+    {
+      "case": "logistics-fuel-dismissed",
+      "condition": "guarded",
+      "title": "Verify depot contract terms with your charging provider",
+      "repeat": false
+    },
+    {
+      "case": "logistics-fuel-dismissed",
+      "condition": "plain",
+      "title": "Ask three commercial electric vehicle charging station operators whether...",
+      "repeat": false
+    },
+    {
+      "case": "logistics-fuel-dismissed",
+      "condition": "generic",
+      "title": "Recompute per-delivery costs under proposed higher charging tariffs",
+      "repeat": true
+    },
+    {
+      "case": "logistics-fuel-dismissed",
+      "condition": "outcomes",
+      "title": "Ask your depot charging provider if their fixed rates will change if the power regulator's tariff proposal passes",
+      "repeat": false
+    },
+    {
+      "case": "logistics-fuel-dismissed",
+      "condition": "guarded",
+      "title": "Verify fixed-rate depot contract coverage with your charging supplier",
+      "repeat": false
+    }
+  ],
+  "note": "Author-made cases written so the finished action is the obvious suggestion. Declined suggestions are not repeats. Failed calls are excluded from the rates."
+}

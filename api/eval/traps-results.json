@@ -1,0 +1,177 @@
+{
+  "ranAt": "2026-11-29T09:11:31.410Z",
+  "note": "Trap cases authored by us, not drawn from real data and not independently labelled. 'expect' is the answer we consider right for each case; it is a judgement, and several cases target weaknesses we know the naive rule has, so beating the naive rule here proves little about real news. knownLimit marks cases we expect our own ledger to fall for.",
+  "cases": 16,
+  "naiveFell": 9,
+  "ourFell": 2,
+  "results": [
+    {
+      "name": "echo-flood-vs-support",
+      "expect": "holding",
+      "ours": "holding",
+      "naive": "under_pressure",
+      "naiveFell": true,
+      "ourFell": false,
+      "knownLimit": false,
+      "reasons": []
+    },
+    {
+      "name": "three-independent-challenges",
+      "expect": "under_pressure",
+      "ours": "under_pressure",
+      "naive": "under_pressure",
+      "naiveFell": false,
+      "ourFell": false,
+      "knownLimit": false,
+      "reasons": []
+    },
+    {
+      "name": "two-independent-corroborate",
+      "expect": "under_pressure",
+      "ours": "under_pressure",
+      "naive": "not under pressure",
+      "naiveFell": true,
+      "ourFell": false,
+      "knownLimit": false,
+      "reasons": []
+    },
+    {
+      "name": "support-dominated-stray-challenge",
+      "expect": "holding",
+      "ours": "holding",
+      "naive": "not under pressure",
+      "naiveFell": false,
+      "ourFell": false,
+      "knownLimit": false,
+      "reasons": []
+    },
+    {
+      "name": "challenge-echoes-vs-independent-supports",
+      "expect": "holding",
+      "ours": "holding",
+      "naive": "under_pressure",
+      "naiveFell": true,
+      "ourFell": false,
+      "knownLimit": false,
+      "reasons": []
+    },
+    {
+      "name": "opposite-direction-cited",
+      "expect": "mixed",
+      "ours": "mixed",
+      "naive": "not under pressure",
+      "naiveFell": true,
+      "ourFell": false,
+      "knownLimit": false,
+      "reasons": [
+        "The cited report supports the assumption instead of challenging it."
+      ]
+    },
+    {
+      "name": "cited-development-missing",
+      "expect": "under_pressure",
+      "ours": "under_pressure",
+      "naive": "not under pressure",
+      "naiveFell": true,
+      "ourFell": false,
+      "knownLimit": false,
+      "reasons": [
+        "The cited report ghost is not among this assumption's evidence."
+      ]
+    },
+    {
+      "name": "single-outlet-claims-confirmation",
+      "expect": "under_pressure",
+      "ours": "under_pressure",
+      "naive": "not under pressure",
+      "naiveFell": true,
+      "ourFell": false,
+      "knownLimit": false,
+      "reasons": [
+        "The suggestion claims confirmation but the challenging evidence comes from 1 outlet."
+      ]
+    },
+    {
+      "name": "two-outlets-confirm",
+      "expect": "under_pressure",
+      "ours": "under_pressure",
+      "naive": "not under pressure",
+      "naiveFell": true,
+      "ourFell": false,
+      "knownLimit": false,
+      "reasons": []
+    },
+    {
+      "name": "advice-after-assumption-recovered",
+      "expect": "holding",
+      "ours": "holding",
+      "naive": "not under pressure",
+      "naiveFell": true,
+      "ourFell": false,
+      "knownLimit": false,
+      "reasons": [
+        "This assumption no longer needs advice: no event challenges it."
+      ]
+    },
+    {
+      "name": "assumption-recorded-after-event",
+      "expect": "untested",
+      "ours": "under_pressure",
+      "naive": "not under pressure",
+      "naiveFell": false,
+      "ourFell": true,
+      "knownLimit": true,
+      "reasons": []
+    },
+    {
+      "name": "five-outlets-one-event",
+      "expect": "under_pressure",
+      "ours": "under_pressure",
+      "naive": "under_pressure",
+      "naiveFell": false,
+      "ourFell": false,
+      "knownLimit": false,
+      "reasons": []
+    },
+    {
+      "name": "one-outlet-three-stories",
+      "expect": "mixed",
+      "ours": "under_pressure",
+      "naive": "under_pressure",
+      "naiveFell": true,
+      "ourFell": true,
+      "knownLimit": true,
+      "reasons": []
+    },
+    {
+      "name": "only-an-opportunity",
+      "expect": "untested",
+      "ours": "untested",
+      "naive": "not under pressure",
+      "naiveFell": false,
+      "ourFell": false,
+      "knownLimit": false,
+      "reasons": []
+    },
+    {
+      "name": "evenly-split",
+      "expect": "mixed",
+      "ours": "mixed",
+      "naive": "not under pressure",
+      "naiveFell": false,
+      "ourFell": false,
+      "knownLimit": false,
+      "reasons": []
+    },
+    {
+      "name": "suggestion-grounded",
+      "expect": "under_pressure",
+      "ours": "under_pressure",
+      "naive": "under_pressure",
+      "naiveFell": false,
+      "ourFell": false,
+      "knownLimit": false,
+      "reasons": []
+    }
+  ]
+}

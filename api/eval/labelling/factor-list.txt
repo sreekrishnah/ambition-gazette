@@ -1,0 +1,12 @@
+mf_trade_tariffs	Import Duties, Tariffs & Customs Rules
+mf_supply_chain	Shipping, Logistics & Supply Chain Disruption
+mf_currency_inflation	Currency Movements & Inflation
+mf_component_prices	Component & Raw-Material Prices (modules, chips, metals)
+mf_energy_grid_policy	Electricity Tariffs, Grid Access & Net-Metering Rules
+mf_clean_energy_incentives	Clean-Energy Subsidies & Incentive Schemes
+mf_financing_cost	Interest Rates & Access to Credit or Funding
+mf_customer_demand	Customer Demand & Willingness to Pay
+mf_competition	Competitor Entry, Pricing & Market Consolidation
+mf_sector_regulation	Sector Regulation, Licensing & Compliance Requirements
+mf_ai_tooling	AI Tooling & Workflow Automation Capability
+mf_hiring_market	Hiring Market, Skills Demand & Wages

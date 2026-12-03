@@ -1,0 +1,475 @@
+{
+  "generatedAt": "2026-11-27T16:24:04.177Z",
+  "articlesInStore": 56,
+  "readable": 46,
+  "medianWords": 585,
+  "factors": {
+    "compared": 46,
+    "identical": 26,
+    "headlineNoneTextNamed": 9,
+    "headlineNamedTextNone": 4,
+    "bothNamedButDifferent": 7,
+    "namedFromHeadline": 31,
+    "namedFromText": 36
+  },
+  "verdicts": {
+    "compared": 10,
+    "headlineMatchesText": 7,
+    "changedByReadingTheArticle": 3,
+    "textNowNone": 0
+  },
+  "factorRows": [
+    {
+      "headline": "Addressing TN’s 60GW blind spot to unleash solar potential",
+      "fromHeadline": [],
+      "fromText": [
+        "Electricity Tariffs, Grid Access & Net-Metering Rules",
+        "Sector Regulation, Licensing & Compliance Requirements"
+      ]
+    },
+    {
+      "headline": "Fintech startup BASIC Home Loan in talks to raise USD 20-25 million",
+      "fromHeadline": [
+        "Interest Rates & Access to Credit or Funding"
+      ],
+      "fromText": [
+        "Interest Rates & Access to Credit or Funding"
+      ]
+    },
+    {
+      "headline": "UPI MDR rollout may be delayed until 2027 elections as distributors seek exemption from charges: Report",
+      "fromHeadline": [
+        "Sector Regulation, Licensing & Compliance Requirements"
+      ],
+      "fromText": [
+        "Sector Regulation, Licensing & Compliance Requirements"
+      ]
+    },
+    {
+      "headline": "EU solar supply security could come at a $155/kW premium",
+      "fromHeadline": [
+        "Component & Raw-Material Prices (modules, chips, metals)"
+      ],
+      "fromText": [
+        "Shipping, Logistics & Supply Chain Disruption"
+      ]
+    },
+    {
+      "headline": "Contract staffing in Indian IT grows 10.1% in FY26, outpaces permanent hiring",
+      "fromHeadline": [
+        "Hiring Market, Skills Demand & Wages"
+      ],
+      "fromText": [
+        "Hiring Market, Skills Demand & Wages"
+      ]
+    },
+    {
+      "headline": "Anthropic engineer who claimed AI helped solve Riemann problem says 2.5-lakh-page proof was a joke",
+      "fromHeadline": [
+        "AI Tooling & Workflow Automation Capability"
+      ],
+      "fromText": [
+        "AI Tooling & Workflow Automation Capability"
+      ]
+    },
+    {
+      "headline": "Things are going to end badly for you: Anthropic engineer who claimed AI helped solve Riemann problem faces backlash",
+      "fromHeadline": [],
+      "fromText": [
+        "AI Tooling & Workflow Automation Capability"
+      ]
+    },
+    {
+      "headline": "SC Solar at RE+ 2026: Multi-Technology Turnkey PV Module Automation Solutions Garner Global Attention",
+      "fromHeadline": [],
+      "fromText": [
+        "Component & Raw-Material Prices (modules, chips, metals)"
+      ]
+    },
+    {
+      "headline": "Solid-State EV Battery Reported to Charge in Five Minutes, Run Below ?4 F for 1,000 Cycles",
+      "fromHeadline": [],
+      "fromText": [
+        "Component & Raw-Material Prices (modules, chips, metals)"
+      ]
+    },
+    {
+      "headline": "AI skills in demand: What earned developers a raise and what CTOs invest in rank differently",
+      "fromHeadline": [
+        "Hiring Market, Skills Demand & Wages"
+      ],
+      "fromText": [
+        "AI Tooling & Workflow Automation Capability",
+        "Hiring Market, Skills Demand & Wages"
+      ]
+    },
+    {
+      "headline": "RBI Guv Sanjay Malhotra urges banks to step up small-business lending for greater economic gains",
+      "fromHeadline": [
+        "Interest Rates & Access to Credit or Funding"
+      ],
+      "fromText": [
+        "Interest Rates & Access to Credit or Funding"
+      ]
+    },
+    {
+      "headline": "OpenAI engineer turned company's Codex AI into a tool for secret office recordings",
+      "fromHeadline": [
+        "AI Tooling & Workflow Automation Capability"
+      ],
+      "fromText": []
+    },
+    {
+      "headline": "Govt to import 4.4 lakh tonnes of US wheat",
+      "fromHeadline": [
+        "Component & Raw-Material Prices (modules, chips, metals)",
+        "Import Duties, Tariffs & Customs Rules"
+      ],
+      "fromText": [
+        "Import Duties, Tariffs & Customs Rules"
+      ]
+    },
+    {
+      "headline": "OpenAI engineer who allegedly wrapped recording bug in toilet paper to be freed on $1M bond",
+      "fromHeadline": [],
+      "fromText": []
+    },
+    {
+      "headline": "Ex-Tesla Engineer Says AI Will Create More 'Fake Jobs'",
+      "fromHeadline": [
+        "AI Tooling & Workflow Automation Capability"
+      ],
+      "fromText": [
+        "AI Tooling & Workflow Automation Capability"
+      ]
+    },
+    {
+      "headline": "6.5p charges confirmed for some households with driveways alongside £75 handout",
+      "fromHeadline": [],
+      "fromText": [
+        "Electricity Tariffs, Grid Access & Net-Metering Rules"
+      ]
+    },
+    {
+      "headline": "Need a quick loan? Beware of digital lending traps",
+      "fromHeadline": [
+        "Interest Rates & Access to Credit or Funding"
+      ],
+      "fromText": [
+        "Interest Rates & Access to Credit or Funding"
+      ]
+    },
+    {
+      "headline": "From Bank of Baroda to SBI: A look at EV charging infrastructure loan schemes",
+      "fromHeadline": [
+        "Interest Rates & Access to Credit or Funding"
+      ],
+      "fromText": [
+        "Interest Rates & Access to Credit or Funding"
+      ]
+    },
+    {
+      "headline": "Volkswagen's Elli launches V2G pilot in Germany paying €0.24 hourly",
+      "fromHeadline": [],
+      "fromText": [
+        "Electricity Tariffs, Grid Access & Net-Metering Rules"
+      ]
+    },
+    {
+      "headline": "RBI Governor Sanjay Malhotra Urges Banks To Boost Small-Business Lending For Greater Economic Gains",
+      "fromHeadline": [
+        "Interest Rates & Access to Credit or Funding"
+      ],
+      "fromText": [
+        "Interest Rates & Access to Credit or Funding"
+      ]
+    },
+    {
+      "headline": "India's power ministry proposes rooftop storage rule April 1 2027",
+      "fromHeadline": [
+        "Sector Regulation, Licensing & Compliance Requirements"
+      ],
+      "fromText": [
+        "Sector Regulation, Licensing & Compliance Requirements"
+      ]
+    },
+    {
+      "headline": "Three remote tribal villages in Telangana now have libraries with around 1,000 competitive-exam books between them; Adilabad police set up the spaces so students can study for government jobs closer t",
+      "fromHeadline": [],
+      "fromText": []
+    },
+    {
+      "headline": "Rooftop solar users face net metering charges; govt moots mandatory battery storage: What are the proposed changes?",
+      "fromHeadline": [
+        "Electricity Tariffs, Grid Access & Net-Metering Rules"
+      ],
+      "fromText": [
+        "Electricity Tariffs, Grid Access & Net-Metering Rules"
+      ]
+    },
+    {
+      "headline": "supporting solar carports with integrated EV chargers",
+      "fromHeadline": [
+        "Clean-Energy Subsidies & Incentive Schemes"
+      ],
+      "fromText": []
+    },
+    {
+      "headline": "Delhi EV Policy 2026: no takers for electric auto subsidies",
+      "fromHeadline": [
+        "Clean-Energy Subsidies & Incentive Schemes"
+      ],
+      "fromText": [
+        "Clean-Energy Subsidies & Incentive Schemes"
+      ]
+    },
+    {
+      "headline": "Digital payments fraud safeguards must come with banks' accountability",
+      "fromHeadline": [
+        "Sector Regulation, Licensing & Compliance Requirements"
+      ],
+      "fromText": [
+        "Sector Regulation, Licensing & Compliance Requirements"
+      ]
+    },
+    {
+      "headline": "Dinto Solar Selected for Both HJT Module Lots Totaling 1 GW in Energy China's 2026 Tender",
+      "fromHeadline": [
+        "Customer Demand & Willingness to Pay"
+      ],
+      "fromText": [
+        "Component & Raw-Material Prices (modules, chips, metals)"
+      ]
+    },
+    {
+      "headline": "Power Ministry proposes mandatory battery storage for rooftop solar above 10KW",
+      "fromHeadline": [
+        "Sector Regulation, Licensing & Compliance Requirements"
+      ],
+      "fromText": [
+        "Electricity Tariffs, Grid Access & Net-Metering Rules"
+      ]
+    },
+    {
+      "headline": "Research shows solar module ETFE frontsheets suffer higher soiling losses than glass",
+      "fromHeadline": [],
+      "fromText": []
+    },
+    {
+      "headline": "How to avoid ‘charger rage’: the unwritten rules of EV charging etiquette",
+      "fromHeadline": [],
+      "fromText": [
+        "Customer Demand & Willingness to Pay"
+      ]
+    },
+    {
+      "headline": "A Missouri couple sought permission for 12 rooftop solar panels, but their homeowners association demanded five neighbours’ consent and rejected the plan; an appeals court has now overturned the HOA’s",
+      "fromHeadline": [
+        "Sector Regulation, Licensing & Compliance Requirements"
+      ],
+      "fromText": [
+        "Sector Regulation, Licensing & Compliance Requirements"
+      ]
+    },
+    {
+      "headline": "Share the solar panel, split the power bill",
+      "fromHeadline": [],
+      "fromText": [
+        "Electricity Tariffs, Grid Access & Net-Metering Rules",
+        "Sector Regulation, Licensing & Compliance Requirements"
+      ]
+    },
+    {
+      "headline": "UtmoLight, UNSW achieve 19.6% efficiency for 2.81 m² perovskite solar module",
+      "fromHeadline": [
+        "Component & Raw-Material Prices (modules, chips, metals)"
+      ],
+      "fromText": []
+    },
+    {
+      "headline": "10 more EV charging stations planned across Jaipur",
+      "fromHeadline": [],
+      "fromText": []
+    },
+    {
+      "headline": "Want a job that takes you around the world? These 25 careers make it real",
+      "fromHeadline": [
+        "Hiring Market, Skills Demand & Wages"
+      ],
+      "fromText": []
+    },
+    {
+      "headline": "RBI Governor Sanjay Malhotra urges banks to step up lending to small, micro enterprises for greater economic gains",
+      "fromHeadline": [
+        "Interest Rates & Access to Credit or Funding"
+      ],
+      "fromText": [
+        "Interest Rates & Access to Credit or Funding"
+      ]
+    },
+    {
+      "headline": "Narendra Modi, Nepal PM Balendra Shah lay foundation stone of Rs 5,792 cr project",
+      "fromHeadline": [],
+      "fromText": []
+    },
+    {
+      "headline": "MDR rollout for UPI could be deferred further",
+      "fromHeadline": [
+        "Sector Regulation, Licensing & Compliance Requirements"
+      ],
+      "fromText": [
+        "Sector Regulation, Licensing & Compliance Requirements"
+      ]
+    },
+    {
+      "headline": "Remote jobs diminish hiring bias against mothers",
+      "fromHeadline": [
+        "Hiring Market, Skills Demand & Wages"
+      ],
+      "fromText": [
+        "Hiring Market, Skills Demand & Wages"
+      ]
+    },
+    {
+      "headline": "The Future of Work Without Borders: How Virtual Labor Mobility Could Transform Global Employment",
+      "fromHeadline": [
+        "Hiring Market, Skills Demand & Wages"
+      ],
+      "fromText": [
+        "Hiring Market, Skills Demand & Wages"
+      ]
+    },
+    {
+      "headline": "Building skills and confidence for an AI-enabled workplace",
+      "fromHeadline": [
+        "Hiring Market, Skills Demand & Wages"
+      ],
+      "fromText": [
+        "AI Tooling & Workflow Automation Capability",
+        "Hiring Market, Skills Demand & Wages"
+      ]
+    },
+    {
+      "headline": "Ofgem price cap rise to add £443 a year to household energy bills from January",
+      "fromHeadline": [
+        "Electricity Tariffs, Grid Access & Net-Metering Rules"
+      ],
+      "fromText": [
+        "Electricity Tariffs, Grid Access & Net-Metering Rules"
+      ]
+    },
+    {
+      "headline": "Paytm, Mobikwik, Pine Labs shares slide on UPI MDR delay report",
+      "fromHeadline": [
+        "Sector Regulation, Licensing & Compliance Requirements"
+      ],
+      "fromText": [
+        "Sector Regulation, Licensing & Compliance Requirements"
+      ]
+    },
+    {
+      "headline": "How to avoid ‘charger rage’: the unwritten rules of EV charging etiquette",
+      "fromHeadline": [],
+      "fromText": [
+        "Customer Demand & Willingness to Pay"
+      ]
+    },
+    {
+      "headline": "Cheltenham Town v Bristol Rovers LIVE: Team news, updates and reaction",
+      "fromHeadline": [],
+      "fromText": []
+    },
+    {
+      "headline": "Bengaluru-based Bright Money builds AI-led fintech platform for US consumers",
+      "fromHeadline": [
+        "AI Tooling & Workflow Automation Capability"
+      ],
+      "fromText": [
+        "AI Tooling & Workflow Automation Capability",
+        "Interest Rates & Access to Credit or Funding"
+      ]
+    }
+  ],
+  "verdictRows": [
+    {
+      "headline": "Rooftop solar users face net metering charges; govt moots mandatory battery storage: What are the proposed changes?",
+      "assumption": "Net metering rules let my customers sell surplus power back to the grid.",
+      "stored": "challenges",
+      "fromHeadline": "challenges",
+      "fromText": "challenges",
+      "reasonFromText": "The Union Power Ministry proposed draft amendments to introduce net metering charges and empower regulators to determine limits."
+    },
+    {
+      "headline": "Share the solar panel, split the power bill",
+      "assumption": "Net metering rules let my customers sell surplus power back to the grid.",
+      "stored": "supports",
+      "fromHeadline": "none",
+      "fromText": "supports",
+      "reasonFromText": "Virtual net metering is highlighted as a method allowing consumers to receive proportional billing credits."
+    },
+    {
+      "headline": "Addressing TN’s 60GW blind spot to unleash solar potential",
+      "assumption": "Net metering rules let my customers sell surplus power back to the grid.",
+      "stored": "supports",
+      "fromHeadline": "none",
+      "fromText": "none",
+      "reasonFromText": ""
+    },
+    {
+      "headline": "Contract staffing in Indian IT grows 10.1% in FY26, outpaces permanent hiring",
+      "assumption": "Companies in India keep hiring junior AI engineers.",
+      "stored": "challenges",
+      "fromHeadline": "none",
+      "fromText": "supports",
+      "reasonFromText": "Contract staffing in India's technology sector grew by 10.1% in FY26 alongside rising demand for specialized capabilities such as AI/ML."
+    },
+    {
+      "headline": "RBI Governor Sanjay Malhotra urges banks to step up lending to small, micro enterprises for greater economic gains",
+      "assumption": "RBI rules keep allowing apps like mine to partner with banks and lenders for small loans.",
+      "stored": "supports",
+      "fromHeadline": "none",
+      "fromText": "none",
+      "reasonFromText": ""
+    },
+    {
+      "headline": "RBI Governor Sanjay Malhotra Urges Banks To Boost Small-Business Lending For Greater Economic Gains",
+      "assumption": "RBI rules keep allowing apps like mine to partner with banks and lenders for small loans.",
+      "stored": "supports",
+      "fromHeadline": "none",
+      "fromText": "none",
+      "reasonFromText": ""
+    },
+    {
+      "headline": "Paytm, Mobikwik, Pine Labs shares slide on UPI MDR delay report",
+      "assumption": "Merchants keep paying zero fees on UPI payments.",
+      "stored": "supports",
+      "fromHeadline": "none",
+      "fromText": "none",
+      "reasonFromText": ""
+    },
+    {
+      "headline": "UPI MDR rollout may be delayed until 2027 elections as distributors seek exemption from charges: Report",
+      "assumption": "Merchants keep paying zero fees on UPI payments.",
+      "stored": "supports",
+      "fromHeadline": "supports",
+      "fromText": "supports",
+      "reasonFromText": "The report indicates that the proposed UPI merchant discount rate rollout may be delayed."
+    },
+    {
+      "headline": "MDR rollout for UPI could be deferred further",
+      "assumption": "Merchants keep paying zero fees on UPI payments.",
+      "stored": "supports",
+      "fromHeadline": "none",
+      "fromText": "supports",
+      "reasonFromText": "The report indicates that the introduction of merchant discount rate on UPI transactions could be deferred further."
+    },
+    {
+      "headline": "Delhi EV Policy 2026: no takers for electric auto subsidies",
+      "assumption": "Government incentives for EV buyers and charging stations continue through 2027.",
+      "stored": "challenges",
+      "fromHeadline": "none",
+      "fromText": "none",
+      "reasonFromText": ""
+    }
+  ]
+}

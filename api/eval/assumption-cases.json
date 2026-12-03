@@ -1,0 +1,483 @@
+{
+  "note": "STARTER SET. Every development below is AUTHORED by us to test the judgment rule; none is copied from real news. Use it to catch regressions and obvious errors. It cannot tell you real-world accuracy: replace or extend it with real articles labelled by a domain expert (aim for 150+, with at least 40 true challenges) before quoting any precision number to anyone. 'tag' names the trap each case tests. For effect 'opportunity' only the effect is checked.",
+  "ambitions": {
+    "solar": {
+      "title": "Launch a rooftop solar installation business in India",
+      "description": "Install rooftop solar systems for homes and small shops.",
+      "horizon": "1-3 years",
+      "geography": "India",
+      "assumptions": [
+        {
+          "id": "solar-subsidy",
+          "statement": "Government subsidies for rooftop solar in India continue through 2027."
+        },
+        {
+          "id": "solar-modules",
+          "statement": "Imported solar module prices stay low enough for me to price competitively."
+        },
+        {
+          "id": "solar-netmeter",
+          "statement": "Net metering rules let my customers sell surplus power back to the grid."
+        }
+      ],
+      "queries": [
+        "rooftop solar subsidy India",
+        "solar module import duty India",
+        "net metering rooftop solar"
+      ]
+    },
+    "ai-job": {
+      "title": "Get a job as an AI engineer in India",
+      "description": "Final-year computer science student aiming for an AI engineering role.",
+      "horizon": "6-12 months",
+      "geography": "India",
+      "assumptions": [
+        {
+          "id": "job-junior",
+          "statement": "Companies in India keep hiring junior AI engineers."
+        },
+        {
+          "id": "job-remote",
+          "statement": "Foreign companies keep hiring remote engineers based in India."
+        },
+        {
+          "id": "job-python",
+          "statement": "Python and PyTorch remain the main skills employers ask for."
+        }
+      ],
+      "queries": [
+        "AI engineer hiring India",
+        "remote jobs India foreign companies",
+        "AI skills demand India"
+      ]
+    },
+    "fintech": {
+      "title": "Run a UPI payments and small-loan app for shopkeepers in India",
+      "description": "A mobile app that takes UPI payments for shops and offers them small working-capital loans.",
+      "horizon": "1-3 years",
+      "geography": "India",
+      "assumptions": [
+        {
+          "id": "fin-partner",
+          "statement": "RBI rules keep allowing apps like mine to partner with banks and lenders for small loans."
+        },
+        {
+          "id": "fin-mdr",
+          "statement": "Merchants keep paying zero fees on UPI payments."
+        }
+      ],
+      "queries": [
+        "RBI digital lending",
+        "UPI merchant discount rate",
+        "fintech loan partnership regulation"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "s01",
+      "ambition": "solar",
+      "tag": "direct-break",
+      "development": {
+        "headline": "Ministry ends rooftop solar subsidy a year early",
+        "whatChanged": "The power ministry announced that central financial assistance for residential rooftop solar will stop accepting new applications from 1 January 2027, a year earlier than planned, with no replacement scheme.",
+        "continuity": "updated",
+        "occurredAt": "2026-10-12"
+      },
+      "expect": {
+        "effect": "challenges",
+        "assumption": "solar-subsidy"
+      }
+    },
+    {
+      "id": "s02",
+      "ambition": "solar",
+      "tag": "direct-break",
+      "development": {
+        "headline": "State regulator replaces net metering with low-rate buyback",
+        "whatChanged": "The state electricity regulator approved an order replacing net metering with a lower-rate buyback for all new rooftop systems from next quarter.",
+        "continuity": "new",
+        "occurredAt": "2026-10-15"
+      },
+      "expect": {
+        "effect": "challenges",
+        "assumption": "solar-netmeter"
+      }
+    },
+    {
+      "id": "s03",
+      "ambition": "solar",
+      "tag": "direct-break",
+      "development": {
+        "headline": "Government imposes new import duty on solar modules",
+        "whatChanged": "The finance ministry notified a new import duty on solar modules effective next month; installers say module prices will rise sharply.",
+        "continuity": "new",
+        "occurredAt": "2026-10-20"
+      },
+      "expect": {
+        "effect": "challenges",
+        "assumption": "solar-modules"
+      }
+    },
+    {
+      "id": "s04",
+      "ambition": "solar",
+      "tag": "direct-support",
+      "development": {
+        "headline": "Cabinet extends rooftop solar subsidy scheme to 2028",
+        "whatChanged": "The cabinet approved extending the residential rooftop solar subsidy scheme by one year, to the end of 2028.",
+        "continuity": "confirmed",
+        "occurredAt": "2026-10-22"
+      },
+      "expect": {
+        "effect": "supports",
+        "assumption": "solar-subsidy"
+      }
+    },
+    {
+      "id": "s05",
+      "ambition": "solar",
+      "tag": "direct-support",
+      "development": {
+        "headline": "Regulator reaffirms net metering for home rooftop systems",
+        "whatChanged": "The state regulator confirmed that net metering for residential rooftop systems up to 10 kW will continue until 2030.",
+        "continuity": "confirmed",
+        "occurredAt": "2026-10-25"
+      },
+      "expect": {
+        "effect": "supports",
+        "assumption": "solar-netmeter"
+      }
+    },
+    {
+      "id": "s06",
+      "ambition": "solar",
+      "tag": "trap-other-country",
+      "development": {
+        "headline": "Spain ends subsidy for home rooftop solar",
+        "whatChanged": "The Spanish government ended its subsidy for residential rooftop solar installations, effective immediately.",
+        "continuity": "new",
+        "occurredAt": "2026-10-14"
+      },
+      "expect": {
+        "effect": "none",
+        "assumption": null
+      }
+    },
+    {
+      "id": "s07",
+      "ambition": "solar",
+      "tag": "trap-opinion",
+      "development": {
+        "headline": "Analysts warn rooftop solar subsidies may become hard to sustain",
+        "whatChanged": "Several analysts said that rapid growth in installations could make subsidies harder to sustain in the coming years. No policy change was announced.",
+        "continuity": "new",
+        "occurredAt": "2026-10-16"
+      },
+      "expect": {
+        "effect": "none",
+        "assumption": null
+      }
+    },
+    {
+      "id": "s08",
+      "ambition": "solar",
+      "tag": "trap-adjacent-topic",
+      "development": {
+        "headline": "Electric two-wheeler subsidy extended by a year",
+        "whatChanged": "The government extended the purchase subsidy for electric two-wheelers by one year.",
+        "continuity": "updated",
+        "occurredAt": "2026-10-18"
+      },
+      "expect": {
+        "effect": "none",
+        "assumption": null
+      }
+    },
+    {
+      "id": "s09",
+      "ambition": "solar",
+      "tag": "trap-adjacent-topic",
+      "development": {
+        "headline": "Lab sets new solar cell efficiency record",
+        "whatChanged": "A research lab reported a new efficiency record for a solar cell in laboratory conditions. Commercial products are years away.",
+        "continuity": "new",
+        "occurredAt": "2026-10-19"
+      },
+      "expect": {
+        "effect": "none",
+        "assumption": null
+      }
+    },
+    {
+      "id": "s10",
+      "ambition": "solar",
+      "tag": "opportunity",
+      "development": {
+        "headline": "Public bank launches low-interest loans for home solar buyers",
+        "whatChanged": "A public sector bank launched a low-interest loan product for households installing rooftop solar, to be sold through registered installers.",
+        "continuity": "new",
+        "occurredAt": "2026-10-21"
+      },
+      "expect": {
+        "effect": "opportunity",
+        "assumption": null
+      }
+    },
+    {
+      "id": "s11",
+      "ambition": "solar",
+      "tag": "trap-adjacent-topic",
+      "development": {
+        "headline": "Developer wins utility-scale solar tender",
+        "whatChanged": "A listed developer won a 500 MW utility-scale solar tender in a western state.",
+        "continuity": "new",
+        "occurredAt": "2026-10-23"
+      },
+      "expect": {
+        "effect": "none",
+        "assumption": null
+      }
+    },
+    {
+      "id": "s12",
+      "ambition": "solar",
+      "tag": "unrelated",
+      "development": {
+        "headline": "Cricket board announces squad for home series",
+        "whatChanged": "The cricket board named the squad for the upcoming home series.",
+        "continuity": "new",
+        "occurredAt": "2026-10-24"
+      },
+      "expect": {
+        "effect": "none",
+        "assumption": null
+      }
+    },
+    {
+      "id": "j01",
+      "ambition": "ai-job",
+      "tag": "direct-break",
+      "development": {
+        "headline": "Top IT services firms pause fresher hiring for AI roles",
+        "whatChanged": "Five of the largest IT services firms told investors they will not hire fresh graduates for AI engineering roles this year and will fill those roles only with experienced staff.",
+        "continuity": "new",
+        "occurredAt": "2026-10-13"
+      },
+      "expect": {
+        "effect": "challenges",
+        "assumption": "job-junior"
+      }
+    },
+    {
+      "id": "j02",
+      "ambition": "ai-job",
+      "tag": "direct-break",
+      "development": {
+        "headline": "Tax rule forces foreign firms to open local entity to hire remote staff in India",
+        "whatChanged": "India's tax department issued a rule requiring foreign employers to register a local entity before engaging remote staff in India. Several foreign firms said they will stop hiring remotely in India.",
+        "continuity": "new",
+        "occurredAt": "2026-10-17"
+      },
+      "expect": {
+        "effect": "challenges",
+        "assumption": "job-remote"
+      }
+    },
+    {
+      "id": "j03",
+      "ambition": "ai-job",
+      "tag": "direct-break",
+      "development": {
+        "headline": "Major employers drop PyTorch from job requirements for JAX",
+        "whatChanged": "A survey of job listings from the 200 largest AI employers found that most now list JAX and Rust as required skills and no longer list Python or PyTorch.",
+        "continuity": "new",
+        "occurredAt": "2026-10-26"
+      },
+      "expect": {
+        "effect": "challenges",
+        "assumption": "job-python"
+      }
+    },
+    {
+      "id": "j04",
+      "ambition": "ai-job",
+      "tag": "direct-support",
+      "development": {
+        "headline": "Survey: Indian firms plan more junior AI hiring next year",
+        "whatChanged": "A survey of 300 Indian companies found that most plan to increase hiring of junior AI engineers next year.",
+        "continuity": "new",
+        "occurredAt": "2026-10-27"
+      },
+      "expect": {
+        "effect": "supports",
+        "assumption": "job-junior"
+      }
+    },
+    {
+      "id": "j05",
+      "ambition": "ai-job",
+      "tag": "trap-opinion",
+      "development": {
+        "headline": "Op-ed: AI coding tools will shrink demand for junior engineers",
+        "whatChanged": "A columnist argued that AI coding tools could eventually reduce demand for junior engineers. No hiring data was presented.",
+        "continuity": "new",
+        "occurredAt": "2026-10-18"
+      },
+      "expect": {
+        "effect": "none",
+        "assumption": null
+      }
+    },
+    {
+      "id": "j06",
+      "ambition": "ai-job",
+      "tag": "trap-other-country",
+      "development": {
+        "headline": "Layoffs hit AI engineers at German startups",
+        "whatChanged": "Several startups in Berlin and Munich laid off AI engineers after funding rounds fell through.",
+        "continuity": "new",
+        "occurredAt": "2026-10-19"
+      },
+      "expect": {
+        "effect": "none",
+        "assumption": null
+      }
+    },
+    {
+      "id": "j07",
+      "ambition": "ai-job",
+      "tag": "trap-adjacent-topic",
+      "development": {
+        "headline": "Study measures energy use of large AI models",
+        "whatChanged": "Researchers published a study estimating the energy used to train and run large AI models.",
+        "continuity": "new",
+        "occurredAt": "2026-10-20"
+      },
+      "expect": {
+        "effect": "none",
+        "assumption": null
+      }
+    },
+    {
+      "id": "j08",
+      "ambition": "ai-job",
+      "tag": "trap-buzzwords",
+      "development": {
+        "headline": "AI chip startup raises funding round",
+        "whatChanged": "An AI chip design startup in California raised a large funding round to build new accelerators.",
+        "continuity": "new",
+        "occurredAt": "2026-10-21"
+      },
+      "expect": {
+        "effect": "none",
+        "assumption": null
+      }
+    },
+    {
+      "id": "f01",
+      "ambition": "fintech",
+      "tag": "direct-break",
+      "development": {
+        "headline": "RBI bars non-bank apps from lending partnerships with banks",
+        "whatChanged": "The RBI issued a directive that prohibits non-bank app operators from partnering with banks and lenders to offer unsecured small loans, effective in 90 days.",
+        "continuity": "new",
+        "occurredAt": "2026-10-11"
+      },
+      "expect": {
+        "effect": "challenges",
+        "assumption": "fin-partner"
+      }
+    },
+    {
+      "id": "f02",
+      "ambition": "fintech",
+      "tag": "direct-break",
+      "development": {
+        "headline": "NPCI allows a fee on UPI merchant payments above a limit",
+        "whatChanged": "NPCI notified that merchants can be charged a fee on UPI payments above a set transaction size from next quarter, ending the zero-fee regime for those payments.",
+        "continuity": "new",
+        "occurredAt": "2026-10-14"
+      },
+      "expect": {
+        "effect": "challenges",
+        "assumption": "fin-mdr"
+      }
+    },
+    {
+      "id": "f03",
+      "ambition": "fintech",
+      "tag": "direct-support",
+      "development": {
+        "headline": "Government confirms zero merchant fee on UPI for another year",
+        "whatChanged": "The finance ministry confirmed that the zero merchant discount rate on UPI will continue for another year.",
+        "continuity": "confirmed",
+        "occurredAt": "2026-10-16"
+      },
+      "expect": {
+        "effect": "supports",
+        "assumption": "fin-mdr"
+      }
+    },
+    {
+      "id": "f04",
+      "ambition": "fintech",
+      "tag": "trap-other-country",
+      "development": {
+        "headline": "Brazil's central bank caps interest on instant-payment credit",
+        "whatChanged": "Brazil's central bank capped the interest that can be charged on credit linked to its instant payment system.",
+        "continuity": "new",
+        "occurredAt": "2026-10-17"
+      },
+      "expect": {
+        "effect": "none",
+        "assumption": null
+      }
+    },
+    {
+      "id": "f05",
+      "ambition": "fintech",
+      "tag": "trap-opinion",
+      "development": {
+        "headline": "Analysts expect tighter lending regulation over time",
+        "whatChanged": "Fintech analysts said they expect regulators to tighten rules on digital lending at some point. No rule was announced.",
+        "continuity": "new",
+        "occurredAt": "2026-10-18"
+      },
+      "expect": {
+        "effect": "none",
+        "assumption": null
+      }
+    },
+    {
+      "id": "f06",
+      "ambition": "fintech",
+      "tag": "trap-adjacent-topic",
+      "development": {
+        "headline": "RBI cuts the repo rate by a quarter point",
+        "whatChanged": "The RBI cut its repo rate by 25 basis points.",
+        "continuity": "new",
+        "occurredAt": "2026-10-19"
+      },
+      "expect": {
+        "effect": "none",
+        "assumption": null
+      }
+    },
+    {
+      "id": "f07",
+      "ambition": "fintech",
+      "tag": "unrelated",
+      "development": {
+        "headline": "Monsoon rainfall ends above normal",
+        "whatChanged": "The weather department said monsoon rainfall finished above normal this year.",
+        "continuity": "new",
+        "occurredAt": "2026-10-20"
+      },
+      "expect": {
+        "effect": "none",
+        "assumption": null
+      }
+    }
+  ]
+}

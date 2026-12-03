@@ -1,0 +1,1455 @@
+{
+  "note": "UNLABELLED real articles. Set expect and split on each case you can judge.",
+  "ambitions": {
+    "solar": {
+      "title": "Launch a rooftop solar installation business in India",
+      "description": "Install rooftop solar systems for homes and small shops.",
+      "horizon": "1-3 years",
+      "geography": "India",
+      "assumptions": [
+        {
+          "id": "solar-subsidy",
+          "statement": "Government subsidies for rooftop solar in India continue through 2027."
+        },
+        {
+          "id": "solar-modules",
+          "statement": "Imported solar module prices stay low enough for me to price competitively."
+        },
+        {
+          "id": "solar-netmeter",
+          "statement": "Net metering rules let my customers sell surplus power back to the grid."
+        }
+      ],
+      "queries": [
+        "rooftop solar subsidy India",
+        "solar module import duty India",
+        "net metering rooftop solar"
+      ]
+    },
+    "ai-job": {
+      "title": "Get a job as an AI engineer in India",
+      "description": "Final-year computer science student aiming for an AI engineering role.",
+      "horizon": "6-12 months",
+      "geography": "India",
+      "assumptions": [
+        {
+          "id": "job-junior",
+          "statement": "Companies in India keep hiring junior AI engineers."
+        },
+        {
+          "id": "job-remote",
+          "statement": "Foreign companies keep hiring remote engineers based in India."
+        },
+        {
+          "id": "job-python",
+          "statement": "Python and PyTorch remain the main skills employers ask for."
+        }
+      ],
+      "queries": [
+        "AI engineer hiring India",
+        "remote jobs India foreign companies",
+        "AI skills demand India"
+      ]
+    },
+    "fintech": {
+      "title": "Run a UPI payments and small-loan app for shopkeepers in India",
+      "description": "A mobile app that takes UPI payments for shops and offers them small working-capital loans.",
+      "horizon": "1-3 years",
+      "geography": "India",
+      "assumptions": [
+        {
+          "id": "fin-partner",
+          "statement": "RBI rules keep allowing apps like mine to partner with banks and lenders for small loans."
+        },
+        {
+          "id": "fin-mdr",
+          "statement": "Merchants keep paying zero fees on UPI payments."
+        }
+      ],
+      "queries": [
+        "RBI digital lending",
+        "UPI merchant discount rate",
+        "fintech loan partnership regulation"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "r001",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.newindianexpress.com/states/andhra-pradesh/2026/Nov/24/andhra-pradesh-cpdcl-sets-dec-15-deadline-for-rooftop-solar-installations",
+        "publisher": "newindianexpress.com"
+      },
+      "development": {
+        "headline": "Andhra Pradesh CPDCL sets Dec 15 deadline for rooftop solar installations",
+        "whatChanged": "The APCPDCL CMD stated that the state government is implementing a special drive integrated with the free power subsidy scheme to expand solar power access to S",
+        "continuity": null,
+        "occurredAt": "2026-11-24"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r002",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.pv-magazine.com/2026/11/23/wind-driven-spray-system-cools-cleans-solar-panels/",
+        "publisher": "pv-magazine.com"
+      },
+      "development": {
+        "headline": "driven spray system cools, cleans solar panels",
+        "whatChanged": "Researchers have developed a water spray system that cools and cleans PV modules using a wind turbine coupled directly to a mechanical pump. In rooftop tests, the system lowered cell temperature by up to 26.7 C and increased peak power output by 18.6%.",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r003",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://timesofindia.indiatimes.com/city/lucknow/lucknow-leads-varanasi-follows-pm-surya-ghar-in-the-yogi-era/articleshow/136094432.cms",
+        "publisher": "timesofindia.indiatimes.com"
+      },
+      "development": {
+        "headline": "Lucknow leads, Varanasi follows: PM Surya Ghar in the Yogi era",
+        "whatChanged": "Lucknow has become the first district in the country to cross 88,000 rooftop solar installations under the PM Surya Ghar: Muft Bijli Yojana, a mark it",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r004",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.cnbctv18.com/personal-finance/solar-panel-insurance-now-online-coverage-premiums-exclusions-explained-20039724.htm",
+        "publisher": "cnbctv18.com"
+      },
+      "development": {
+        "headline": "Solar panel insurance now available online: Coverage, premiums and exclusions explained",
+        "whatChanged": "Policybazaar now offers rooftop solar panel insurance for residential installations across India, covering fire, storms, burglary and more starting at 1,030 rup",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r005",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.thehindubusinessline.com/specials/clean-tech/share-the-solar-panel-split-the-power-bill/article71732327.ece",
+        "publisher": "thehindubusinessline.com"
+      },
+      "development": {
+        "headline": "Share the solar panel, split the power bill",
+        "whatChanged": "Promotion of virtual net metering to expand rooftop solar adoption in urban India, detailing benefits, hurdles, and scalable policy solutions.",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r006",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.thehindubusinessline.com/specials/clean-tech/easing-the-solarisation-of-tamil-nadus-msmes/article71732320.ece",
+        "publisher": "thehindubusinessline.com"
+      },
+      "development": {
+        "headline": "Easing the solarisation of Tamil Nadu’s MSMEs",
+        "whatChanged": "Tamil Nadu’s rooftop solar for MSMEs could cut costs, ease grid load, boost green manufacturing, and unlock private investment—if barriers fall.",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r007",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.livemint.com/industry/energy/centre-plans-setting-up-distributed-energy-resource-management-systems-for-discoms-11795336214365.html",
+        "publisher": "livemint.com"
+      },
+      "development": {
+        "headline": "Centre plans setting up distributed energy resource management systems for discoms",
+        "whatChanged": "The government is funding up to ₹2 crore each for 15 power distribution companies to build smart software systems that manage the surge in rooftop solar power. This move aims to prevent local electricity grids from becoming unstable as millions of homes feed excess solar energy back to the network.",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r008",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://timesofindia.indiatimes.com/city/chennai/addressing-tns-60gw-blind-spot-to-unleash-solar-potential/articleshow/136081281.cms",
+        "publisher": "timesofindia.indiatimes.com"
+      },
+      "development": {
+        "headline": "Addressing TN’s 60GW blind spot to unleash solar potential",
+        "whatChanged": "Tamil Nadu has tapped under 3% of its rooftop solar potential; six regulatory fixes—higher inspection limits, net metering, fair tariffs, lower network charges, upgrades, digitised approvals.",
+        "continuity": null,
+        "occurredAt": "2026-11-22"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r009",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://economictimes.indiatimes.com/industry/renewables/grid-constraints-slower-project-awards-may-weigh-on-solar-capacity-growth-beyond-fy28-report/articleshow/136069400.cms",
+        "publisher": "economictimes.indiatimes.com"
+      },
+      "development": {
+        "headline": "Grid constraints, slower project awards may weigh on solar capacity growth beyond FY28: Report",
+        "whatChanged": "India's solar capacity additions have increased significantly, reaching 44.61 GW in FY26, with continued momentum in FY27. Rooftop solar initiatives, alongside agricultural programs, have bolstered demand, particularly under the PM Surya Ghar scheme. However, there has been a noticeable slowdown in new renewable energy project awards, raising concerns about future expansion. Transmission challenges are also affecting grid performance, notably in Rajasthan and Gujarat.",
+        "continuity": null,
+        "occurredAt": "2026-11-22"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r010",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.tribuneindia.com/news/business/grid-constraints-slower-project-awards-may-weigh-on-solar-capacity-growth-beyond-fy28-report/",
+        "publisher": "tribuneindia.com"
+      },
+      "development": {
+        "headline": "Grid constraints, slower project awards may weigh on solar capacity growth beyond FY28: Report",
+        "whatChanged": "India’s solar capacity additions are expected to remain supported by a large pipeline of projects and growing rooftop demand, but delays in signing power agreements, transmission constraints and rising grid curtailment could affect the sector’s growth beyond FY28, according to a report by YES Securities.",
+        "continuity": null,
+        "occurredAt": "2026-11-22"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r011",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://scanx.trade/stock-market-news/companies/shakti-pumps-invests-30-24-crore-subsidiary-2-20-gw-solar-plant/56812006",
+        "publisher": "scanx.trade"
+      },
+      "development": {
+        "headline": "Shakti Pumps invests ₹30.24 crore in subsidiary for 2.20 GW solar plant",
+        "whatChanged": "Shakti Pumps (India) Limited invested ₹30.24 crore in its wholly owned subsidiary, Shakti Energy Solutions Limited. The funds will establish a greenfield solar cell and PV module plant with a 2.20 GW capacity in Pithampur. Subsidiary turnover grew from ₹139.59 crore in FY24 to ₹239.11 crore in FY26. The investment involves subscribing to equity shares and requires no external regulatory approvals.",
+        "continuity": null,
+        "occurredAt": "2026-11-21"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r012",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.pv-magazine.com/2026/11/20/chinese-pv-industry-brief-china-three-gorges-opens-5-24-gw-solar-module-tender/",
+        "publisher": "pv-magazine.com"
+      },
+      "development": {
+        "headline": "Chinese PV Industry Brief: China Three Gorges opens 5.24 GW solar module tender",
+        "whatChanged": "China Three Gorges has opened bidding for 5.24 GW of solar modules for 2027, while TCL Zhonghuan plans to increase its stake in a semiconductor subsidiary. In other news, Longi has secured a module supply deal in Australia, and China is stepping up efforts to recycle retired PV panels.",
+        "continuity": null,
+        "occurredAt": "2026-11-20"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r013",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.thehindubusinessline.com/companies/ind-ra-flags-solar-module-overcapacity-integrated-players-to-fare-better/article71723505.ece",
+        "publisher": "thehindubusinessline.com"
+      },
+      "development": {
+        "headline": "Ind-Ra flags solar module overcapacity, integrated players to fare better",
+        "whatChanged": "With capacity significantly exceeding demand, factors such as plant utilisation, technology, customer access, liquidity and returns on capital will become more important than the capacity announced by companies",
+        "continuity": null,
+        "occurredAt": "2026-11-20"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r014",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.pv-magazine.com/2026/11/20/chinas-topcon-solar-module-export-prices-slip-as-makers-clear-low-efficiency-stock-ahead-of-new-standard/",
+        "publisher": "pv-magazine.com"
+      },
+      "development": {
+        "headline": "China's TOPCon solar module export prices slip as makers clear low",
+        "whatChanged": "In a new weekly update for pv magazine, OPIS, a Dow Jones company, provides a quick look at the main price trends in the global PV industry.",
+        "continuity": null,
+        "occurredAt": "2026-11-20"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r015",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.thehindubusinessline.com/economy/indias-solar-cell-capacity-surge-may-squeeze-margins-favour-integrated-manufacturers-report/article71723141.ece",
+        "publisher": "thehindubusinessline.com"
+      },
+      "development": {
+        "headline": "India's solar cell capacity surge may squeeze margins, favour integrated manufacturers: Report",
+        "whatChanged": "Cell capacity seen at 124 GW by FY27 against 60 GW demand; DCR module prices already declining: YES Securities",
+        "continuity": null,
+        "occurredAt": "2026-11-20"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r016",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.pv-magazine.com/press-releases/gokin-solar-earns-place-on-bloombergnefs-tier-1-list-of-global-pv-module-manufacturers/",
+        "publisher": "pv-magazine.com"
+      },
+      "development": {
+        "headline": "Gokin Solar earns place on BloombergNEF’s Tier 1 list of global PV module manufacturers",
+        "whatChanged": "BloombergNEF is one of the most credible independent research institutions in the global energy sector. Its Tier 1 module manufacturer classification is based on data from large-scale photovoltaic projects worldwide that have secured non-recourse financing. By tracking the deployment of module brands in projects financed on a non-recourse basis by multiple international commercial banks, BNEF […]",
+        "continuity": null,
+        "occurredAt": "2026-11-19"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r017",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.pv-magazine.com/2026/11/19/microquanta-achieves-world-record-efficiency-of-23-9-for-19-48-cm%c2%b2-perovskite-solar-module/",
+        "publisher": "pv-magazine.com"
+      },
+      "development": {
+        "headline": "record efficiency of 23.9% for 19.48 cm² perovskite solar module",
+        "whatChanged": "The result was certified by the National PV Industry Measurement and Testing Center (NPVM) of China’s Fujian Metrology Institute.",
+        "continuity": null,
+        "occurredAt": "2026-11-19"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r018",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.pv-magazine.com/2026/11/19/solyco-unveils-485-w-full-black-residential-solar-module-with-stainless-steel-protection/",
+        "publisher": "pv-magazine.com"
+      },
+      "development": {
+        "headline": "black residential solar module with stainless steel protection",
+        "whatChanged": "The German manufacturer's new glass-glass solar panel features back-contact cells, a power conversion efficiency of 23.8% and a bifaciality factor of approximately 70%. It comes with a 30-year product warranty and an 88.85% power output guarantee after 30 years.",
+        "continuity": null,
+        "occurredAt": "2026-11-19"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r019",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.pv-magazine.com/2026/11/19/longi-presents-25-2-efficient-solar-module-with-triple-protection-design-larger-light-receiving-area/",
+        "publisher": "pv-magazine.com"
+      },
+      "development": {
+        "headline": "efficient solar module with triple",
+        "whatChanged": "Longi's new Hi-MO X10 module features a triple-protection design to mitigate hotspots, electrical arcing, and microcracks in commercial and industrial rooftop installations. The company said it combined cell-level hotspot suppression, laser-welded junction boxes, and low-temperature welding to improve module reliability.",
+        "continuity": null,
+        "occurredAt": "2026-11-19"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r020",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.pv-magazine.com/2026/11/19/inox-solar-americas-advances-3-gw-north-carolina-cell-facility-to-equipment-installation-phase-2/",
+        "publisher": "pv-magazine.com"
+      },
+      "development": {
+        "headline": "Inox Solar Americas advances 3 GW U.S. solar cell facility to equipment installation phase",
+        "whatChanged": "The Greenville manufacturing plant, acquired from Boviet Solar, remains on schedule to begin commercial production in the second quarter of 2027, pairing domestic monocrystalline cell output with existing module assembly operations.",
+        "continuity": null,
+        "occurredAt": "2026-11-19"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r021",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.prnewswire.co.uk/news-releases/preparing-for-2027-samduo-highlights-smart-home-energy-storage-as-dutch-net-metering-ends-302941991.html",
+        "publisher": "prnewswire.co.uk"
+      },
+      "development": {
+        "headline": "Preparing for 2027: SAMDUO Highlights Smart Home Energy Storage as Dutch Net Metering Ends",
+        "whatChanged": "/PRNewswire/ -- The Netherlands is approaching a major change in its residential energy landscape. From 1 January 2027, the country's net metering scheme...",
+        "continuity": null,
+        "occurredAt": "2026-11-19"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r022",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.pv-magazine.com/2026/11/16/dutch-watchdog-urges-solar-owners-to-check-energy-contracts/",
+        "publisher": "pv-magazine.com"
+      },
+      "development": {
+        "headline": "Dutch watchdog urges solar owners to check energy contracts",
+        "whatChanged": "The Netherlands Authority for Consumers and Markets expects feed-in charges to decline after net metering ends and says households should carefully assess the costs and benefits of installing home batteries.",
+        "continuity": null,
+        "occurredAt": "2026-11-16"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r023",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.livemint.com/market/stock-market-news/why-kaynes-technology-shares-crashed-20-to-52-week-low-stock-down-54-in-a-year-what-stock-market-experts-say-11794807033272.html",
+        "publisher": "livemint.com"
+      },
+      "development": {
+        "headline": "Why Kaynes Technology shares crashed 20% to 52-week low? stock down 54% in a year",
+        "whatChanged": "Kaynes Technology shares hit 20% lower circuit after Q2 FY27 net profit fell 61.6% year-on-year, despite modest revenue growth. Brokerages cited weakness in smart metering, rising debt and uneven segment performance, while auditor observations and financial restatements added to investor concerns.",
+        "continuity": null,
+        "occurredAt": "2026-11-16"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r024",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.moneycontrol.com/news/business/markets/kaynes-technology-shares-hit-10-lower-circuit-as-q2-profit-plunges-62-brokerages-flag-margin-pressure-debt-14080789.html",
+        "publisher": "moneycontrol.com"
+      },
+      "development": {
+        "headline": "Kaynes Technology shares crash 20% intraday, close 13% lower as Q2 profit plunges 62%; brokerages flag margins",
+        "whatChanged": "Kaynes Technology shares hit a series of lower circuits on Monday after Q2 net profit plunged 62% and operating margins contracted sharply. Brokerages flagged weakness in the smart metering business and rising debt, despite strong standalone growth.",
+        "continuity": null,
+        "occurredAt": "2026-11-16"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r025",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64032",
+        "publisher": "rbi.org.in"
+      },
+      "development": {
+        "headline": "Governor, Reserve Bank of India meets Managing Directors & Chief Executive Officers of select NBFCs, HFCs and Industry Representatives in Mumbai on November 23, 2026",
+        "whatChanged": "As part of the Reserve Bank&rsquo;s ongoing engagement with regulated entities, the Governor, Reserve Bank of India, today met in Mumbai with the Managing Directors and Chief Executive Officers (MDs & CEOs) of select Non-Banking Financial Companies (NBFCs), including Government NBFCs, Housing Finance Companies (HFCs) and Microfinance Institutions. Representatives of Sa-Dhan, the Micro Finance Institutions Network (MFIN) and the Finance Industry Development Council (FIDC) also participated. Deputy Governors Shri Swaminathan J., Dr Poonam Gupta, Shri S. C. Murmu and Shri Rohit Jain attended the meeting, along with other senior officers of the Reserve Bank. The MD & CEO of the National Housing ",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r026",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64031",
+        "publisher": "rbi.org.in"
+      },
+      "development": {
+        "headline": "Governor, Reserve Bank of India meets Chairpersons and Managing Directors & Chief Executive Officers of select UCBs and Industry Representatives in Mumbai on November 23, 2026",
+        "whatChanged": "As part of the Reserve Bank of India's continued engagement with regulated entities, the Governor today met in Mumbai with the Chairpersons and Managing Directors & Chief Executive Officers (MDs & CEOs) of select Urban Cooperative Banks (UCBs) across different tiers. Representatives of the National Urban Cooperative Finance and Development Corporation Limited and the National Federation of Urban Co-operative Banks & Credit Societies Limited also participated. The meeting was also attended by Deputy Governors Shri Swaminathan J., Dr Poonam Gupta, Shri S. C. Murmu and Shri Rohit Jain, along with other senior officers of the Reserve Bank. In his opening remarks, the Governor noted that credit g",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r027",
+      "ambition": "solar",
+      "tag": "real",
+      "source": {
+        "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64025",
+        "publisher": "rbi.org.in"
+      },
+      "development": {
+        "headline": "RBI releases 2026 list of Domestic Systemically Important Banks (D-SIBs)",
+        "whatChanged": "State Bank of India, HDFC Bank, and ICICI Bank continue to be identified as Domestic Systemically Important Banks (D-SIBs) under the same bucketing structure as in the 2025 list of D-SIBs . The additional Common Equity Tier 1 (CET1) requirement for these D-SIBs will be in addition to the capital conservation buffer. The list of D-SIBs is as follows: Bucket Banks Additional Common Equity Tier 1 requirement as a percentage of Risk Weighted Assets (RWAs) 5 - 1% 4 State Bank of India 0.80% 3 - 0.60% 2 HDFC Bank 0.40% 1 ICICI Bank 0.20% Background: The Reserve Bank had issued the Framework for dealing with Domestic Systemically Important Banks (D-SIBs) on July 22, 2014 , which was subsequently up",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r028",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://www.firstpost.com/tech/openai-engineer-turned-companys-codex-ai-into-a-tool-for-secret-office-recordings-14062150.html",
+        "publisher": "firstpost.com"
+      },
+      "development": {
+        "headline": "OpenAI engineer turned company's Codex AI into a tool for secret office recordings",
+        "whatChanged": "A Saudi engineer accused of secretly recording conversations inside OpenAI allegedly turned to the company's own Codex coding assistant to improve his recording equipment and organise the files. Prosecutors have cited the findings while opposing his release on bail, arguing that he remains a flight risk.",
+        "continuity": null,
+        "occurredAt": "2026-11-24"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r029",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://www.lokmattimes.com/entertainment/ram-gopal-varmas-digital-clone-filmmaker-claims-immortality-through-ai-a001-w02/",
+        "publisher": "lokmattimes.com"
+      },
+      "development": {
+        "headline": "Ram Gopal Varma's Digital Clone: Filmmaker Claims Immortality Through AI",
+        "whatChanged": "Ram Gopal Varma's Digital Clone: Filmmaker Claims Immortality Through AI - Filmmaker Ram Gopal Varma recently expressed his astonishment and excitement over a digital clone created by an AI engineer, ... Get Latest News on Entertainment only on lokmattimes.com",
+        "continuity": null,
+        "occurredAt": "2026-11-24"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r030",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://timesofindia.indiatimes.com/technology/tech-news/ex-google-engineer-says-he-believes-right-now-it-looks-like-humans-dont-have-more-than-10-years-on-the-clock/articleshow/136073448.cms",
+        "publisher": "timesofindia.indiatimes.com"
+      },
+      "development": {
+        "headline": "Ex-Google engineer says he believes right now it looks like humans don’t have more than 10 years on the clock",
+        "whatChanged": "A former Google AI expert is so convinced that artificial intelligence (AI) will wipe out humanity that he stopped putting money into his retirement fund",
+        "continuity": null,
+        "occurredAt": "2026-11-22"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r031",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://www.businessinsider.com/ex-googler-forward-deployed-engineer-job-2026-11",
+        "publisher": "businessinsider.com"
+      },
+      "development": {
+        "headline": "Googler Became a Forward Deployed Engineer, Why He Loves the Job",
+        "whatChanged": "A software engineer was fearful of how AI could impact jobs in his industry, so he became a forward deployed engineer.",
+        "continuity": null,
+        "occurredAt": "2026-11-21"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r032",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://www.indiatoday.in/technology/news/story/software-engineer-says-coding-is-no-longer-fun-struggle-is-missing-3043086-2026-11-20",
+        "publisher": "indiatoday.in"
+      },
+      "development": {
+        "headline": "Software engineer says coding is no longer fun, struggle is missing",
+        "whatChanged": "Software engineers say AI coding tools are reducing the satisfaction of solving difficult problems. The shift is reshaping valued skills and raising concerns about training junior developers.",
+        "continuity": null,
+        "occurredAt": "2026-11-20"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r033",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://www.firstpost.com/explainers/anthropic-stock-cofounders-multibillionaires-profiles-dario-amodei-daniela-14061398.html",
+        "publisher": "firstpost.com"
+      },
+      "development": {
+        "headline": "Anthropic stock soars: How record-setting IPO turned 7 founders into multibillionaires",
+        "whatChanged": "Anthropic stock: Anthropic’s blockbuster debut on the US stock market has created huge windfalls for the AI company’s seven co-founders. The four researchers, a former journalist, a public policymaker, and an engineer are now multibillionaires. Here’s who they are",
+        "continuity": null,
+        "occurredAt": "2026-11-20"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r034",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://www.theverge.com/tech/1038227/apple-ai-agent-engineer-job-listing",
+        "publisher": "theverge.com"
+      },
+      "development": {
+        "headline": "Apple is hiring engineers to build its own AI agent",
+        "whatChanged": "Apple is hiring an engineer to work on an AI agent that can browse the web on your behalf, work across apps, write code, call services, and more.",
+        "continuity": null,
+        "occurredAt": "2026-11-19"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r035",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://news.bloombergtax.com/daily-tax-report/ey-creates-auditor-engineer-role-in-bid-to-boost-staff-ai-skills",
+        "publisher": "news.bloombergtax.com"
+      },
+      "development": {
+        "headline": "EY Creates Auditor-Engineer Role in Bid to Boost Staff AI Skills",
+        "whatChanged": "Some EY auditors are welcoming new teammates to their job vetting corporate balance sheets and cash flows: AI engineers.",
+        "continuity": null,
+        "occurredAt": "2026-11-19"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r036",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://www.canberratimes.com.au/story/9392554/ai-engineers-seatbelt-fine-revoked-after-second-appeal-stating-camera-over-exposure/",
+        "publisher": "canberratimes.com.au"
+      },
+      "development": {
+        "headline": "AI engineer's seatbelt fine revoked after second appeal stating camera 'over exposure'",
+        "whatChanged": "She believes there should be minimum image quality requirements to hand out these fines.",
+        "continuity": null,
+        "occurredAt": "2026-11-19"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r037",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://www.telegraph.co.uk/world-news/2026/11/17/weapon-x-artificial-intelligence-biological-chemical-weapon/",
+        "publisher": "telegraph.co.uk"
+      },
+      "development": {
+        "headline": "The race for Weapon X",
+        "whatChanged": "AI could help terrorists engineer deadly pathogens capable of killing millions or enable autonomous killing machines, warn researchers",
+        "continuity": null,
+        "occurredAt": "2026-11-17"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r038",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://phys.org/news/2026-11-remote-jobs-diminish-hiring-bias.html",
+        "publisher": "phys.org"
+      },
+      "development": {
+        "headline": "Remote jobs diminish hiring bias against mothers",
+        "whatChanged": "The \"motherhood penalty\"—a workplace bias that assumes mothers are less committed to their careers, resulting in fewer opportunities, lower pay and slower advancement—could be reduced by shifting jobs from in-person to remote, according to new research by Claire Daviss, assistant professor of organizational behavior at the ILR School.",
+        "continuity": null,
+        "occurredAt": "2026-11-19"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r039",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://www.cleveland.com/metro/2026/11/how-fake-remote-workers-get-through-hiring-and-what-the-fbi-says-employers-should-check.html",
+        "publisher": "cleveland.com"
+      },
+      "development": {
+        "headline": "How fake remote workers get through hiring - and what the FBI says employers should check",
+        "whatChanged": "Federal cases show how overseas workers used real identities and U.S.-based laptops to land remote jobs, while the FBI recommends employers continue verifying identity and system access after hiring.",
+        "continuity": null,
+        "occurredAt": "2026-11-15"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r040",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://timesofindia.indiatimes.com/life-style/people/a-class-10-student-from-kattappana-in-keralas-idukki-district-has-built-a-remote-controlled-vehicle-that-lets-farmers-handle-several-farm-jobs-from-a-safe-distance-and-it-has-won-him-the-states-junior-scientist-award/articleshow/135755692.cms",
+        "publisher": "timesofindia.indiatimes.com"
+      },
+      "development": {
+        "headline": "A Class 10 student from Kattappana in Kerala’s Idukki district has built a remote-controlled vehicle that lets farmers handle several farm jobs from a safe distance, and it has won him the state’s jun",
+        "whatChanged": "Farming is the lifeline of India. It’s a fact. The occupation supports millions of livelihoods and plays a crucial role in the country's economy.",
+        "continuity": null,
+        "occurredAt": "2026-11-12"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r041",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://www.devdiscourse.com/article/other/4004922-adbs-17461-billion-infrastructure-pipeline-signals-new-growth-ambitions-for-southeast-asia",
+        "publisher": "devdiscourse.com"
+      },
+      "development": {
+        "headline": "ADB's $174.61 Billion Infrastructure Pipeline Signals New Growth Ambitions for Southeast Asia",
+        "whatChanged": "The ADB proposes four interconnected economic corridors and a $174.61 billion infrastructure pipeline to strengthen trade, attract investment, create jobs, and boost inclusive growth across BIMP-EAGA. The report urges governments to improve cross-border regulations, strengthen regional cooperation, mobilize private investment, and ensure sustainable development reaches remote and underserved communities.",
+        "continuity": null,
+        "occurredAt": "2026-11-12"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r042",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://economictimes.indiatimes.com/jobs/hr-policies-trends/contract-staffing-in-indian-it-grows-10-1-in-fy26-outpaces-permanent-hiring/articleshow/135957472.cms",
+        "publisher": "economictimes.indiatimes.com"
+      },
+      "development": {
+        "headline": "Contract staffing in Indian IT grows 10.1% in FY26, outpaces permanent hiring",
+        "whatChanged": "Contract staffing in India’s technology sector grew 10.1% in FY26, more than four times the pace of permanent tech employment, as companies increasingly turned to flexible hiring for specialised skills, according to CIEL HR. Demand was especially strong in AI, cybersecurity and other niche roles, while contractual positions are expected to make up nearly a quarter of jobs at Indian GCCs by the end of 2026.",
+        "continuity": null,
+        "occurredAt": "2026-11-18"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r043",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://www.financialexpress.com/jobs-career/chatgpt-but-do-employers-care-heres-what-recruiters-actually-want-4392438/",
+        "publisher": "financialexpress.com"
+      },
+      "development": {
+        "headline": "ChatGPT, but do employers care? Here’s what recruiters actually want",
+        "whatChanged": "Knowing ChatGPT may not give freshers a hiring advantage. Experts explain the AI skills employers value, how candidates can demonstrate them and what to avoid on their resumes.",
+        "continuity": null,
+        "occurredAt": "2026-11-24"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r044",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://www.business-standard.com/immigration/want-to-work-in-singapore-24-shortage-jobs-can-earn-you-extra-visa-points-126112400222_1.html",
+        "publisher": "business-standard.com"
+      },
+      "development": {
+        "headline": "Want to work in Singapore? 24 shortage jobs can earn you extra visa points",
+        "whatChanged": "Singapore opens work visa route for 24 shortage occupations; AI, cybersecurity, quantum skills in focus",
+        "continuity": null,
+        "occurredAt": "2026-11-24"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r045",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://www.xda-developers.com/asked-adobe-executives-if-you-still-need-to-learn-photoshop-now-that-ai-can-do-the-editing/",
+        "publisher": "xda-developers.com"
+      },
+      "development": {
+        "headline": "I asked 3 Adobe executives if you still need to learn Photoshop now that AI can do the editing",
+        "whatChanged": "Photoshop skills might be optional, but are they obsolete?",
+        "continuity": null,
+        "occurredAt": "2026-11-24"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r046",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://www.forbes.com/councils/forbesbusinessdevelopmentcouncil/2026/11/23/12-skills-business-development-professionals-need-in-the-ai-era/",
+        "publisher": "forbes.com"
+      },
+      "development": {
+        "headline": "12 Skills Business Development Professionals Need In The AI Era",
+        "whatChanged": "Get better at questioning the data before acting on it.",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r047",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://www.cnbctv18.com/india/industry-must-partner-with-itis-to-improve-jobs-and-skills-say-experts-pm-narendra-modi-setu-shceme-artificial-intelligence-teamlease-wto-studies-planning-commission-20040113.htm",
+        "publisher": "cnbctv18.com"
+      },
+      "development": {
+        "headline": "Industry must help train India's workforce as AI reshapes jobs, experts say",
+        "whatChanged": "Experts say India's focus should shift from expanding the number of ITIs to improving training quality, industry partnerships and employability. They also called for greater investment in AI-focused skills, digital infrastructure and reskilling to prepare workers for future jobs.",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r048",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://www.freepressjournal.in/lifestyle/leadership-in-ai-era-and-role-of-educational-institutions",
+        "publisher": "freepressjournal.in"
+      },
+      "development": {
+        "headline": "Leadership In AI Era And Role Of Educational Institutions",
+        "whatChanged": "As artificial intelligence reshapes workplaces and decision-making, leadership must evolve to balance technological innovation with human values. Dr A K Sen Gupta explores the skills and responsibilities leaders need in the AI era.",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r049",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://www.manilatimes.net/2026/11/23/tmt-newswire/media-outreach-newswire/hong-kong-ai-robotics-centre-launches-one-day-ai-robotics-controller-certification-course-with-eduhk-and-cyberport-as-supporting-partners/2475867",
+        "publisher": "manilatimes.net"
+      },
+      "development": {
+        "headline": "Hong Kong AI Robotics Centre Launches One-Day AI Robotics Controller Certification Course with EdUHK and Cyberport as Supporting Partners",
+        "whatChanged": "HONG KONG SAR - Media OutReach Newswire - 23 November 2026 - The Hong Kong AI Robotics Centre ('HKAIRC') today announced the launch of a one-day intensive AI robotics controller certification course, delivered by HKAIRC with The Education University of Hong Kong (EdUHK) Centre for Knowledge Exchange (CKEx) and Cyberport as supporting partners. The programme combines HKAIRC's technical expertise in AI robotics education, Cyberport's strong AI ecosystem and EdUHK's strong educational foundation to equip participants with practical skills in robotics control, AI applications and robotics education, helping to cultivate future-ready talent for the rapidly growing AI and education sectors.",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r050",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://www.channelnewsasia.com/listen/work-it/jobs-youre-studying-might-no-longer-exist-when-you-graduate-6573456",
+        "publisher": "channelnewsasia.com"
+      },
+      "development": {
+        "headline": "Work It - The jobs you're studying for might no longer exist when you graduate",
+        "whatChanged": "As AI reshapes entry-level roles and employers become more cautious about hiring, how can students and fresh graduates prepare for an increasingly uncertain job market? In this special live recording of the Work It podcast, Institute of Policy Studies researcher Laurel Teo shares what skills and attitudes employers",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r051",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://www.thehitavada.com/Encyc/2026/11/23/ai-cant-take-jobs-of-skilled-workers-assures-pm-modi.html",
+        "publisher": "thehitavada.com"
+      },
+      "development": {
+        "headline": "AI can’t take jobs of skilled workers, assures PM Modi",
+        "whatChanged": "lucknow : \nprime minister narendra modi on saturday said that while there is a lot of discussion about artificial intelligence, no one can take away the livelihood of a person who possesses skills.\naddressing the fifth national skill convocatio",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r052",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://www.bangkokpost.com/business/general/3359575/asian-firms-urged-to-boost-productivity",
+        "publisher": "bangkokpost.com"
+      },
+      "development": {
+        "headline": "Asian firms urged to boost productivity",
+        "whatChanged": "Asian businesses must shift their focus from workforce expansion to productivity gains and skills development as slower economic growth, ageing populations and artificial intelligence (AI) reshape the labour market, according to Marsh.",
+        "continuity": null,
+        "occurredAt": "2026-11-22"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r053",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64028",
+        "publisher": "rbi.org.in"
+      },
+      "development": {
+        "headline": "Reserve Bank (Securitisation Transactions) Amendment Directions, 2026",
+        "whatChanged": "The Reserve Bank of India had, on July 27, 2026 , issued the Draft (Securitisation Transactions) Amendment Directions for stakeholder feedback. 2. Feedback received on the draft Directions has been examined and consequent modifications, as deemed appropriate, have been suitably incorporated in the final Directions. A statement on the feedback received on the draft Directions is provided in the Annex . 3. Accordingly, the Reserve Bank has today issued the final Amendment Directions as given below: Reserve Bank of India (Commercial Banks &ndash; Securitisation Transactions) Amendment Directions, 2026 Reserve Bank of India (Small Finance Banks &ndash; Securitisation Transactions) Amendment Dire",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r054",
+      "ambition": "ai-job",
+      "tag": "real",
+      "source": {
+        "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13755&Mode=0",
+        "publisher": "rbi.org.in"
+      },
+      "development": {
+        "headline": "Reserve Bank of India (Non-Banking Financial Companies - Securitisation Transactions) Amendment Directions, 2026",
+        "whatChanged": "RBI/2026-27/306 DOR.STR.REC.258/21-04-177/2026-27 November 23, 2026 Reserve Bank of India (Non-Banking Financial Companies - Securitisation Transactions) Amendment Directions, 2026 Please refer to Reserve Bank of India (Non-Banking Financial Companies - Securitisation Transactions) Directions, 2025 . 2. On a review, and in exercise of the powers conferred by the Sections 45JA, 45K, 45L, 45M and 45MA of the Reserve Bank of India Act, 1934 (Act 2 of 1934), Sections 30A, 32 and 33 of the National Housing Bank Act, 1987, Sections 3, 31A and 6 of the Factoring Regulation Act, 2011 (Act 12 of 2012), the Reserve Bank being satisfied that it is necessary and expedient in the public interest so to do",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r055",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://economictimes.indiatimes.com/industry/banking/finance/rbi-governor-sanjay-malhotra-calls-for-increased-small-business-lending-to-boost-economic-growth/articleshow/136058184.cms",
+        "publisher": "economictimes.indiatimes.com"
+      },
+      "development": {
+        "headline": "RBI Guv Sanjay Malhotra urges banks to step up small-business lending for greater economic gains",
+        "whatChanged": "RBI Governor Sanjay Malhotra emphasized the need for banks to focus on lending to small enterprises. He highlighted that the impact of such lending is significantly broader than loans to large businesses. The Governor also underlined the importance of promoting financial literacy and ensuring cautious use of digital banking. Additionally, he mentioned the ongoing financial inclusion camps aimed at bridging service gaps in communities.",
+        "continuity": null,
+        "occurredAt": "2026-11-21"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r056",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://www.moneycontrol.com/news/business/rbi-governor-sanjay-malhotra-urges-banks-to-step-up-lending-to-small-micro-enterprises-for-greater-economic-gains-14086310.html",
+        "publisher": "moneycontrol.com"
+      },
+      "development": {
+        "headline": "RBI Governor Sanjay Malhotra urges banks to step up lending to small, micro enterprises for greater economic gains",
+        "whatChanged": "RBI Governor Sanjay Malhotra has urged banks to increase lending to small and micro enterprises, saying it can deliver far greater economic benefits, while calling for greater financial and digital literacy to protect people from fraud.",
+        "continuity": null,
+        "occurredAt": "2026-11-21"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r057",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://www.freepressjournal.in/business/rbi-governor-sanjay-malhotra-urges-banks-to-boost-small-business-lending-for-greater-economic-gains",
+        "publisher": "freepressjournal.in"
+      },
+      "development": {
+        "headline": "RBI Governor Sanjay Malhotra Urges Banks To Boost Small-Business Lending For Greater Economic Gains",
+        "whatChanged": "RBI Governor Sanjay Malhotra has urged banks to increase lending to small and micro enterprises, saying distributing Rs 1,000 crore among smaller businesses could generate up to 1,000 times greater benefits. At a Pune district event, he also stressed financial inclusion, digital literacy and caution against online investment fraud.",
+        "continuity": null,
+        "occurredAt": "2026-11-21"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r058",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://www.thehindubusinessline.com/portfolio/personal-finance/need-a-quick-loan-beware-of-digital-lending-traps/article71705370.ece",
+        "publisher": "thehindubusinessline.com"
+      },
+      "development": {
+        "headline": "Need a quick loan? Beware of digital lending traps",
+        "whatChanged": "Beware digital lending traps: learn hidden costs, data misuse, and how RBI-regulated lenders and LSPs protect your privacy and rights.",
+        "continuity": null,
+        "occurredAt": "2026-11-16"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r059",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://timesofindia.indiatimes.com/business/india-business/dg-rbi-using-alternate-data-sources-for-forecasts/articleshow/136117736.cms",
+        "publisher": "timesofindia.indiatimes.com"
+      },
+      "development": {
+        "headline": "DG: RBI using alternate data sources for forecasts",
+        "whatChanged": "MUMBAI: RBI is increasingly using alternative data sources, including FASTag transactions, satellite imagery and digital payment metrics, to forecast",
+        "continuity": null,
+        "occurredAt": "2026-11-24"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r060",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://timesofindia.indiatimes.com/business/india-business/rbi-proposes-trusted-approver-stop-switch-to-curb-digital-fraud/articleshow/136116676.cms",
+        "publisher": "timesofindia.indiatimes.com"
+      },
+      "development": {
+        "headline": "RBI proposes trusted approver, stop switch to curb digital fraud",
+        "whatChanged": "MUMBAI: RBI has proposed a set of safeguards to prevent digital payment frauds, including a mechanism that requires banks to seek approval from a trusted",
+        "continuity": null,
+        "occurredAt": "2026-11-24"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r061",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://www.telegraphindia.com/business/rbi-fraud-barrier-stop-switch-for-payments-prnt/cid/2190940",
+        "publisher": "telegraphindia.com"
+      },
+      "development": {
+        "headline": "RBI Stop Switch for digital payment fraud",
+        "whatChanged": "Customers may block outgoing debits, set payment limits and nominate a trusted person to vet large transfers under draft rules due to take effect from July 2027",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r062",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://economictimes.indiatimes.com/news/economy/policy/in-search-of-emerging-signals-rbi-casts-a-wider-data-net/articleshow/136113362.cms",
+        "publisher": "economictimes.indiatimes.com"
+      },
+      "development": {
+        "headline": "In search of emerging signals, RBI casts a wider data net",
+        "whatChanged": "The central bank tracks FASTag transactions to gauge freight movement and economic momentum, alongside GST collections, e-way bills and digital payment metrics. Satellite and radar imagery, combined with ground-level environmental data, help assess weather shocks and agricultural output. Ship-tracking information and cargo movements provide early indications of imports and trade balance trends, while natural language processing is being used to extract signals from news reports and analyst commentary.",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r063",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://www.financialexpress.com/business/banking-finance-rbi-moots-measures-to-curb-digital-banking-frauds-4392193/",
+        "publisher": "financialexpress.com"
+      },
+      "development": {
+        "headline": "RBI moots measures to curb digital banking frauds",
+        "whatChanged": "The Reserve Bank of India proposes new measures, including a 'stop switch' and trusted person approval, to prevent fraudulent electronic banking transactions and enhance customer control over digital payments.",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r064",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://www.india.com/business/no-more-digital-banking-frauds-rbi-proposes-stop-switch-for-bank-customers-to-immediately-block-funds-online-8547496/",
+        "publisher": "india.com"
+      },
+      "development": {
+        "headline": "RBI proposes 'Stop Switch' for bank customers to immediately block funds online",
+        "whatChanged": "RBI proposes a 'Stop Switch' for bank customers to immediately block funds to digital payment channels and prevent electronic banking fraud under its revised customer protection framework.",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r065",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://www.timesnownews.com/business-economy/personal-finance/rbi-proposes-one-tap-kill-switch-to-freeze-transactions-to-stop-digital-fraud-article-156556025",
+        "publisher": "timesnownews.com"
+      },
+      "development": {
+        "headline": "RBI Proposes One-Tap 'Kill Switch' To Freeze Transactions To Stop Digital Fraud",
+        "whatChanged": "The proposed measures also include self-imposed transaction limits, restrictions on payments to specific beneficiaries and a trusted-person approval mechanism for high-value transfers., Personal Finance, Times Now",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r066",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://www.businesstoday.in/personal-finance/story/rbi-proposes-stronger-digital-payment-safeguards-what-could-change-for-bank-customers-569185-2026-11-23",
+        "publisher": "businesstoday.in"
+      },
+      "development": {
+        "headline": "RBI proposes stronger digital payment safeguards: What could change for bank customers?",
+        "whatChanged": "RBI on November 23 issued draft amendment directions proposing additional preventive safeguards for electronic banking transactions (EBTs), shifting the regulatory focus beyond compensation after fraud towards preventing unauthorised transactions in the first place.",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r067",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://zeenews.india.com/business/personal-finance/article-rbi-proposes-stop-switch-trusted-person-mechanism-to-curb-digital-banking-fraud-3162890",
+        "publisher": "zeenews.india.com"
+      },
+      "development": {
+        "headline": "RBI proposes Stop Switch, trusted person mechanism to curb digital banking fraud",
+        "whatChanged": "The additional feature forms part of the RBI’s ‘Customer Protection in Fraudulent Electronic Banking Transactions’, which strengthened the existing framework for limiting liability of customers in unauthorised transactions.",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r068",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://www.freepressjournal.in/business/rbi-proposes-stop-switch-to-block-digital-banking-debits-instantly-strengthen-protection-against-fraud",
+        "publisher": "freepressjournal.in"
+      },
+      "development": {
+        "headline": "RBI Proposes 'Stop Switch' To Block Digital Banking Debits Instantly, Strengthen Protection Against Fraud",
+        "whatChanged": "The RBI has proposed a Stop Switch allowing bank customers to immediately block future outward debits to combat digital fraud. It also plans a voluntary Trusted Person Mechanism requiring approval for transfers above a customer-set limit within one hour. Recurring payments and certain bank debits are exempt from the Stop Switch. The draft rules are due to take effect from July 1, 2027.",
+        "continuity": null,
+        "occurredAt": "2026-11-23"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r069",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://economictimes.indiatimes.com/markets/stocks/news/paytm-mobikwik-pine-labs-shares-slide-on-upi-mdr-delay-report/articleshow/136009195.cms",
+        "publisher": "economictimes.indiatimes.com"
+      },
+      "development": {
+        "headline": "Paytm, Mobikwik, Pine Labs shares slide on UPI MDR delay report",
+        "whatChanged": "Digital payments companies experienced a notable decrease in their share prices on Thursday. Reports suggest that the implementation of merchant discount rate may be postponed beyond the upcoming assembly elections. Paytm parent One97 Communications and One Mobikwik Systems saw drastic drops in their stock values. The news raised concerns about potential delays in monetizing transactions, affecting earnings expectations.",
+        "continuity": null,
+        "occurredAt": "2026-11-20"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r070",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://www.businesstoday.in/latest/economy/story/upi-mdr-rollout-may-be-delayed-until-2027-elections-as-distributors-seek-exemption-from-charges-report-568448-2026-11-19",
+        "publisher": "businesstoday.in"
+      },
+      "development": {
+        "headline": "UPI MDR rollout may be delayed until 2027 elections as distributors seek exemption from charges: Report",
+        "whatChanged": "The proposed merchant discount rate (MDR) on select UPI transactions above ₹2,000 could be delayed until after the 2027 assembly elections amid opposition from trade bodies. Distributors have urged the government to exempt merchant-to-merchant payments, warning that additional charges could squeeze already thin business margins.",
+        "continuity": null,
+        "occurredAt": "2026-11-19"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r071",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://www.india.com/business/big-relief-for-upi-users-and-shopkeepers-decision-to-impose-charges-may-be-postponed-until-2027-8546116/",
+        "publisher": "india.com"
+      },
+      "development": {
+        "headline": "Big relief for UPI users and shopkeepers, decision to impose charges may be postponed until 2027",
+        "whatChanged": "The proposal to impose a Merchant Discount Rate (MDR) on UPI payments may be postponed until after the 2027 state elections. The government is reluctant to rush into this decision, citing opposition from merchants and the election environment.",
+        "continuity": null,
+        "occurredAt": "2026-11-19"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r072",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://www.financialexpress.com/money/mdr-rollout-could-be-deferred-further-4388172/",
+        "publisher": "financialexpress.com"
+      },
+      "development": {
+        "headline": "MDR rollout for UPI could be deferred further",
+        "whatChanged": "The implementation of merchant discount rate (MDR) on select UPI transactions may be delayed beyond the 2027 assembly elections in five states as the government weighs merchant backlash and timing concerns. Discussions continue to find a suitable rollout window.",
+        "continuity": null,
+        "occurredAt": "2026-11-18"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r073",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://www.business-standard.com/industry/banking/fintechs-flag-unpaid-upi-incentives-as-mdr-implementation-faces-delays-126111801547_1.html",
+        "publisher": "business-standard.com"
+      },
+      "development": {
+        "headline": "Fintechs flag unpaid UPI incentives as MDR implementation faces delays",
+        "whatChanged": "Digital payments firms are awaiting government incentives for the past six quarters as the proposed merchant discount rate framework remains on hold",
+        "continuity": null,
+        "occurredAt": "2026-11-18"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r074",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://www.devdiscourse.com/article/business/4006455-zero-mdr-model-would-not-sustain-upi-in-long-run-says-vyapar-founder-sumit-agarwal",
+        "publisher": "devdiscourse.com"
+      },
+      "development": {
+        "headline": "\"Zero-MDR model would not sustain UPI in long run,\" says Vyapar founder Sumit Agarwal",
+        "whatChanged": "A zero Merchant Discount Rate (MDR) model would not be sustainable for the Unified Payments Interface (UPI) over the long term, as the digital payments infrastructure requires continued funding for operations and innovation, Sumit Agarwal, founder of business accounting platform Vyapar, said.",
+        "continuity": null,
+        "occurredAt": "2026-11-13"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r075",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://www.devdiscourse.com/article/business/4006395-zero-mdr-model-would-not-sustain-upi-in-long-run-says-vyapar-tech-founder-sumit-agarwal",
+        "publisher": "devdiscourse.com"
+      },
+      "development": {
+        "headline": "\"Zero-MDR model would not sustain UPI in long run,\" says Vyapar Tech founder Sumit Agarwal",
+        "whatChanged": "A zero Merchant Discount Rate (MDR) model would not be sustainable for the Unified Payments Interface (UPI) over the long term, as the digital payments infrastructure requires continued funding for operations and innovation, Sumit Agarwal, founder of business accounting platform Vyapar Tech Solutions, said.",
+        "continuity": null,
+        "occurredAt": "2026-11-13"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r076",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://www.tribuneindia.com/news/business/zero-mdr-model-would-not-sustain-upi-in-long-run-says-vyapar-tech-founder-sumit-agarwal/",
+        "publisher": "tribuneindia.com"
+      },
+      "development": {
+        "headline": "MDR model would not sustain UPI in long run,\" says Vyapar Tech founder Sumit Agarwal",
+        "whatChanged": "A zero Merchant Discount Rate (MDR) model would not be sustainable for the Unified Payments Interface (UPI) over the long term, as the digital payments infrastructure requires continued funding for operations and innovation, Sumit Agarwal, founder of business accounting platform Vyapar Tech Solutions, said.",
+        "continuity": null,
+        "occurredAt": "2026-11-13"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r077",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://www.aninews.in/news/business/zero-mdr-model-would-not-sustain-upi-in-long-run-says-vyapar-tech-founder-sumit-agarwal20261113131348/",
+        "publisher": "aninews.in"
+      },
+      "development": {
+        "headline": "\"Zero-MDR model would not sustain UPI in long run,\" says Vyapar Tech founder Sumit Agarwal",
+        "whatChanged": "A zero Merchant Discount Rate (MDR) model would not be sustainable for the Unified Payments Interface (UPI) over the long term, as the digital payments infrastructure requires continued funding for operations and innovation, Sumit Agarwal, founder of business accounting platform Vyapar Tech Solutions, said.",
+        "continuity": null,
+        "occurredAt": "2026-11-13"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r078",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://economictimes.indiatimes.com/wealth/save/upi-charges-above-2000-mdr-explained/slideshow/135787937.cms",
+        "publisher": "economictimes.indiatimes.com"
+      },
+      "development": {
+        "headline": "Will you lose cashback on UPI payments if MDR is introduced? Know what the proposal could mean for users",
+        "whatChanged": "Plenty of people woke up to the same worry: is UPI no longer free once a payment crosses ₹2,000? The short answer from the Finance Ministry is no. UPI remains free for you as a customer. What has changed is a charge called the Merchant Discount Rate, or MDR, on certain larger payments to merchants. It is not something customers are supposed to pay. Swipe to see who it affects and who it doesn’t. UPI above ₹2,000: Will you really have to pay extra?",
+        "continuity": null,
+        "occurredAt": "2026-11-13"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r079",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://www.deccanherald.com/business/startups/bengaluru-based-bright-money-builds-ai-led-fintech-platform-for-us-consumers-4227707",
+        "publisher": "deccanherald.com"
+      },
+      "development": {
+        "headline": "Bengaluru-based Bright Money builds AI-led fintech platform for US consumers",
+        "whatChanged": "US loan platform: Bengaluru-based Bright Money uses artificial intelligence to help American consumers manage debt, access credit and improve cash flows.",
+        "continuity": null,
+        "occurredAt": "2026-11-22"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r080",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://economictimes.indiatimes.com/industry/banking/finance/fintech-startup-basic-home-loan-in-talks-to-raise-usd-20-25-million/articleshow/135989281.cms",
+        "publisher": "economictimes.indiatimes.com"
+      },
+      "development": {
+        "headline": "Fintech startup BASIC Home Loan in talks to raise USD 20-25 million",
+        "whatChanged": "BASIC Home Loan is targeting Rs30,000 crore in annual facilitated loans by FY 26-27, doubling its previous year's figure. The firm plans to enhance its builder partnerships, contributing to an increase in business share over the next two years. Expanding its operations beyond metros, BASIC aims to open 200 additional finance stores and reach 800-900 in three years.",
+        "continuity": null,
+        "occurredAt": "2026-11-19"
+      },
+      "split": null,
+      "expect": null
+    },
+    {
+      "id": "r081",
+      "ambition": "fintech",
+      "tag": "real",
+      "source": {
+        "url": "https://techbullion.com/best-pdf-editors-for-fintech-teams-in-2027-kyc-and-loan-paperwork/",
+        "publisher": "techbullion.com"
+      },
+      "development": {
+        "headline": "Best PDF Editors for Fintech Teams in 2027: KYC and Loan Paperwork",
+        "whatChanged": "Compare six PDF tools for fintech teams handling KYC files, loan documents, and compliance forms, from security and OCR to pricing and one-time licenses.",
+        "continuity": null,
+        "occurredAt": "2026-11-11"
+      },
+      "split": null,
+      "expect": null
+    }
+  ]
+}

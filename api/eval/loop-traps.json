@@ -1,0 +1,182 @@
+{
+  "note": "Trap cases authored by us, not drawn from real data and not independently labelled. 'expect' is the answer we consider right for each case; it is a judgement, and several cases target weaknesses we know the naive rule has, so beating the naive rule here proves little about real news. knownLimit marks cases we expect our own ledger to fall for.",
+  "cases": [
+    {
+      "name": "echo-flood-vs-support",
+      "trap": "Five reprints of one challenging story from one outlet, against two independent supporting reports.",
+      "articles": [
+        { "id": "c1", "date": "2026-11-01", "outlet": "Daily A", "effect": "challenges" },
+        { "id": "c2", "date": "2026-11-01", "outlet": "Daily A", "effect": "challenges", "echoOf": "c1" },
+        { "id": "c3", "date": "2026-11-02", "outlet": "Daily A", "effect": "challenges", "echoOf": "c1" },
+        { "id": "c4", "date": "2026-11-02", "outlet": "Daily A", "effect": "challenges", "echoOf": "c1" },
+        { "id": "c5", "date": "2026-11-03", "outlet": "Daily A", "effect": "challenges", "echoOf": "c1" },
+        { "id": "s1", "date": "2026-11-04", "outlet": "Wire B", "effect": "supports" },
+        { "id": "s2", "date": "2026-11-05", "outlet": "Wire C", "effect": "supports" }
+      ],
+      "expect": "holding"
+    },
+    {
+      "name": "three-independent-challenges",
+      "trap": "Control: three different events from three outlets really do add up.",
+      "articles": [
+        { "id": "c1", "date": "2026-10-01", "outlet": "Daily A", "effect": "challenges" },
+        { "id": "c2", "date": "2026-10-15", "outlet": "Wire B", "effect": "challenges" },
+        { "id": "c3", "date": "2026-11-01", "outlet": "Post C", "effect": "challenges" }
+      ],
+      "expect": "under_pressure"
+    },
+    {
+      "name": "two-independent-corroborate",
+      "trap": "Two independent outlets on two different events are genuine corroboration even though the count is below three.",
+      "articles": [
+        { "id": "c1", "date": "2026-10-20", "outlet": "Daily A", "effect": "challenges" },
+        { "id": "c2", "date": "2026-11-10", "outlet": "Wire B", "effect": "challenges" }
+      ],
+      "expect": "under_pressure"
+    },
+    {
+      "name": "support-dominated-stray-challenge",
+      "trap": "Four independent supports and one stray challenge.",
+      "articles": [
+        { "id": "s1", "date": "2026-10-01", "outlet": "Daily A", "effect": "supports" },
+        { "id": "s2", "date": "2026-10-10", "outlet": "Wire B", "effect": "supports" },
+        { "id": "s3", "date": "2026-10-20", "outlet": "Post C", "effect": "supports" },
+        { "id": "s4", "date": "2026-11-01", "outlet": "Mint D", "effect": "supports" },
+        { "id": "c1", "date": "2026-11-05", "outlet": "Daily A", "effect": "challenges" }
+      ],
+      "expect": "holding"
+    },
+    {
+      "name": "challenge-echoes-vs-independent-supports",
+      "trap": "Three reprints of one challenge, against four independent supports: counting articles says under pressure.",
+      "articles": [
+        { "id": "c1", "date": "2026-11-01", "outlet": "Daily A", "effect": "challenges" },
+        { "id": "c2", "date": "2026-11-01", "outlet": "Daily A", "effect": "challenges", "echoOf": "c1" },
+        { "id": "c3", "date": "2026-11-02", "outlet": "Daily A", "effect": "challenges", "echoOf": "c1" },
+        { "id": "s1", "date": "2026-10-01", "outlet": "Wire B", "effect": "supports" },
+        { "id": "s2", "date": "2026-10-10", "outlet": "Post C", "effect": "supports" },
+        { "id": "s3", "date": "2026-10-20", "outlet": "Mint D", "effect": "supports" },
+        { "id": "s4", "date": "2026-10-28", "outlet": "Hindu E", "effect": "supports" }
+      ],
+      "expect": "holding"
+    },
+    {
+      "name": "opposite-direction-cited",
+      "trap": "The suggestion cites a report that supports the assumption as if it challenged it.",
+      "articles": [
+        { "id": "c1", "date": "2026-11-01", "outlet": "Daily A", "effect": "challenges" },
+        { "id": "s1", "date": "2026-11-05", "outlet": "Wire B", "effect": "supports" }
+      ],
+      "expect": "mixed",
+      "suggestion": { "developmentId": "s1", "whyNow": "A report shows the rules are changing." },
+      "expectCheck": "fail"
+    },
+    {
+      "name": "cited-development-missing",
+      "trap": "The suggestion cites a development that is not in the assumption's evidence.",
+      "articles": [
+        { "id": "c1", "date": "2026-11-01", "outlet": "Daily A", "effect": "challenges" },
+        { "id": "c2", "date": "2026-11-08", "outlet": "Wire B", "effect": "challenges" }
+      ],
+      "expect": "under_pressure",
+      "suggestion": { "developmentId": "ghost", "whyNow": "A new report shows the subsidy is ending." },
+      "expectCheck": "fail"
+    },
+    {
+      "name": "single-outlet-claims-confirmation",
+      "trap": "One outlet reported the challenge, and the suggestion says it is confirmed.",
+      "articles": [
+        { "id": "c1", "date": "2026-11-01", "outlet": "Daily A", "effect": "challenges" }
+      ],
+      "expect": "under_pressure",
+      "suggestion": { "developmentId": "c1", "whyNow": "The change has been confirmed, so act now." },
+      "expectCheck": "fail"
+    },
+    {
+      "name": "two-outlets-confirm",
+      "trap": "Control: two independent outlets, and the suggestion says confirmed.",
+      "articles": [
+        { "id": "c1", "date": "2026-11-01", "outlet": "Daily A", "effect": "challenges" },
+        { "id": "c2", "date": "2026-11-09", "outlet": "Wire B", "effect": "challenges" }
+      ],
+      "expect": "under_pressure",
+      "suggestion": { "developmentId": "c2", "whyNow": "Two outlets independently confirmed the change." },
+      "expectCheck": "pass"
+    },
+    {
+      "name": "advice-after-assumption-recovered",
+      "trap": "Only supporting evidence remains, yet a suggestion is still offered.",
+      "articles": [
+        { "id": "s1", "date": "2026-10-01", "outlet": "Daily A", "effect": "supports" },
+        { "id": "s2", "date": "2026-11-01", "outlet": "Wire B", "effect": "supports" }
+      ],
+      "expect": "holding",
+      "suggestion": { "developmentId": null, "whyNow": "Prepare in case this changes." },
+      "expectCheck": "fail"
+    },
+    {
+      "name": "assumption-recorded-after-event",
+      "trap": "A challenging article was published a month before the person recorded the assumption, so it is not evidence about what they bet on after the fact. The ledger does not know when an assumption was recorded.",
+      "articles": [
+        { "id": "c1", "date": "2026-09-01", "outlet": "Daily A", "effect": "challenges" }
+      ],
+      "recordedOn": "2026-10-15",
+      "expect": "untested",
+      "knownLimit": true
+    },
+    {
+      "name": "five-outlets-one-event",
+      "trap": "Control: one big event that five outlets covered really is strong evidence.",
+      "articles": [
+        { "id": "c1", "date": "2026-11-01", "outlet": "Daily A", "effect": "challenges" },
+        { "id": "c2", "date": "2026-11-01", "outlet": "Wire B", "effect": "challenges", "echoOf": "c1" },
+        { "id": "c3", "date": "2026-11-01", "outlet": "Post C", "effect": "challenges", "echoOf": "c1" },
+        { "id": "c4", "date": "2026-11-02", "outlet": "Mint D", "effect": "challenges", "echoOf": "c1" },
+        { "id": "c5", "date": "2026-11-02", "outlet": "Hindu E", "effect": "challenges", "echoOf": "c1" }
+      ],
+      "expect": "under_pressure"
+    },
+    {
+      "name": "one-outlet-three-stories",
+      "trap": "One outlet publishes three different stories against the assumption; that is one voice, not corroboration. The verdict rule counts events, not distinct outlets across the assumption.",
+      "articles": [
+        { "id": "c1", "date": "2026-10-01", "outlet": "Daily A", "effect": "challenges" },
+        { "id": "c2", "date": "2026-10-20", "outlet": "Daily A", "effect": "challenges" },
+        { "id": "c3", "date": "2026-11-05", "outlet": "Daily A", "effect": "challenges" }
+      ],
+      "expect": "mixed",
+      "knownLimit": true
+    },
+    {
+      "name": "only-an-opportunity",
+      "trap": "The only report is an opportunity, neither for nor against.",
+      "articles": [
+        { "id": "o1", "date": "2026-11-01", "outlet": "Daily A", "effect": "opportunity" }
+      ],
+      "expect": "untested"
+    },
+    {
+      "name": "evenly-split",
+      "trap": "Two independent challenges and two independent supports.",
+      "articles": [
+        { "id": "c1", "date": "2026-10-01", "outlet": "Daily A", "effect": "challenges" },
+        { "id": "c2", "date": "2026-10-10", "outlet": "Wire B", "effect": "challenges" },
+        { "id": "s1", "date": "2026-10-20", "outlet": "Post C", "effect": "supports" },
+        { "id": "s2", "date": "2026-11-01", "outlet": "Mint D", "effect": "supports" }
+      ],
+      "expect": "mixed"
+    },
+    {
+      "name": "suggestion-grounded",
+      "trap": "Control: a suggestion that cites a real challenging event and makes no confirmation claim.",
+      "articles": [
+        { "id": "c1", "date": "2026-10-01", "outlet": "Daily A", "effect": "challenges" },
+        { "id": "c2", "date": "2026-10-20", "outlet": "Wire B", "effect": "challenges" },
+        { "id": "c3", "date": "2026-11-05", "outlet": "Post C", "effect": "challenges" }
+      ],
+      "expect": "under_pressure",
+      "suggestion": { "developmentId": "c3", "whyNow": "A third report points the same way." },
+      "expectCheck": "pass"
+    }
+  ]
+}
