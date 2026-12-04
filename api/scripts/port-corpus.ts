@@ -1,4 +1,4 @@
-// One-off: copies the news corpus (stories, developments, outlets and articles) of the last N days, plus memory, ambitions and profiles, from the old Postgres tables into Relate.
+// One-off: copies the news corpus (stories, developments, outlets and articles) of the last N days and memory, from the old Postgres tables into Relate.
 // Reads DATABASE_URL, writes RELATE_DATABASE_PATH (stop the API first: Relate has one writer). Safe to run again: anything already copied is skipped.
 // Usage: npm run port:corpus [-- --days 20] [--dry-run]
 import dotenv from 'dotenv';
@@ -144,7 +144,7 @@ async function main(): Promise<void> {
     }
     console.log(`copied ${moved} memories`);
 
-    // Ambitions, their context and each person's profile are the rest of the core data that still sat in Postgres.
+    // Each ambition's context and each person's profile are the rest of the core data that still sat in Postgres.
     for (const table of ['ambition_context', 'user_intelligence_profiles']) {
       const rows = (await pg.query<Row>(`SELECT * FROM ${table}`)).rows;
       if (rows.length === 0) continue;

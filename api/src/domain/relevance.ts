@@ -16,7 +16,7 @@ export const THRESHOLDS = {
   // Query-vs-document cosine on this embedding model: related >= 0.62, unrelated <= 0.51. A stated interest is a
   // short phrase, so it must clear a higher bar than that to count as a match.
   memoryMatch: 0.68,
-  // Measured on the live store (992 events a person): 0.55 let 41-50% through to the model, 0.6 about 13-16%.
+  // Measured with npm run eval:gate (964 developments a person): 0.55 let 40-50% through to the model, 0.6 about 13-16%.
   ambitionCandidate: 0.6,
   ambitionConfidenceMin: 0.5,
   // A development at or above this world significance is considered by the must-know pass.

@@ -38,6 +38,7 @@
     "eval:labels-score": "tsx scripts/labelling-score.ts",
     "eval:asof": "tsx scripts/eval-loop-asof.ts",
     "eval:traps": "tsx scripts/eval-loop-traps.ts",
+    "eval:gate": "tsx scripts/eval-gate.ts",
     "graph:verdict": "tsx scripts/graph-verdict.ts",
     "graph:whatif": "tsx scripts/graph-whatif.ts",
     "graph:pack": "tsx scripts/graph-pack.ts",
