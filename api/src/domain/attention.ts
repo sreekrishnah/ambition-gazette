@@ -1,6 +1,7 @@
-import { Attention, RelevanceBasis } from './types';
+import { Attention } from './types';
 
-// Pure attention rules. No I/O.
+// Attention constants and the check on model output. Which level an item gets is decided in the graph (services/graphScoring.ts),
+// which imports ATTENTION_THRESHOLDS from here.
 
 export const ATTENTION_THRESHOLDS = {
   challengeConfidence: 0.6,
@@ -37,28 +38,3 @@ export function impactAccepted(impact: ModelImpact, confidence: number, validIds
 }
 
 export const ATTENTION_RANK: Record<Attention, number> = { act: 0, know: 1, fyi: 2 };
-
-const KNOW_BASES: readonly RelevanceBasis[] = ['temporary_interest', 'preference', 'tracked'];
-
-/**
- * Any claim about an assumption (challenge, confirmation or opportunity) counts only when the development is directly
- * linked to the ambition and the model was confident; a weaker claim would turn every adjacent headline into an alarm
- * or a false reassurance.
- */
-export function effectiveImpact(
-  impact: AssumptionImpact | null | undefined,
-  relation: 'direct' | 'indirect' | 'none',
-  confidence: number,
-): AssumptionImpact | null {
-  if (!impact || impact.effect === 'none') return null;
-  if (!(relation === 'direct' && confidence >= ATTENTION_THRESHOLDS.challengeConfidence)) return null;
-  return impact;
-}
-
-export function decideAttention(input: { basis: RelevanceBasis | null; score: number; impact: AssumptionImpact | null }): Attention {
-  if (input.impact?.effect === 'challenges') return 'act';
-  if (input.impact?.effect === 'opportunity') return 'know';
-  if (input.basis && KNOW_BASES.includes(input.basis)) return 'know';
-  if (input.basis === 'ambition' && input.score >= ATTENTION_THRESHOLDS.knowScore) return 'know';
-  return 'fyi';
-}

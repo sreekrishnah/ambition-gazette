@@ -52,7 +52,7 @@ export function embeddingText(node: { name?: string; category?: string; headline
 
 export function setEmbedding(
   relate: RelateService,
-  label: 'MarketFactor' | 'Development',
+  label: 'MarketFactor' | 'Development' | 'Ambition',
   id: string,
   vector: number[],
   dimensions = EMBEDDING_DIMENSIONS

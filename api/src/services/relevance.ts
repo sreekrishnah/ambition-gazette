@@ -1,6 +1,6 @@
 import { assessRelevance } from '../ai/tasks';
 import { AssumptionImpact, impactAccepted } from '../domain/attention';
-import { AmbitionAssessment, AmbitionCandidate, DevelopmentFacts, RelevanceDecision, decideRelevance } from '../domain/relevance';
+import { AmbitionAssessment, AmbitionCandidate, DevelopmentFacts, RelevanceDecision, ScoreArgs, decideRelevance } from '../domain/relevance';
 import { independentSourceCount } from '../domain/sources';
 import { MemoryRow } from '../domain/types';
 import { createLogger } from '../lib/logger';
@@ -8,7 +8,8 @@ import { DevelopmentView, corpus } from './corpus';
 import { decisions } from './decisions';
 import { findExposure, matchAmbitions } from './graphRetrieval';
 import { liveFounderId } from './graphSync';
-import { readStanding } from './relevanceGraph';
+import { scoreInGraph } from './graphScoring';
+import { readGate } from './relevanceGraph';
 import { getRelate } from '../lib/relate';
 import { supabase, unwrapMaybe } from '../lib/supabase';
 import { AssumptionRow, assumptionsKey, listAssumptions, recordSignal, retractSignals } from './assumptions';
@@ -167,7 +168,7 @@ export async function evaluateDevelopment(ctx: UserRelevanceContext, dev: Develo
       ? Promise.resolve(matchAmbitions(getRelate(), ctx.userId, dev.embedding, ctx.ambitions.size))
       : Promise.resolve([]),
   ]);
-  const standing = readStanding(getRelate(), {
+  const standing = readGate(getRelate(), {
     userId: ctx.userId,
     storyId: dev.storyId,
     developmentId: dev.id,
@@ -176,11 +177,10 @@ export async function evaluateDevelopment(ctx: UserRelevanceContext, dev: Develo
     similarities: similar.map((m) => ({ id: m.id, similarity: m.similarity })),
     now: new Date(),
   });
-  // The graph decides first: does a path run from this development through a market factor to one of this person's assumptions?
-  // If so, the ambition it ends at is the one to assess, even when another ambition is textually closer.
-  const reached = findExposure(getRelate(), { developmentId: `dev_${dev.id}`, founderId: liveFounderId(ctx.userId) }).map((e) => e.ambitionId.replace(/^amb_/, ''));
+  // The graph decided whether the model may be asked. When a path reaches the person's assumptions, the ambition it ends at is the
+  // one to assess, even when another ambition is textually closer; otherwise (a follow or a tracked story) the nearest ambition is.
+  const reached = standing.reached.map((id) => id.replace(/^amb_/, ''));
   const match = ambitionMatches.find((m) => reached.includes(m.id)) ?? ambitionMatches[0];
-  const graphReach = reached.length > 0 && ambitionMatches.some((m) => reached.includes(m.id));
   const candidate: AmbitionCandidate | null = match ? { id: match.id, title: match.title, priority: match.priority, similarity: match.similarity } : null;
   const ambition = candidate ? (ctx.ambitions.get(candidate.id) ?? null) : null;
 
@@ -188,7 +188,7 @@ export async function evaluateDevelopment(ctx: UserRelevanceContext, dev: Develo
     development: facts,
     standing,
     ambition: candidate,
-    graphReach,
+    scorer: (args: ScoreArgs) => scoreInGraph(getRelate(), args),
     identity: ctx.identity,
     now: new Date(),
   };

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { DevelopmentFacts, RelevanceInput, Standing, StandingHit, decideRelevance } from '../src/domain/relevance';
+import { DevelopmentFacts, RelevanceInput, Standing, StandingHit, decideRelevance as decide } from '../src/domain/relevance';
+import { withScorer } from './fixtures/graphScorer';
+
+const decideRelevance = (i: Omit<RelevanceInput, 'scorer'>) => decide(withScorer(i));
 
 const dev: DevelopmentFacts = {
   developmentId: 'd1',
@@ -14,10 +17,10 @@ const dev: DevelopmentFacts = {
 };
 
 const hit = (effect: StandingHit['effect'], rule: number, id = 'm1'): StandingHit => ({ id, topic: 'solar subsidy', content: 'solar subsidy', rule, effect });
-const standing = (extra: Partial<Standing> = {}): Standing => ({ hits: [], suppressedBy: null, followedBy: null, tracked: false, ...extra });
-const follows = standing({ hits: [hit('boost', 2)], followedBy: hit('boost', 2) });
+const standing = (extra: Partial<Standing> = {}): Standing => ({ route: 'path', hits: [], suppressedBy: null, followedBy: null, tracked: false, ...extra });
+const follows = standing({ route: 'follow', hits: [hit('boost', 2)], followedBy: hit('boost', 2) });
 
-function input(extra: Partial<RelevanceInput> = {}): RelevanceInput {
+function input(extra: Partial<Omit<RelevanceInput, 'scorer'>> = {}): Omit<RelevanceInput, 'scorer'> {
   return { development: dev, standing: standing(), ambition: null, assessment: null, identity: {}, now: new Date(), ...extra };
 }
 
@@ -52,7 +55,7 @@ describe('decideRelevance', () => {
   });
 
   it('shows a tracked story, explaining it plainly when the model finds no further link', () => {
-    const tracked = decideRelevance(input({ standing: standing({ tracked: true }), ambition, assessment: { relation: 'none', confidence: 0.9, whyItMatters: '', couldChange: '' } }));
+    const tracked = decideRelevance(input({ standing: standing({ route: 'tracked', tracked: true }), ambition, assessment: { relation: 'none', confidence: 0.9, whyItMatters: '', couldChange: '' } }));
     expect(tracked.show).toBe(true);
     expect(tracked.basis).toBe('tracked');
     expect(tracked.whyItMatters).toContain('tracking');
@@ -88,19 +91,15 @@ describe('decideRelevance', () => {
     expect(unlinked.couldChange).toBeNull();
   });
 
-  it('asks for a model assessment whenever an ambition is a plausible match', () => {
-    const ambition = { id: 'a1', title: 'Launch solar startup', priority: 1, similarity: 0.7 };
-    expect(decideRelevance(input({ ambition })).needsAmbitionAssessment).toBe(true);
-    expect(decideRelevance(input({ ambition: { ...ambition, similarity: 0.2 } })).needsAmbitionAssessment).toBe(false);
-  });
-
-  it('does not ask the model about a middling text match with no graph path (the 0.55 floor let half of all events through)', () => {
-    const ambition = { id: 'a1', title: 'Launch solar startup', priority: 1, similarity: 0.57 };
-    expect(decideRelevance(input({ ambition })).needsAmbitionAssessment).toBe(false);
-  });
-
-  it('asks the model when the graph links the event to an assumption, even if the text match is weak', () => {
+  it('asks the model when the graph found a path from the event to the person\'s assumptions', () => {
     const ambition = { id: 'a1', title: 'Launch solar startup', priority: 1, similarity: 0.3 };
-    expect(decideRelevance(input({ ambition, graphReach: true })).needsAmbitionAssessment).toBe(true);
+    expect(decideRelevance(input({ ambition, standing: standing({ route: 'path' }) })).needsAmbitionAssessment).toBe(true);
+  });
+
+  it('does not ask the model on text similarity alone: with no path, follow or tracked story the graph says none', () => {
+    const ambition = { id: 'a1', title: 'Launch solar startup', priority: 1, similarity: 0.95 };
+    const result = decideRelevance(input({ ambition, standing: standing({ route: 'none' }) }));
+    expect(result.needsAmbitionAssessment).toBe(false);
+    expect(result.show).toBe(false);
   });
 });

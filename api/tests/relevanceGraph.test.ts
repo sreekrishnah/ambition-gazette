@@ -6,9 +6,9 @@ process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-key';
 
 import { beforeEach, describe, expect, it } from 'vitest';
 import { closeRelate, initRelate, RelateService } from '../src/lib/relate';
-import { ensureGraphSchema } from '../src/services/graphRetrieval';
+import { EMBEDDING_DIMENSIONS, ensureGraphSchema, setEmbedding } from '../src/services/graphRetrieval';
 import { createMemoryStore, MemoryStore } from '../src/services/memoryStore';
-import { readStanding, StandingQuery } from '../src/services/relevanceGraph';
+import { readGate, StandingQuery } from '../src/services/relevanceGraph';
 
 const USER = '11111111-1111-4111-8111-111111111111';
 const OTHER = '22222222-2222-4222-8222-222222222222';
@@ -26,12 +26,14 @@ describe('relevance ladder resolved in the graph', () => {
     now: new Date(),
     ...extra,
   });
-  const standing = (extra: Partial<StandingQuery> = {}) => readStanding(relate, query(extra));
+  const standing = (extra: Partial<StandingQuery> = {}) => readGate(relate, query(extra));
 
   beforeEach(() => {
     closeRelate();
     relate = initRelate({ dbPath: ':memory:' });
     ensureGraphSchema(relate);
+    relate.executeWrite("MERGE (:Development {id: 'dev_d1'})");
+    setEmbedding(relate, 'Development', 'dev_d1', Array.from({ length: EMBEDDING_DIMENSIONS }, (_, i) => (i === 0 ? 1 : 0)));
     store = createMemoryStore(() => relate);
   });
 
@@ -84,6 +86,30 @@ describe('relevance ladder resolved in the graph', () => {
     expect(standing({ haystack: 'unrelated text' }).hits).toHaveLength(0);
     expect(standing({ haystack: 'unrelated text', similarities: [{ id: row.id, similarity: 0.7 }] }).followedBy?.id).toBe(row.id);
     expect(standing({ haystack: 'unrelated text', similarities: [{ id: row.id, similarity: 0.5 }] }).hits).toHaveLength(0);
+  });
+
+  it('names the route in the same statement: tracked, follow, suppressed or none (no embedding path in an empty store)', () => {
+    expect(standing().route).toBe('none');
+    store.insert(USER, 'interest', 'solar subsidy', { content: 'a', source: 'explicit' });
+    expect(standing().route).toBe('follow');
+    store.insert(USER, 'suppression', 'commercial users', { content: 'b', source: 'explicit' });
+    expect(standing().route).toBe('suppressed');
+  });
+
+  it('lets a close active ambition of this person through, and ignores a far one or another person\'s', () => {
+    const at = (i: number) => Array.from({ length: EMBEDDING_DIMENSIONS }, (_, j) => (j === i ? 1 : 0));
+    const ambition = (id: string, owner: string, status: string, axis: number) => {
+      relate.executeWrite("MERGE (a:Ambition {id: $id}) SET a.ownerUserId = $owner, a.status = $status, a.expiresAt = ''", { id, owner, status });
+      setEmbedding(relate, 'Ambition', id, at(axis));
+    };
+    ambition('amb_far', USER, 'active', 5);
+    ambition('amb_other', OTHER, 'active', 0);
+    ambition('amb_paused', USER, 'paused', 0);
+    expect(standing().route).toBe('none');
+    ambition('amb_near', USER, 'active', 0);
+    const gate = standing();
+    expect(gate.close).toEqual(['amb_near']);
+    expect(gate.route).toBe('ambition');
   });
 
   it('knows a tracked story', () => {

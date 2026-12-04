@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { closeRelate, initRelate, RelateService } from '../src/lib/relate';
 import { FIXTURE_MARKET_FACTORS, seedGraphFixture } from './fixtures/graphFixture';
 import { EMBEDDING_DIMENSIONS, findExposure, setEmbedding } from '../src/services/graphRetrieval';
+import { THRESHOLDS } from '../src/domain/relevance';
+import { readGate } from '../src/services/relevanceGraph';
 
 const FOUNDRY = 'dev_fx_foundry_packaging_halt';
 const oneHot = (i: number, blend?: [number, number]) => {
@@ -43,6 +45,22 @@ describe('Reality Graph schema and hybrid retrieval', () => {
     expect(rows.some((r) => r.hops >= 1)).toBe(true);
     expect(rows.every((r) => r.strength <= r.similarity + 1e-9)).toBe(true);
     expect(rows).toEqual([...rows].sort((a, b) => b.strength - a.strength));
+  });
+
+  it('the one-statement gate reaches exactly the ambitions a direct findExposure reaches (floor, no hops), per person, and says path or none', () => {
+    // the fixture's packaging factor is covered only through other factors, so give one founder's assumption a direct COVERS
+    relate.executeWrite("MATCH (:Founder)-[:PURSUES]->(:Ambition)-[:DEPENDS_ON]->(a:Assumption) WITH a LIMIT 1 MATCH (m:MarketFactor {id: 'mf_advanced_packaging_foundry'}) MERGE (a)-[:COVERS]->(m)");
+    const exposure = findExposure(relate, { developmentId: FOUNDRY, maxHops: 0, minScore: THRESHOLDS.pathFactorFloor }).filter((r) => r.via === 'similarity');
+    const founders = new Set(exposure.map((r) => r.founderId));
+    expect(founders.size).toBeGreaterThan(0);
+    for (const fid of founders) {
+      const gate = readGate(relate, { userId: fid.replace(/^founder_/, ''), storyId: 's', developmentId: FOUNDRY.replace(/^dev_/, ''), haystack: '', publishers: [], similarities: [], now: new Date() });
+      expect([...gate.reached].sort()).toEqual([...new Set(exposure.filter((r) => r.founderId === fid).map((r) => r.ambitionId))].sort());
+      expect(gate.route).toBe('path');
+    }
+    const stranger = readGate(relate, { userId: 'nobody', storyId: 's', developmentId: FOUNDRY.replace(/^dev_/, ''), haystack: '', publishers: [], similarities: [], now: new Date() });
+    expect(stranger.reached).toEqual([]);
+    expect(stranger.route).toBe('none');
   });
 
   it('maxHops 0 only returns assumptions that cover the entry factor itself', () => {

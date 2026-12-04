@@ -1,11 +1,12 @@
-import { AssumptionImpact, decideAttention, effectiveImpact } from './attention';
+import { AssumptionImpact } from './attention';
 import { Attention, RelevanceBasis } from './types';
 
-// Pure relevance rules. No I/O: callers supply retrieved memory, similarities and the (optional)
-// model assessment, which keeps the priority ladder deterministic and unit-testable.
+// Relevance decision assembly. No I/O: callers supply what the graph said (standing rules, gate route), the (optional) model
+// assessment and a scorer. The numbers (accepted link, score, recency, attention) come from the scorer, which runs in Relate
+// (services/graphScoring.ts); this file only assembles the decision and words the explanation.
 //
 // An item is shown only on grounds that can be explained to the user:
-//  - the model found a specific link to an active ambition (rule 3), or
+//  - the graph let the event through (a path to an assumption, or a close ambition) and the model found a specific link to an ambition (rule 3), or
 //  - the user tracks the story (rule 4).
 // What the user said they follow (rules 1 and 2) makes an item eligible for that assessment and ranks it a little
 // higher, but is never a reason to show an item by itself. Inferred interests are ignored here, and general world
@@ -16,8 +17,13 @@ export const THRESHOLDS = {
   // Query-vs-document cosine on this embedding model: related >= 0.62, unrelated <= 0.51. A stated interest is a
   // short phrase, so it must clear a higher bar than that to count as a match.
   memoryMatch: 0.68,
-  // Measured with npm run eval:gate (964 developments a person): 0.55 let 40-50% through to the model, 0.6 about 13-16%.
+  // A stored development this close to one of the person's ambitions may be assessed. Measured with npm run eval:gate: 0.55 let 40-50% of
+  // developments through, 0.6 about 13-16%, and 0.62 would already have dropped 3 of 20 and 9 of 30 briefing items the model accepted.
   ambitionCandidate: 0.6,
+  // A factor the development is this close to (cosine against the stored factor vector) may open the path to an assumption. Measured by
+  // reading the candidates the path alone adds (SHOW_GRAPH_ONLY=40 npm run eval:gate): at 0.88 with two hops and model-named factors almost all were
+  // noise; direct COVERS at 0.90 keeps mostly on-topic ones.
+  pathFactorFloor: 0.9,
   ambitionConfidenceMin: 0.5,
   // A development at or above this world significance is considered by the must-know pass.
   generalSignificance: 0.75,
@@ -33,8 +39,13 @@ export interface StandingHit {
   effect: 'boost' | 'suppress';
 }
 
-/** What the graph says about the person's standing rules for one development: the ladder is resolved there, not here. */
+/** How the graph decided whether the model may be asked about a development (see services/relevanceGraph.ts). */
+export type GateRoute = 'suppressed' | 'path' | 'ambition' | 'follow' | 'tracked' | 'none';
+
+/** What the graph says about one development: the standing-rule ladder and the gate route are resolved there, not here. */
 export interface Standing {
+  /** The graph's verdict on eligibility: a path to the person's assumptions, a close ambition, an explicit follow, a tracked story, or nothing. */
+  route: GateRoute;
   hits: StandingHit[];
   /** The memory whose rejection wins on the ladder, if any. */
   suppressedBy: StandingHit | null;
@@ -70,12 +81,43 @@ export interface AmbitionAssessment {
   assumptionImpact?: AssumptionImpact | null;
 }
 
+/** Inputs to the graph's scoring statement (services/graphScoring.ts). */
+export interface ScoreArgs {
+  developmentId: string;
+  /** The ambition the model assessed, as stored on the node (prefixed amb_). */
+  ambitionId: string | null;
+  relation: 'direct' | 'indirect' | 'none';
+  confidence: number;
+  hasReason: boolean;
+  /** What the model said about an assumption, or 'none'. */
+  impactEffect: 'challenges' | 'supports' | 'opportunity' | 'none';
+  /** Rank (1 or 2) of the explicit follow that made the event eligible; 0 if none. */
+  followRule: number;
+  tracked: boolean;
+  atLocation: boolean;
+  now: Date;
+}
+
+/** The graph's numbers for one decision. */
+export interface Scored {
+  /** The model's link to the ambition is accepted (relation, confidence, a stated reason). */
+  linked: boolean;
+  /** The model's claim about an assumption counts (a direct link and enough confidence). */
+  impactCounts: boolean;
+  /** Null when neither the model's link nor a tracked story gives a ground. */
+  score: number | null;
+  /** The best-ranked ground: the follow's rank, 3 for an ambition link, 4 for a tracked story. */
+  topRule: number | null;
+  attention: Attention | null;
+}
+
+export type Scorer = (args: ScoreArgs) => Scored;
+
 export interface RelevanceInput {
+  scorer: Scorer;
   development: DevelopmentFacts;
   standing: Standing;
   ambition: AmbitionCandidate | null;
-  /** The graph holds a path from this development through a market factor to one of the person's assumptions (see findExposure). */
-  graphReach?: boolean;
   assessment: AmbitionAssessment | null;
   identity: Record<string, string>;
   now: Date;
@@ -118,18 +160,6 @@ const BASIS_BY_RULE: Record<number, RelevanceBasis> = {
   7: 'general',
 };
 
-function recencyFactor(occurredAt: string, now: Date): number {
-  const ageDays = (now.getTime() - new Date(occurredAt).getTime()) / 86_400_000;
-  if (ageDays < 2) return 1;
-  if (ageDays < 7) return 0.92;
-  if (ageDays < 30) return 0.8;
-  return 0.65;
-}
-
-function priorityWeight(priority: number): number {
-  return priority === 1 ? 1 : priority === 2 ? 0.92 : 0.84;
-}
-
 function describe(row: StandingHit): string {
   const topic = row.topic || row.content;
   if (topic.startsWith('story:') || topic.startsWith('development:')) return 'a story or update you marked';
@@ -145,7 +175,7 @@ function location(identity: Record<string, string>, dev: DevelopmentFacts): bool
 }
 
 export function decideRelevance(input: RelevanceInput): RelevanceDecision {
-  const { development: dev, standing, ambition, graphReach = false, assessment, identity, now } = input;
+  const { development: dev, standing, ambition, assessment, identity, now } = input;
   const trackedStory = standing.tracked;
 
   const factors: Factor[] = standing.hits.map((h) => ({
@@ -178,69 +208,55 @@ export function decideRelevance(input: RelevanceInput): RelevanceDecision {
 
   if (trackedStory) factors.push({ rule: 4, basis: 'tracked', effect: 'boost', detail: 'You are tracking this story' });
 
-  // The model is asked once whenever something could justify showing the item: a plausible ambition match, an
-  // interest the user stated, or a tracked story.
-  const ambitionPlausible = ambition !== null && ambition.similarity >= THRESHOLDS.ambitionCandidate;
-  const eligible = graphReach || ambitionPlausible || followed !== null || trackedStory;
-  let needsAmbitionAssessment = false;
-  let ambitionId: string | null = null;
+  // The graph already decided whether the model may be asked; only a suppression or "none" closes the gate.
+  const eligible = standing.route !== 'suppressed' && standing.route !== 'none';
+  const needsAmbitionAssessment = eligible && ambition !== null && assessment === null;
+  const atLocation = location(identity, dev);
+
+  const none = (): RelevanceDecision => ({
+    show: false,
+    suppressed: false,
+    suppressedReason: null,
+    suppressedMemoryId: null,
+    basis: null,
+    personalRelevance: 0,
+    factors,
+    ambitionId: null,
+    whyItMatters: null,
+    couldChange: null,
+    attention: null,
+    assumption: null,
+    needsAmbitionAssessment,
+  });
+
+  // Ask the graph for the numbers only when something can ground the item: the model's assessment of an eligible ambition, or a tracked story.
+  const assessed = eligible && ambition !== null && assessment !== null ? assessment : null;
+  if (!assessed && !trackedStory) return none();
+  const scored = input.scorer({
+    developmentId: dev.developmentId,
+    ambitionId: ambition && assessed ? `amb_${ambition.id}` : null,
+    relation: assessed?.relation ?? 'none',
+    confidence: assessed?.confidence ?? 0,
+    hasReason: (assessed?.whyItMatters.trim().length ?? 0) > 0,
+    impactEffect: assessed?.assumptionImpact?.effect ?? 'none',
+    followRule: followed?.rule ?? 0,
+    tracked: trackedStory,
+    atLocation,
+    now,
+  });
+  if (scored.score === null || scored.topRule === null) return none();
+
   let ambitionWhy: string | null = null;
   let couldChange: string | null = null;
   let assumption: AssumptionImpact | null = null;
-  let linkScore: number | null = null;
-
-  if (eligible && ambition) {
-    if (!assessment) {
-      needsAmbitionAssessment = true;
-    } else if (
-      assessment.relation !== 'none' &&
-      assessment.confidence >= THRESHOLDS.ambitionConfidenceMin &&
-      assessment.whyItMatters.trim().length > 0
-    ) {
-      linkScore = 0.5 + 0.4 * assessment.confidence * priorityWeight(ambition.priority) + (followed ? 0.05 : 0);
-      factors.push({
-        rule: 3,
-        basis: 'ambition',
-        effect: 'boost',
-        detail: `Linked to your ambition "${ambition.title}" (${assessment.relation})`,
-      });
-      ambitionId = ambition.id;
-      ambitionWhy = assessment.whyItMatters.trim();
-      couldChange = assessment.couldChange.trim() || null;
-      assumption = effectiveImpact(assessment.assumptionImpact, assessment.relation, assessment.confidence);
-    }
+  if (scored.linked && assessed && ambition) {
+    factors.push({ rule: 3, basis: 'ambition', effect: 'boost', detail: `Linked to your ambition "${ambition.title}" (${assessed.relation})` });
+    ambitionWhy = assessed.whyItMatters.trim();
+    couldChange = assessed.couldChange.trim() || null;
+    assumption = scored.impactCounts ? (assessed.assumptionImpact ?? null) : null;
   }
-
-  const grounds: Array<{ rule: number; score: number; why: string }> = [];
-  if (linkScore !== null && ambitionWhy) grounds.push({ rule: followed ? followed.rule : 3, score: linkScore, why: ambitionWhy });
-  if (trackedStory) grounds.push({ rule: 4, score: 0.8, why: ambitionWhy ?? 'You are tracking this story, and this is its latest development.' });
-
-  if (grounds.length === 0) {
-    return {
-      show: false,
-      suppressed: false,
-      suppressedReason: null,
-      suppressedMemoryId: null,
-      basis: null,
-      personalRelevance: 0,
-      factors,
-      ambitionId: null,
-      whyItMatters: null,
-      couldChange: null,
-      attention: null,
-      assumption: null,
-      needsAmbitionAssessment,
-    };
-  }
-
-  const top = grounds.reduce((a, b) => (b.rule < a.rule || (b.rule === a.rule && b.score > a.score) ? b : a));
-  let score = Math.max(...grounds.map((g) => g.score));
-  if (location(identity, dev)) {
-    factors.push({ rule: 0, basis: 'general', effect: 'boost', detail: 'Matches your location' });
-    score += 0.04;
-  }
-  score = Math.min(1, score * recencyFactor(dev.occurredAt, now));
-  const basis = BASIS_BY_RULE[top.rule];
+  if (atLocation) factors.push({ rule: 0, basis: 'general', effect: 'boost', detail: 'Matches your location' });
+  const basis = BASIS_BY_RULE[scored.topRule];
 
   return {
     show: true,
@@ -248,13 +264,13 @@ export function decideRelevance(input: RelevanceInput): RelevanceDecision {
     suppressedReason: null,
     suppressedMemoryId: null,
     basis,
-    personalRelevance: Number(score.toFixed(3)),
+    personalRelevance: Number(scored.score.toFixed(3)),
     factors,
-    ambitionId,
+    ambitionId: ambitionWhy ? ambition!.id : null,
     // Always the model's reasoning about this user's goals; the only fallback is the plain fact that a story is tracked.
-    whyItMatters: top.why,
+    whyItMatters: ambitionWhy ?? 'You are tracking this story, and this is its latest development.',
     couldChange,
-    attention: decideAttention({ basis, score, impact: assumption }),
+    attention: scored.attention,
     assumption,
     needsAmbitionAssessment,
   };
