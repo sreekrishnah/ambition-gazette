@@ -41,10 +41,13 @@ export function Gazzy3DView({
 
   // References for render loop
   const stateRef = useRef<VoiceState | GazzyAnimState>(state);
-  stateRef.current = state;
 
   const audioLevelRef = useRef<number>(audioLevel);
-  audioLevelRef.current = audioLevel;
+  // Keep the latest values readable from callbacks and the render loop without writing refs during render.
+  useEffect(() => {
+    stateRef.current = state;
+    audioLevelRef.current = audioLevel;
+  });
 
   useEffect(() => {
     const container = containerRef.current;

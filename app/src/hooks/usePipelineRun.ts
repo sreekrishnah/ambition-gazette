@@ -97,7 +97,6 @@ export function usePipelineRun(onCompleted?: () => void, alreadyRunning = false)
     if (!alreadyRunning || busy.current) return;
     busy.current = true;
     // follow() sets state only after its first awaited poll.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     void follow().finally(() => {
       busy.current = false;
     });

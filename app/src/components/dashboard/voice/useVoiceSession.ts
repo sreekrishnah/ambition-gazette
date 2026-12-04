@@ -65,7 +65,10 @@ export function useVoiceSession(
   const mutedRef = useRef(false);
   const heldRef = useRef(false);
   const onToolRef = useRef(onToolAction);
-  onToolRef.current = onToolAction;
+  // Keep the latest values readable from callbacks and the render loop without writing refs during render.
+  useEffect(() => {
+    onToolRef.current = onToolAction;
+  });
 
   useEffect(() => {
     if (!isOpen) return;

@@ -136,16 +136,19 @@ export function GazzyMascot({
 
   const controllerRef = useRef<GazzyAnimationController | null>(null);
   const audioLevelRef = useRef<number>(audioLevel);
-  audioLevelRef.current = audioLevel;
 
   const interactiveRef = useRef<boolean>(interactive);
-  interactiveRef.current = interactive;
 
   const onClickRef = useRef(onClick);
-  onClickRef.current = onClick;
 
   const onLoadedRef = useRef(onLoaded);
-  onLoadedRef.current = onLoaded;
+  // Keep the latest values readable from callbacks and the render loop without writing refs during render.
+  useEffect(() => {
+    audioLevelRef.current = audioLevel;
+    interactiveRef.current = interactive;
+    onClickRef.current = onClick;
+    onLoadedRef.current = onLoaded;
+  });
 
   // Ref to prevent click trigger when user dragged to rotate 360 degrees
   const suppressClickRef = useRef<boolean>(false);
@@ -657,7 +660,7 @@ export function GazzyMascot({
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [handleUserInteraction]);
 
   const handleContainerClick = (e: React.MouseEvent) => {
     if (suppressClickRef.current) {

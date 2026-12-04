@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { CheckCircle2, CircleDashed, Clock3, Plus, ShieldCheck, TriangleAlert, X, Calendar, Tag } from "lucide-react";
+import { CheckCircle2, CircleDashed, Clock3, Plus, ShieldCheck, TriangleAlert, X } from "lucide-react";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { AgentWidget } from "@/components/dashboard/AgentWidget";
