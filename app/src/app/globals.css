@@ -1,0 +1,370 @@
+@import "tailwindcss";
+
+@theme {
+  --color-gazette-bg: #FAF8F5;
+  --color-gazette-cream: #FAF8F5;
+  --color-gazette-ink: #1A1918;
+  --color-gazette-burgundy: #701A23;
+  --color-gazette-burgundy-hover: #58141B;
+  --color-gazette-muted: #68645E;
+  --color-gazette-subtle: #948E85;
+  --color-gazette-border: #E8E2D8;
+
+  --font-serif: var(--font-dm-sans), "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-dm-sans), "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-ubuntu: var(--font-dm-sans), "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-dm-sans: var(--font-dm-sans), "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-open-sans: var(--font-dm-sans), "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-handwriting: var(--font-dm-sans), "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-dm-sans), "DM Sans", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-size: 94.5%;
+    color-scheme: light;
+    accent-color: #701A23;
+    scroll-behavior: smooth;
+    font-family: var(--font-dm-sans), "DM Sans", system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: #FAF8F5;
+    color: #1A1918;
+    font-size: 0.9rem;
+    font-family: var(--font-dm-sans), "DM Sans", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-dm-sans), "DM Sans", system-ui, -apple-system, sans-serif;
+    color: #1A1918;
+    letter-spacing: -0.02em;
+  }
+
+  input, button, textarea, select {
+    font-family: var(--font-dm-sans), "DM Sans", system-ui, -apple-system, sans-serif;
+  }
+
+  code, kbd, samp, pre {
+    font-family: var(--font-dm-sans), "DM Sans", system-ui, -apple-system, sans-serif;
+  }
+}
+
+.font-serif,
+.font-sans,
+.font-dm-sans,
+.font-ubuntu,
+.font-handwriting,
+.font-mono {
+  font-family: var(--font-dm-sans), "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+
+/* Custom scrollbar matching paper aesthetic */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #FAF8F5;
+}
+::-webkit-scrollbar-thumb {
+  background: #D8D2C7;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #B8B0A2;
+}
+
+/* Gazette Form Controls */
+.gazette-input {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  background-color: rgba(250, 248, 245, 0.85);
+  border: 1px solid #E4D9CC;
+  border-radius: 0.75rem;
+  font-size: 0.84375rem;
+  color: #1A1918;
+  font-family: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
+  transition: all 0.15s ease-in-out;
+}
+.gazette-input:hover {
+  background-color: #ffffff;
+  border-color: #D5CFC6;
+}
+.gazette-input:focus {
+  background-color: #ffffff;
+  border-color: #701A23;
+  outline: none;
+  box-shadow: 0 0 0 1px #701A23;
+}
+.gazette-input::placeholder {
+  color: #8C867E;
+}
+
+.gazette-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: rgba(250, 248, 245, 0.85);
+  background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23701A23' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 14px 14px;
+  padding-right: 2.5rem !important;
+  cursor: pointer;
+}
+
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  filter: invert(15%) sepia(70%) saturate(3000%) hue-rotate(335deg) brightness(85%) contrast(95%);
+  opacity: 0.75;
+  transition: opacity 0.15s ease;
+}
+input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover,
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+/* ---- Motion ---- */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.4s ease both;
+}
+
+.animate-pop-in {
+  animation: pop-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Page sections ease in one after another. */
+main > * {
+  animation: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+main > *:nth-child(2) { animation-delay: 0.05s; }
+main > *:nth-child(3) { animation-delay: 0.1s; }
+main > *:nth-child(4) { animation-delay: 0.15s; }
+main > *:nth-child(n + 5) { animation-delay: 0.2s; }
+
+/* Modal and dialog layers fade in; their panels pop. */
+[role="dialog"] {
+  animation: pop-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+button,
+a,
+input,
+textarea,
+select,
+[role="button"],
+[role="radio"] {
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+button:not(:disabled):active,
+[role="radio"]:active {
+  transform: scale(0.97);
+}
+
+/* Smooth open and close for accordions: the row height animates between 0fr and 1fr. */
+.collapse-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease;
+}
+.collapse-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.collapse-panel > .collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.chevron-turn {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[aria-expanded="true"] > .chevron-turn,
+[aria-expanded="true"] .chevron-turn {
+  transform: rotate(180deg);
+}
+
+/* Horizontal strips (the day picker on phones) scroll without a visible bar. */
+.scroll-strip {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.scroll-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.line-clamp-2-safe {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Hides the scrollbar of horizontally scrolling chip rows while keeping them scrollable. */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---- Landing: subtle depth (CSS only, applied to existing elements) ---- */
+.depth-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(60, 30, 20, 0.08),
+    0 14px 28px -14px rgba(70, 25, 15, 0.28);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+}
+.landing-3d .depth-card:hover {
+  transform: perspective(900px) translateY(-4px) rotateX(2deg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 4px rgba(60, 30, 20, 0.08),
+    0 22px 36px -14px rgba(70, 25, 15, 0.34);
+}
+.depth-icon {
+  background: linear-gradient(180deg, #ffffff, #f4eee6);
+  box-shadow: inset 0 1px 0 #fff, 0 2px 0 #e4d9cc, 0 8px 14px -6px rgba(70, 25, 15, 0.3);
+}
+.depth-btn {
+  background: linear-gradient(180deg, #8a2430, #701a23);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 0 #4a0f16, 0 12px 20px -8px rgba(112, 26, 35, 0.55);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.depth-btn:hover { transform: translateY(-1px); }
+.depth-btn:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 1px 0 #4a0f16, 0 4px 8px -4px rgba(112, 26, 35, 0.5);
+}
+@keyframes float-3d {
+  0%, 100% { transform: translateY(0) rotateZ(0deg); }
+  50% { transform: translateY(-6px) rotateZ(0.6deg); }
+}
+.float-3d { animation: float-3d 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .float-3d { animation: none; }
+  .landing-3d .depth-card:hover, .depth-btn:hover { transform: none; }
+}
+
+/* ---- Landing page: page-wide 3D depth (scoped to .landing-3d, applies to every section) ---- */
+:is(.landing-3d, .app-3d) h1,
+:is(.landing-3d, .app-3d) h2 {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 0 rgba(112, 26, 35, 0.06), 0 12px 26px rgba(70, 25, 15, 0.14);
+}
+:is(.landing-3d, .app-3d) [class*="rounded-2xl"][class*="bg-white"],
+:is(.landing-3d, .app-3d) [class*="rounded-[24px]"],
+:is(.landing-3d, .app-3d) [class*="rounded-xl"][class*="bg-white"],
+:is(.landing-3d, .app-3d) [class*="rounded-xl"][class*="shadow"],
+:is(.landing-3d, .app-3d) [class*="shadow-2xl"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 1px 2px rgba(60, 30, 20, 0.1),
+    0 18px 32px -16px rgba(70, 25, 15, 0.35),
+    0 32px 48px -28px rgba(70, 25, 15, 0.25);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+.landing-3d [class*="rounded-2xl"][class*="bg-white"]:not([style*="transform"]):hover,
+.landing-3d [class*="rounded-[24px]"]:not([style*="transform"]):hover {
+  transform: perspective(1000px) translateY(-6px) rotateX(2.5deg);
+}
+:is(.landing-3d, .app-3d) [class*="rounded-full"][class*="border"][class*="w-"] {
+  box-shadow: inset 0 1px 0 #fff, 0 2px 0 #e4d9cc, 0 10px 16px -8px rgba(70, 25, 15, 0.35);
+}
+:is(.landing-3d, .app-3d) a[class*="bg-[#701A23]"], :is(.landing-3d, .app-3d) button[class*="bg-[#701A23]"] {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 0 #4a0f16, 0 12px 18px -8px rgba(112, 26, 35, 0.5);
+}
+/* hero cards follow the pointer a little (vars set by HeroSection) */
+.landing-3d #home { perspective: 1400px; }
+
+
+/* ---- Every other page: depth for app chrome (sidebar, inputs, tables, modals) ---- */
+.app-3d aside a[class*="bg-[#F8EAE7]"], .app-3d aside div[class*="bg-[#F8EAE7]"], .app-3d aside [class*="bg-[#F2EDE5]"][class*="rounded"] {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 0 rgba(112, 26, 35, 0.12), 0 8px 14px -8px rgba(112, 26, 35, 0.35);
+}
+.app-3d aside:not(.fixed) { box-shadow: 6px 0 24px -16px rgba(70, 25, 15, 0.3); position: relative; z-index: 5; }
+.app-3d input:not([type="checkbox"]):not([type="radio"]), .app-3d textarea, .app-3d select {
+  box-shadow: inset 0 2px 4px rgba(70, 25, 15, 0.08), 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.app-3d [class*="fixed"][class*="inset-0"] > [class*="rounded-2xl"], .app-3d [role="dialog"] {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 28px 60px -20px rgba(40, 15, 10, 0.55);
+}
+.app-3d [class*="rounded-full"][class*="bg-[#701A23]"], .app-3d button[class*="bg-[#701A23]"][class*="rounded"] {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 0 #4a0f16, 0 10px 16px -8px rgba(112, 26, 35, 0.5);
+}
+.app-3d [class*="rounded-3xl"][class*="border"] { box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 24px 44px -24px rgba(70, 25, 15, 0.35); }
+
+@keyframes rise-3d {
+  from { opacity: 0.35; transform: perspective(1000px) translateY(48px) rotateX(14deg) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .landing-3d section [class*="rounded-2xl"][class*="bg-white"]:not([style*="transform"]),
+    .landing-3d section [class*="rounded-[24px]"]:not([style*="transform"]),
+    .landing-3d section h2 {
+      animation: rise-3d linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
