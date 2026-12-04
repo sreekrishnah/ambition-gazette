@@ -11,6 +11,23 @@ Relate runs inside the API process and stores everything in the directory named 
 - What is rebuilt after a restart without loss: market-factor vectors (re-embedded at startup) and assumption-to-factor links (re-linked in the background), so indirect exposure can look thinner for the first minutes.
 - There is no graceful-shutdown flush any more because there is no queue: a write is either in the Relate transaction or it is not.
 
+## Vercel (app) and Render (API)
+
+- **Render must be a paid web service with a disk.** Free web services have no persistent disk (and sleep), so every redeploy would delete every plan. Use a paid instance, attach a disk (for example mounted at `/var/data`), set `RELATE_DATABASE_PATH=/var/data/reality`, and keep **exactly one instance** (Relate allows one writer). A deploy restarts the process, so there is a few seconds of downtime per release.
+
+**Connecting them, in this order** (each side needs the other's URL, so one value is filled in twice):
+1. Render: create the service (settings above) with `GEMINI_API_KEY`, `AUTH_SECRET` (32+ random characters), `CRON_SECRET`, `RELATE_DATABASE_PATH`, `STORAGE=relate` (no Postgres needed) and `NODE_ENV=production`. Deploy. Open `https://<service>.onrender.com/api/health`; it must answer. Set `API_PUBLIC_URL` to that URL.
+2. Vercel: import the repo, root directory `app`, set `NEXT_PUBLIC_API_URL` and `INTERNAL_API_URL` to the Render URL. Deploy and note the Vercel URL.
+3. Render again: set `FRONTEND_URL` to the Vercel URL (exact origin, no trailing slash) and redeploy. Without this the browser blocks every call from the app with a CORS error.
+4. Open the Vercel URL, sign in, and confirm the dashboard loads and the voice widget connects.
+
+- **Render settings:** root directory `api`, build `npm install && npm run build`, start `npm start`, health check path `/api/health`. Render sets `PORT`; the API reads it. `NODE_ENV=production`.
+- **Vercel settings:** root directory `app`; set `NEXT_PUBLIC_API_URL` and `INTERNAL_API_URL` to the Render URL (https, no trailing slash).
+- **CORS:** set `FRONTEND_URL` on Render to the exact production Vercel origin. The API allows one origin, so Vercel preview URLs are blocked from calling it unless you change that.
+- **Voice (Socket.IO):** the browser connects straight to the Render URL; Vercel does not proxy WebSockets, which is fine. Render supports WebSockets without extra settings.
+- **Daily run:** a paid Render service does not sleep, so the built-in 06:00 timer works; the GitHub Actions trigger is a harmless backup.
+- **Backups:** Render disk snapshots, or stop the service and copy the directory. Test a restore before relying on it.
+
 ## Parts
 
 | Part | Host | Notes |
@@ -23,6 +40,6 @@ Relate runs inside the API process and stores everything in the directory named 
 
 ## Not verified
 
-The Postgres accounts path was exercised on a development database only (the running API read a user from it). Review notifications and the SMTP send have been tested against stand-ins, not a live server. The CI workflow has not run on GitHub.
+The Postgres accounts path was exercised on a development database only (the running API read a user from it). Review notifications and the SMTP send have been tested against stand-ins, not a live server. CI ran on GitHub and failed at `npm ci` (API lockfile missing Linux optional packages); fixed locally, no green run seen yet.
 
 For judges: do not look at a deployment to see the data model. Use the committed `graph-store/` (see the [README](../README.md)) or the [browser demo](../demo/).
