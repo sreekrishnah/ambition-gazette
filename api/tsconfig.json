@@ -22,6 +22,7 @@
   "exclude": [
     "node_modules",
     "dist",
-    "tests/graphExplorerModel.test.ts"
+    "tests/graphExplorerModel.test.ts",
+    "tests/formatTimestamps.test.ts"
   ]
 }
