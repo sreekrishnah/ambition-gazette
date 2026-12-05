@@ -33,7 +33,7 @@ Relate runs inside the API process and stores everything in the directory named 
 | Part | Host | Notes |
 |---|---|---|
 | App (`app/`) | Vercel | Set `NEXT_PUBLIC_API_URL` and `INTERNAL_API_URL` to the API's public URL. Leave `NEXT_PUBLIC_DEMO_MODE=false`. |
-| API (`api/`) | A host with a persistent disk | Build `npm install && npm run build`, start `npm start`. Variables as in `api/.env.example`: `GEMINI_API_KEY`, `AUTH_SECRET` (32+ chars), `CRON_SECRET`, `RELATE_DATABASE_PATH`, optional `FRONTEND_URL`, `API_PUBLIC_URL`. |
+| API (`api/`) | A host with a persistent disk | Build `npm ci --include=dev && npm run build`, start `npm start`. Variables as in `api/.env.example`: `GEMINI_API_KEY`, `AUTH_SECRET` (32+ chars), `CRON_SECRET`, `RELATE_DATABASE_PATH`, optional `FRONTEND_URL`, `API_PUBLIC_URL`. |
 | Accounts and limits | Postgres (Supabase) | Default `STORAGE=supabase`: set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` and run `npm run migrate` from `api/`. Or `STORAGE=relate`: these tables go into Relate too and no Postgres is needed. |
 | Daily run | GitHub Actions | `.github/workflows/daily-batch.yml`; set repository secrets `API_PUBLIC_URL` and `CRON_SECRET`. A host that sleeps when idle can miss the built-in 06:00 timer; the Actions schedule wakes it. |
 | Email | SMTP relay on port 2525 | Many free hosts block ports 25, 465 and 587. Set `SMTP_*` and `MAIL_FROM`. |
