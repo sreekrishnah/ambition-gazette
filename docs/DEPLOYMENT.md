@@ -13,7 +13,7 @@ Relate runs inside the API process and stores everything in the directory named 
 
 ## Vercel (app) and Render (API)
 
-- **Free tier (what `render.yaml` uses now):** works, but the free web service has no persistent disk and sleeps after about 15 minutes idle, so the store, every account and every plan is empty again after each sleep or redeploy, and the first request after a sleep takes about a minute. Use it only to show the app. To keep data, change `plan` to `starter`, add a disk at `/var/data` and set `RELATE_DATABASE_PATH=/var/data/reality`.
+- **Free tier (what `render.yaml` uses now):** works, with limits. There is no persistent disk and the service sleeps after about 15 minutes idle, so the container filesystem resets on every sleep or redeploy, and the first request after a sleep takes about a minute. The image therefore reseeds on wake: it carries the committed `graph-store/` (real news, starter plans, market factors and propagation edges) and starts from it each time, so the API boots with data and sign-up works. What is lost on each wake: every account, plan, action and briefing made since. The Joe and Mery demo logins, their 1000-article corpus and their briefings live only on the local machine (they need news providers and Gemini to rebuild), so show those from the local app. To keep data, change `plan` to `starter`, add a disk at `/var/data` and set `RELATE_DATABASE_PATH=/var/data/reality`.
 
 - **Render must be a paid web service with a disk.** Free web services have no persistent disk (and sleep), so every redeploy would delete every plan. Use a paid instance, attach a disk (for example mounted at `/var/data`), set `RELATE_DATABASE_PATH=/var/data/reality`, and keep **exactly one instance** (Relate allows one writer). A deploy restarts the process, so there is a few seconds of downtime per release.
 
@@ -23,7 +23,7 @@ Relate runs inside the API process and stores everything in the directory named 
 3. Render again: set `FRONTEND_URL` to the Vercel URL (exact origin, no trailing slash) and redeploy. Without this the browser blocks every call from the app with a CORS error.
 4. Open the Vercel URL, sign in, and confirm the dashboard loads and the voice widget connects.
 
-- **Render settings:** Runtime **Docker**, root directory `api` (it uses `api/Dockerfile`), health check path `/api/health`. Render sets `PORT`; the API reads it. Do not use the native Node runtime: Relate's Linux library needs glibc 2.39 or newer and Render's native image is older (`GLIBC_2.39 not found`), so the Dockerfile uses Debian trixie. Leave the start command empty.
+- **Render settings:** Runtime **Docker**, Dockerfile `api/Dockerfile`, Docker build context the repository root, health check path `/api/health`. Render sets `PORT`; the API reads it. Do not use the native Node runtime: Relate's Linux library needs glibc 2.39 or newer and Render's native image is older (`GLIBC_2.39 not found`), so the Dockerfile uses Debian trixie. Leave the start command empty.
 - **Vercel settings:** root directory `app`; set `NEXT_PUBLIC_API_URL` and `INTERNAL_API_URL` to the Render URL (https, no trailing slash).
 - **CORS:** set `FRONTEND_URL` on Render to the exact production Vercel origin. The API allows one origin, so Vercel preview URLs are blocked from calling it unless you change that.
 - **Voice (Socket.IO):** the browser connects straight to the Render URL; Vercel does not proxy WebSockets, which is fine. Render supports WebSockets without extra settings.

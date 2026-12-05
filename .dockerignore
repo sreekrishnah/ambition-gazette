@@ -1,0 +1,13 @@
+node_modules
+dist
+**/node_modules
+**/dist
+api/data
+api/tests
+api/scripts
+api/eval
+**/.env
+app
+docs
+demo
+.git
