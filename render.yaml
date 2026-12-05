@@ -5,16 +5,11 @@ services:
     runtime: docker
     dockerfilePath: ./api/Dockerfile
     dockerContext: ./api
-    plan: starter # a persistent disk needs a paid plan; Relate allows one writer, so keep a single instance
+    plan: free # no persistent disk: the store is wiped whenever the instance sleeps or redeploys. Fine for a demo, not for real users; switch to starter plus a disk (see docs/DEPLOYMENT.md) to keep data.
     healthCheckPath: /api/health
-    disk:
-      name: relate-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - { key: STORAGE, value: relate }
       - { key: NODE_ENV, value: production }
-      - { key: RELATE_DATABASE_PATH, value: /var/data/reality }
       - { key: GEMINI_API_KEY, sync: false }
       - { key: AUTH_SECRET, generateValue: true }
       - { key: CRON_SECRET, generateValue: true }
