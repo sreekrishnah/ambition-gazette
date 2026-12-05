@@ -5,6 +5,7 @@ API=$!
 trap 'kill $API' TERM INT
 if [ "$SEED_DEMO" = "1" ]; then
   export API_URL="http://127.0.0.1:${PORT:-5000}/api"
-  (node scripts/wake-seed.mjs && node scripts/seed-demo-actions.mjs) &
+  # Both scripts are safe to repeat; the free Gemini tier can rate-limit the first pass, so try up to four times.
+  (for _ in 1 2 3 4; do node scripts/wake-seed.mjs && node scripts/seed-demo-actions.mjs && break; sleep 60; done) &
 fi
 wait $API
