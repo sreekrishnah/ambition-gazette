@@ -46,5 +46,5 @@ RETURN d.headline AS headline, t.effect AS effect, a.statement AS assumption, s.
 ## What this does and does not show
 
 - It shows that the context is queryable by an agent with no integration work. A judge can inspect it the same way.
-- It does **not** show that Relate does something SQL cannot: see [`WHY_A_GRAPH.md`](WHY_A_GRAPH.md), which runs the equivalent SQL.
+- It shows the stored path itself (verdict, event, source, assumption, ambition) as the thing an agent reads; [`WHY_A_GRAPH.md`](WHY_A_GRAPH.md) says why that matters.
 - I ran the three queries through the `relate` CLI on a copy of the store. I did not run a full agent session over MCP in this repository, so the agent's own phrasing of each query is untested.
