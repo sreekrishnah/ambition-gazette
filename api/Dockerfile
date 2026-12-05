@@ -18,6 +18,9 @@ COPY --from=build /app/dist ./dist
 # persistent disk the container filesystem resets on every sleep or redeploy, so every wake begins from this baseline again.
 # With a disk, set RELATE_DATABASE_PATH to a path on it instead and this copy is never read.
 COPY graph-store ./graph-store
-ENV STORAGE=relate RELATE_DATABASE_PATH=graph-store
+# Demo accounts are recreated through the API after start (docker-entrypoint.sh); set SEED_DEMO=0 to skip.
+COPY api/scripts/wake-seed.mjs api/scripts/seed-demo-actions.mjs ./scripts/
+COPY api/docker-entrypoint.sh ./
+ENV STORAGE=relate RELATE_DATABASE_PATH=graph-store SEED_DEMO=1
 EXPOSE 5000
-CMD ["node", "dist/index.js"]
+CMD ["sh", "docker-entrypoint.sh"]
