@@ -13,6 +13,8 @@ Relate runs inside the API process and stores everything in the directory named 
 
 ## Vercel (app) and Render (API)
 
+- **Free tier (what `render.yaml` uses now):** works, but the free web service has no persistent disk and sleeps after about 15 minutes idle, so the store, every account and every plan is empty again after each sleep or redeploy, and the first request after a sleep takes about a minute. Use it only to show the app. To keep data, change `plan` to `starter`, add a disk at `/var/data` and set `RELATE_DATABASE_PATH=/var/data/reality`.
+
 - **Render must be a paid web service with a disk.** Free web services have no persistent disk (and sleep), so every redeploy would delete every plan. Use a paid instance, attach a disk (for example mounted at `/var/data`), set `RELATE_DATABASE_PATH=/var/data/reality`, and keep **exactly one instance** (Relate allows one writer). A deploy restarts the process, so there is a few seconds of downtime per release.
 
 **Connecting them, in this order** (each side needs the other's URL, so one value is filled in twice):
