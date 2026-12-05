@@ -5,6 +5,8 @@ dist
 api/data
 api/tests
 api/scripts
+!api/scripts/wake-seed.mjs
+!api/scripts/seed-demo-actions.mjs
 api/eval
 **/.env
 app
