@@ -35,7 +35,7 @@ async function call(method, path, token, body) {
 // Ambition creation calls the model; retry a few times so a rate limit does not leave a demo account without a plan.
 async function withRetry(method, path, token, body) {
   let res = await call(method, path, token, body);
-  for (let i = 1; i <= 4 && res.status >= 500; i += 1) { await sleep(i * 15_000); res = await call(method, path, token, body); }
+  for (let i = 1; i <= 8 && res.status >= 500; i += 1) { await sleep(30_000); res = await call(method, path, token, body); }
   return res;
 }
 
