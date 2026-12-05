@@ -4,7 +4,7 @@ services:
     name: ambition-gazette-api
     runtime: docker
     dockerfilePath: ./api/Dockerfile
-    dockerContext: ./api
+    dockerContext: .
     plan: free # no persistent disk: the store is wiped whenever the instance sleeps or redeploys. Fine for a demo, not for real users; switch to starter plus a disk (see docs/DEPLOYMENT.md) to keep data.
     healthCheckPath: /api/health
     envVars:
