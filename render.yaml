@@ -1,0 +1,22 @@
+# Render Blueprint for the API. A service's runtime cannot be changed after it is created, so create it from this file (New > Blueprint).
+services:
+  - type: web
+    name: ambition-gazette-api
+    runtime: docker
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: ./api
+    plan: starter # a persistent disk needs a paid plan; Relate allows one writer, so keep a single instance
+    healthCheckPath: /api/health
+    disk:
+      name: relate-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - { key: STORAGE, value: relate }
+      - { key: NODE_ENV, value: production }
+      - { key: RELATE_DATABASE_PATH, value: /var/data/reality }
+      - { key: GEMINI_API_KEY, sync: false }
+      - { key: AUTH_SECRET, generateValue: true }
+      - { key: CRON_SECRET, generateValue: true }
+      - { key: FRONTEND_URL, sync: false }
+      - { key: API_PUBLIC_URL, sync: false }
