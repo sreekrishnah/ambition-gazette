@@ -39,6 +39,7 @@
     "eval:asof": "tsx scripts/eval-loop-asof.ts",
     "eval:traps": "tsx scripts/eval-loop-traps.ts",
     "eval:gate": "tsx scripts/eval-gate.ts",
+    "eval:reach": "tsx scripts/eval-reach.ts",
     "seed:demo-actions": "node scripts/seed-demo-actions.mjs",
     "graph:verdict": "tsx scripts/graph-verdict.ts",
     "graph:whatif": "tsx scripts/graph-whatif.ts",

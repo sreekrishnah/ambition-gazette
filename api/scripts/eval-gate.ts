@@ -1,7 +1,7 @@
 // Measures the relevance gate (readGate) on a Relate store: for each person, how many developments each leg lets through, how many of the
 // developments that were finally SHOWN each leg would have admitted, and what only the factor path admits (headlines printed for reading).
 // Read-only. Usage: npm run eval:gate -- [path-to-store]   (default RELATE_DATABASE_PATH; stop the API first, or point it at a copy)
-// Env: BRIEFING_WINDOW_DAYS (default 20), SHOW_GRAPH_ONLY (how many path-only headlines to print per person, default 0).
+// Env: BRIEFING_WINDOW_DAYS (default 20), GATE_AS_OF (end of the window, default the newest development), SHOW_GRAPH_ONLY (how many path-only headlines to print per person, default 0).
 import dotenv from 'dotenv';
 import { THRESHOLDS } from '../src/domain/relevance';
 import { initRelate } from '../src/lib/relate';
@@ -21,14 +21,21 @@ async function main(): Promise<void> {
   const relate = initRelate({ dbPath: path });
   const people = relate.query<Person>(`MATCH (f:Founder) WHERE f.ownerUserId <> '' AND f.id STARTS WITH 'founder_' RETURN f.ownerUserId AS userId, f.name AS name ORDER BY f.name`);
   const days = Number(process.env.BRIEFING_WINDOW_DAYS) || 20;
-  const devs = corpus.developments({ since: new Date(Date.now() - days * 86_400_000), limit: 5000 }).filter((d) => d.embedding);
+  // The window ends at the newest development in the store (or GATE_AS_OF), not today, so the result does not drift as the calendar moves.
+  const all = corpus.developments({ limit: 5000 });
+  const asOf = process.env.GATE_AS_OF ? new Date(process.env.GATE_AS_OF) : new Date(Math.max(0, ...all.map((d) => Date.parse(d.occurredAt)).filter((t) => !Number.isNaN(t))));
+  if (Number.isNaN(asOf.getTime()) || asOf.getTime() === 0) throw new Error('No developments in the store, or GATE_AS_OF is not a date.');
+  const devs = all.filter((d) => d.embedding && Date.parse(d.occurredAt) > asOf.getTime() - days * 86_400_000 && Date.parse(d.occurredAt) <= asOf.getTime());
   const showPathOnly = Number(process.env.SHOW_GRAPH_ONLY ?? 0);
-  console.log(`store ${path}: ${devs.length} developments with embeddings in the last ${days} days; ambition floor ${THRESHOLDS.ambitionCandidate}, path factor floor ${THRESHOLDS.pathFactorFloor}\n`);
+  console.log(`store ${path}: ${devs.length} developments with embeddings in the ${days} days up to ${asOf.toISOString().slice(0, 10)}; ambition floor ${THRESHOLDS.ambitionCandidate}, path factor floor ${THRESHOLDS.pathFactorFloor}\n`);
 
   for (const p of people) {
     const ambitions = Number(relate.query<{ n: number }>('MATCH (a:Ambition {ownerUserId: $u, status: "active"}) RETURN count(a) AS n', { u: p.userId })[0]?.n ?? 0);
     if (ambitions === 0) continue;
     const shown = new Set(relate.query<{ id: string }>('MATCH (:Founder {id: $f})-[s:SAW]->(d:Development) WHERE s.shown = true RETURN d.id AS id', { f: `founder_${p.userId}` }).map((r) => r.id.replace(/^dev_/, '')));
+    // Accounts that never received a briefing have no shown items and usually no linked assumptions, so the path leg is 0 for them by construction.
+    if (shown.size === 0) { console.log(`${p.name}: skipped (no briefing shown; set GATE_ALL=1 to include)
+`); if (!process.env.GATE_ALL) continue; }
     let old = 0, text = 0, path_ = 0, either = 0, pathOnly = 0, rerouted = 0, multi = 0, shownText = 0, shownPath = 0, shownEither = 0;
     const pathOnlyHeadlines: string[] = [];
     for (const d of devs) {

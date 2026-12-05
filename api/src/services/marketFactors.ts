@@ -41,6 +41,16 @@ export const GENERAL_FACTORS: GeneralFactor[] = [
   { id: 'mf_hiring_market', name: 'Hiring Market, Skills Demand & Wages', category: 'labour' },
 ];
 
+/**
+ * Deeper chains between factors that already exist in the store (the AI-compute and finance factors are seeded elsewhere), so a shock can
+ * travel three hops to a factor a plan actually covers. Same standing as the weights above: our curated judgments (tier inferred_consequence).
+ */
+export const DEEPER_EDGES: Array<{ source: string; target: string; mechanism: string; weight: number }> = [
+  { source: 'mf_inference_compute_cost', target: 'mf_ai_tooling', mechanism: 'Cheaper inference makes automating a workflow economical, so more of them are automated', weight: 0.75 },
+  { source: 'mf_cloud_infra_capacity', target: 'mf_inference_compute_cost', mechanism: 'Scarce data-centre capacity raises what inference costs', weight: 0.6 },
+  { source: 'mf_semiconductor_edge_supply', target: 'mf_inference_compute_cost', mechanism: 'Tight accelerator supply raises the price of compute', weight: 0.7 },
+];
+
 /** Idempotent: adds or refreshes the factors and their propagation edges. Vectors are added separately (embedMissingNodes). */
 export function seedGeneralFactors(relate: RelateService): number {
   for (const f of GENERAL_FACTORS) {
@@ -55,6 +65,14 @@ export function seedGeneralFactors(relate: RelateService): number {
         { s: f.id, t: p.target, mechanism: p.mechanism, weight: p.weight }
       );
     }
+  }
+  for (const e of DEEPER_EDGES) {
+    relate.executeWrite(
+      `MATCH (s:MarketFactor {id: $s}), (t:MarketFactor {id: $t})
+       MERGE (s)-[r:PROPAGATES_TO]->(t)
+       SET r.mechanism = $mechanism, r.weight = $weight, r.evidenceTier = 'inferred_consequence'`,
+      { s: e.source, t: e.target, mechanism: e.mechanism, weight: e.weight }
+    );
   }
   return GENERAL_FACTORS.length;
 }
