@@ -21,7 +21,7 @@ Relate runs inside the API process and stores everything in the directory named 
 3. Render again: set `FRONTEND_URL` to the Vercel URL (exact origin, no trailing slash) and redeploy. Without this the browser blocks every call from the app with a CORS error.
 4. Open the Vercel URL, sign in, and confirm the dashboard loads and the voice widget connects.
 
-- **Render settings:** root directory `api`, build `npm install && npm run build`, start `npm start`, health check path `/api/health`. Render sets `PORT`; the API reads it. `NODE_ENV=production`.
+- **Render settings:** root directory `api`, build `npm ci --include=dev && npm run build` (the `--include=dev` matters: with `NODE_ENV=production` a plain install skips TypeScript and the build either fails or fetches a different compiler), start `npm start`, health check path `/api/health`. Render sets `PORT`; the API reads it. `NODE_ENV=production`.
 - **Vercel settings:** root directory `app`; set `NEXT_PUBLIC_API_URL` and `INTERNAL_API_URL` to the Render URL (https, no trailing slash).
 - **CORS:** set `FRONTEND_URL` on Render to the exact production Vercel origin. The API allows one origin, so Vercel preview URLs are blocked from calling it unless you change that.
 - **Voice (Socket.IO):** the browser connects straight to the Render URL; Vercel does not proxy WebSockets, which is fine. Render supports WebSockets without extra settings.
