@@ -33,7 +33,7 @@ Real news, linked through a graph to the assumptions your plan rests on, with a 
 - Every number comes from tens of nodes and two demo plans; we have not measured Relate at scale ([WHY_A_GRAPH.md](WHY_A_GRAPH.md)).
 - Only glue is TypeScript: assembling the decision and wording the explanation, plus the constants (inserted into the Cypher), and the check on the model's JSON.
 - Relate's disk is the only copy of a user's plan and actions; it needs a persistent, backed-up volume ([DEPLOYMENT.md](DEPLOYMENT.md)).
-- No real user has created an action yet (the demo accounts carry seeded actions in every status, written through the API by `npm run seed:demo-actions`); the loop is verified by tests and in the browser up to the suggestion. GDELT has never answered reliably from our machine. CI ran on GitHub and failed at `npm ci` (API lockfile missing Linux optional packages); fixed locally, no green run seen yet.
+- No real user has created an action yet (the demo accounts carry seeded actions in every status, written through the API by `npm run seed:demo-actions`); the loop is verified by tests and in the browser up to the suggestion. GDELT has never answered reliably from our machine. CI first failed at `npm ci` (the API lockfile lacked Linux optional packages), was fixed, and has passed on GitHub since 5 Dec 2026 (CI workflow, three pushes).
 
 **Built with.** Relate (`@relate/relate` ^1.2.0 embedded, `@relate/relate-wasm` ^1.5.0 in the browser, `relate` CLI and MCP), TypeScript, Express, Next.js 16, Postgres (accounts and limits only), Gemini (text, live voice, embeddings), Vitest.
 
@@ -58,10 +58,10 @@ The Ambition Gazette application shell (briefing pipeline, voice agent, web app,
 - Demo video (max 2 minutes, public, no login): [NOT RECORDED YET: paste the URL here]. Script: [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md)
 
 ## Checklist before you submit (deadline Fri 2026-12-11, 6 PM PST)
-- [ ] Settings > Pages > Source = GitHub Actions; run the "Demo (GitHub Pages)" workflow; open the demo URL and check the three panels work
+- [x] Pages enabled (Source = GitHub Actions) and the "Demo (GitHub Pages)" workflow run on 7 Dec; the page and its graph.json answer 200 (the three panels not clicked through)
 - [ ] Record the video from VIDEO_SCRIPT.md (max 2 minutes), upload it public, paste its URL above and into README.md
 - [ ] Everything committed and pushed, including `README.md`, `docs/`, `.github/`, `graph-store/`, `graph-store.rl`, `demo/graph.json` (not `demo/vendor/`, which the workflow builds)
-- [ ] Repo public, topic `relate` added (also `relate-neo4j-hackathon`): GitHub repo page, gear icon next to About, Topics box, Save changes
+- [x] Repo public, topic `relate` added (also `relate-neo4j-hackathon`): GitHub repo page, gear icon next to About, Topics box, Save changes
 - [ ] Postgres migrations applied (`npm run migrate`) and the API redeployed on a persistent disk
 - [ ] Demo accounts present and a login tried on the deployed app; demo password rotated after judging
 - [ ] `docs/TEST_ACCOUNTS.md` stays out of the repo (it is in `.gitignore`) and its passwords are rotated

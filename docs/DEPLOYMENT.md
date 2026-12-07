@@ -42,6 +42,6 @@ Relate runs inside the API process and stores everything in the directory named 
 
 ## Not verified
 
-The Postgres accounts path was exercised on a development database only (the running API read a user from it). Review notifications and the SMTP send have been tested against stand-ins, not a live server. CI ran on GitHub and failed at `npm ci` (API lockfile missing Linux optional packages); fixed locally, no green run seen yet.
+The Postgres accounts path was exercised on a development database only (the running API read a user from it). Review notifications and the SMTP send have been tested against stand-ins, not a live server. CI first failed at `npm ci` (the API lockfile lacked Linux optional packages), was fixed, and has passed on GitHub since 5 Dec 2026 (CI workflow, three pushes).
 
 For judges: do not look at a deployment to see the data model. Use the committed `graph-store/` (see the [README](../README.md)) or the [browser demo](../demo/).
