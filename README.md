@@ -102,8 +102,62 @@ Submission checklist: public repo ✔ · README with setup ([Run it](#run-it)) �
 
 ## Run it
 
+You need **Node 20+** and **git**. The optional [`relate` CLI](https://relatedb.ai/docs/get-started/install) is only for the one-line query in [Try it](#try-it-in-60-seconds). No Gemini key and no database are needed for the quick start.
+
+### Quick start, no keys (about 2 minutes)
+
+**1. Clone and install**
+
+```bash
+git clone https://github.com/sreekrishnah/ambition-gazette && cd ambition-gazette/api
+npm install
+```
+
+**2. Run the tests** (633 tests, nothing else to set up)
+
+```bash
+npm test
+```
+
+**3. Set placeholder settings, once per terminal.** The graph scripts load the app's settings, which insist on a few values even though these commands never call Gemini or a database. These throwaway values satisfy the check and are used for nothing else:
+
+<details open>
+<summary><b>bash</b> (Git Bash, macOS, Linux)</summary>
+
+```bash
+export STORAGE=relate GEMINI_API_KEY=unused AUTH_SECRET=any-string-of-32-or-more-characters
+```
+
+</details>
+
 <details>
-<summary><b>Run the full app</b> (Node 20+, a Gemini key)</summary>
+<summary><b>PowerShell</b> (Windows)</summary>
+
+```powershell
+$env:STORAGE="relate"; $env:GEMINI_API_KEY="unused"; $env:AUTH_SECRET="any-string-of-32-or-more-characters"
+```
+
+</details>
+
+**4. Look at the graph.** These read the committed store in [`graph-store/`](graph-store/) through a scratch copy, so the repo is left untouched:
+
+| Command | What you see |
+|---|---|
+| `npm run graph:ask -- --dev dev_8079ea073c6d22f9` | Who is exposed to "net metering charges", through which market factor and how many hops (no placeholders needed for this one) |
+| `npm run graph:verdict` | The verdict for every assumption computed in Cypher and checked against a second implementation: "10/11 assumptions agree; 0 unexplained differences" (the one listed difference is expected, with a stated reason) |
+| `npm run graph:whatif` | "What if I accept this action?": each action is written in a transaction, the new stage is read, and it is rolled back |
+| `npm run demo:build && npm run demo:serve` | Builds the browser demo's data (298 nodes, 257 relationships) and serves it at http://localhost:8080 |
+
+**5. Optional: let a coding agent query the same store over MCP**
+
+```bash
+claude mcp add relate-reality -- relate serve --database graph-store --mcp stdio
+```
+
+Free-text search needs a Gemini key (the text must be embedded); everything keyed to a stored development does not.
+
+<details>
+<summary><b>Run the full app</b> (accounts, daily briefing, voice agent; needs a Gemini key)</summary>
 
 ```bash
 git clone https://github.com/sreekrishnah/ambition-gazette && cd ambition-gazette
@@ -121,22 +175,7 @@ cd app && npm install && npm run dev                           # app on :3000
 cd api && npm install && npm run migrate && npm run dev
 ```
 
-</details>
-
-<details open>
-<summary><b>Keyless checks</b> (no Gemini key, no Supabase)</summary>
-
-```bash
-cd api && npm install
-export STORAGE=relate GEMINI_API_KEY=unused AUTH_SECRET=any-string-of-32-or-more-characters   # placeholders: the commands below never call Gemini
-npm test                                       # 74 files, 633 tests, no key needed
-npm run graph:ask -- --dev dev_8079ea073c6d22f9   # who is exposed to "net metering charges"?
-npm run graph:verdict && npm run graph:whatif     # verdict in Cypher, and a rolled-back what-if
-npm run demo:build && npm run demo:serve          # the browser demo on http://localhost:8080
-claude mcp add relate-reality -- relate serve --database graph-store --mcp stdio
-```
-
-Free-text search needs a Gemini key (the text must be embedded); everything keyed to a stored development does not.
+Open http://localhost:3000. With `STORAGE=relate` the app's data is a Relate directory at `api/data/reality` (the default `RELATE_DATABASE_PATH`).
 
 </details>
 
