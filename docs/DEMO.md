@@ -27,6 +27,6 @@ Needs a Gemini key; see the README's [Run the full app](../README.md#run-the-ful
 
 ## What not to conclude from this
 
-The committed store is real news judged against four plans we wrote, by a model whose judgements nobody outside the authors has labelled. The demo accounts' strongest matches were judged by hand when the model quota ran out (see the README's Honest limits). The benchmark numbers are small samples we labelled ourselves.
+The committed store is real news judged against four plans we wrote, by a model whose judgements nobody outside the authors has labelled. The demo accounts' strongest matches were judged by hand when the model quota ran out (see the README's Scope and limits). The benchmark numbers are small samples we labelled ourselves.
 
 Recording the video: [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md).

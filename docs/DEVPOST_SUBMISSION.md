@@ -27,7 +27,7 @@ Real news, linked through a graph to the assumptions your plan rests on, with a 
 
 **Measured, not asserted.** `eval:graph`: 52 labelled headlines through the vector index, top-1 94% (100% on a held-out half, n=26) against 67% for keywords. `eval:traps`: on 16 cases we wrote, a naive rule falls for 9 and the ledger plus claim checker for 2. `eval:outcomes` (do earlier outcomes improve the next suggestion?) was inconclusive. Labels are ours and samples are small; [EVIDENCE.md](EVIDENCE.md) lists every number with its caveat.
 
-**Honest limits.**
+**Scope and limits.**
 - The committed store is 89 real articles (15 to 30 Nov 2026) judged against four plans we wrote. The plans are not real people and nobody outside the authors has labelled the model's judgements.
 - The two demo accounts show 20 days of real news. When the Gemini quota ran out, the strongest matches (28 events and 23) were judged by a person from the article text and stored in the model's format; the rest was matched by similarity alone. The gate and scoring statements have not been run through a real model.
 - Every number comes from tens of nodes and two demo plans; we have not measured Relate at scale ([WHY_A_GRAPH.md](WHY_A_GRAPH.md)).
@@ -55,11 +55,12 @@ The Ambition Gazette application shell (briefing pipeline, voice agent, web app,
 ## Links
 - Repository: https://github.com/sreekrishnah/ambition-gazette (topics `relate` and `relate-neo4j-hackathon` still to be added on GitHub)
 - Live demo, no install or login (Relate as WebAssembly): https://sreekrishnah.github.io/ambition-gazette/ (works only after the owner enables GitHub Pages with the Actions source and the Pages workflow has run)
-- Demo video (max 2 minutes, public, no login): [NOT RECORDED YET: paste the URL here]. Script: [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md)
+- Demo video (1:59): [AmbitionGazette.mp4](AmbitionGazette.mp4) in this repository. Still to do: upload it to a public host (for example YouTube, unlisted or public) and paste that URL here and into README.md, because Devpost wants a link. Script: [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md)
 
 ## Checklist before you submit (deadline Fri 2026-12-11, 6 PM PST)
 - [x] Pages enabled (Source = GitHub Actions) and the "Demo (GitHub Pages)" workflow run on 7 Dec; the page and its graph.json answer 200 (the three panels not clicked through)
-- [ ] Record the video from VIDEO_SCRIPT.md (max 2 minutes), upload it public, paste its URL above and into README.md
+- [x] Video recorded (1:59, `docs/AmbitionGazette.mp4`)
+- [ ] Upload the video to a public host and paste its URL above and into README.md
 - [ ] Everything committed and pushed, including `README.md`, `docs/`, `.github/`, `graph-store/`, `graph-store.rl`, `demo/graph.json` (not `demo/vendor/`, which the workflow builds)
 - [x] Repo public, topic `relate` added (also `relate-neo4j-hackathon`): GitHub repo page, gear icon next to About, Topics box, Save changes
 - [ ] Postgres migrations applied (`npm run migrate`) and the API redeployed on a persistent disk
