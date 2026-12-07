@@ -4,10 +4,7 @@
 
 **It tells you when the news makes an assumption in your plan wrong, and shows the evidence.**
 
-[![Live demo](https://img.shields.io/badge/Live_demo-no_install-701A23?style=for-the-badge)](https://sreekrishnah.github.io/ambition-gazette/)
-[![Live app](https://img.shields.io/badge/Live_app-try_it-1A1918?style=for-the-badge)](https://ambition-gazette-ju2z.vercel.app)
-[![Video](https://img.shields.io/badge/Video-1%3A59-E8735A?style=for-the-badge)](https://youtu.be/2iJpb2KW63s)
-[![CI](https://github.com/sreekrishnah/ambition-gazette/actions/workflows/ci.yml/badge.svg)](https://github.com/sreekrishnah/ambition-gazette/actions/workflows/ci.yml)
+**[Live demo](https://sreekrishnah.github.io/ambition-gazette/)** (no install) · **[Live app](https://ambition-gazette-ju2z.vercel.app)** · **[Video, 1:59](https://youtu.be/2iJpb2KW63s)** · **[Code](https://github.com/sreekrishnah/ambition-gazette)**
 
 Entry for the **Relate by Neo4j Hackathon 2026** · Theme: *Context, Connected.*
 
