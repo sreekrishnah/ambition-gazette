@@ -70,6 +70,8 @@ Where the graph is and is not decisive, with a SQL equivalent that a test checks
 
 Relate is the system of record for the plan and for what happens to it, not a cache beside another database.
 
+**Relate mode: directory.** The API opens the store as a directory (`RELATE_DATABASE_PATH`, default `data/reality`). The committed copy judges can read is [`graph-store/`](graph-store/), and [`graph-store.rl`](graph-store.rl) is the same data as a single file (made with `relate clone`) for the CLI and the browser demo. A directory fits a long-running API that is the one writer and must survive restarts; the single file is easy to ship to a browser tab.
+
 | Relate feature | Used for |
 |---|---|
 | **Embedded, in-process** (`@relate/relate`) | The Express API reads and writes the graph with no database server. Tests use `:memory:`. |
