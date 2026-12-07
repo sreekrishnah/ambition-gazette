@@ -1,84 +1,110 @@
+<div align="center">
+
 # Ambition Gazette
 
 **It tells you when the news makes an assumption in your plan wrong, and shows the evidence.**
 
-Entry for the Relate by Neo4j hackathon. Theme: *Context, Connected.*
+[![Live demo](https://img.shields.io/badge/Live_demo-no_install-701A23?style=for-the-badge)](https://sreekrishnah.github.io/ambition-gazette/)
+[![Live app](https://img.shields.io/badge/Live_app-try_it-1A1918?style=for-the-badge)](https://ambition-gazette-ju2z.vercel.app)
+[![Video](https://img.shields.io/badge/Video-1%3A59-E8735A?style=for-the-badge)](docs/AmbitionGazette.mp4)
+[![CI](https://github.com/sreekrishnah/ambition-gazette/actions/workflows/ci.yml/badge.svg)](https://github.com/sreekrishnah/ambition-gazette/actions/workflows/ci.yml)
 
-You write the assumptions your plan rests on ("rooftop solar subsidies continue through 2027"). Ambition Gazette reads real news, links each story to the assumptions it tests, and gives each assumption a verdict you can audit down to the original articles. It is not a news feed: a story appears only when it tests something your plan depends on.
+Entry for the **Relate by Neo4j Hackathon 2026** · Theme: *Context, Connected.*
 
-```text
-Founder -> Ambition -> Assumption <- tests - Development -> Story -> Source (original article, publisher, date)
-                           |
-                      covers -> MarketFactor - propagates to -> MarketFactor
+[**▶ Watch the 2-minute video**](docs/AmbitionGazette.mp4)
+
+[![Ambition Gazette demo video: a tariff story travels through the graph to a founder's assumption](docs/img/video-poster.jpg)](docs/AmbitionGazette.mp4)
+
+</div>
+
+[In 30 seconds](#in-30-seconds) · [Try it](#try-it-in-60-seconds) · [Why a graph](#why-a-graph) · [How Relate is used](#how-relate-is-used) · [For the judges](#for-the-judges) · [Run it](#run-it) · [Scope and limits](#scope-and-limits) · [Docs](#documentation)
+
+## In 30 seconds
+
+You write the assumptions your plan rests on ("rooftop solar subsidies continue through 2027"). Ambition Gazette reads real news, links each story to the assumptions it tests, and gives each assumption a verdict you can audit down to the original article. It is not a news feed: a story appears only when it tests something your plan depends on.
+
+One real example from the demo, a solar installer called Mery:
+
+```mermaid
+flowchart LR
+  N["News event<br/>US proposes tariffs on 14 economies"] -- AFFECTS --> F1["Market factor<br/>Import duties"]
+  F1 -- PROPAGATES_TO --> F2["Market factor<br/>Component prices"]
+  A["Assumption<br/>Import duty on solar modules<br/>does not rise sharply"] -- COVERS --> F1
+  A -- COVERS --> F2
+  G["Ambition<br/>Launch a rooftop solar business"] -- DEPENDS_ON --> A
+  class A bad
+  classDef bad fill:#FDECEA,stroke:#B42318,color:#1A1918
 ```
 
-## Try it
+The story never mentions Mery's assumption. The graph connects them: the tariff hits import duties, the shock travels to component prices, an assumption covers both, and her ambition depends on it. The assumption turns **Challenged**, her plan **At risk**, and the app recommends a next step.
 
-| | | Needs |
+## Try it in 60 seconds
+
+| | What you get | Needs |
 |---|---|---|
-| **Browser demo** | Relate running as WebAssembly in your tab: pick a plan, move the date back and watch a verdict change, ask "what if tariffs change?". [Open the demo](https://sreekrishnah.github.io/ambition-gazette/) | nothing |
-| **Live app** | [Vercel app](https://ambition-gazette-ju2z.vercel.app) with a Render API on free hosting: it sleeps when idle (the first request takes about a minute) and its store resets, so sign-ups do not last. The demo logins are on the sign-in page. | |
-| **Video (under 2 min)** | [docs/AmbitionGazette.mp4](docs/AmbitionGazette.mp4): one real headline followed through the graph to a founder's plan, then the running app. Script: [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md) | |
+| **[Browser demo](https://sreekrishnah.github.io/ambition-gazette/)** | Relate running as WebAssembly in your tab: pick a plan, move the date back and watch a verdict change, ask "what if tariffs change?" | nothing |
+| **[Live app](https://ambition-gazette-ju2z.vercel.app)** | The full product: briefing, graph explorer, next steps, voice recaps. Demo logins are on the sign-in page. Free hosting: it sleeps when idle (first request takes about a minute) and its store resets. | nothing |
+| **[Video](docs/AmbitionGazette.mp4)** | The path from one headline to a founder's plan, then the running app (1:59). Script: [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md) | nothing |
 | **One command** | `relate -d graph-store.rl "MATCH (a:Assumption)<-[t:TESTS]-(d:Development) RETURN a.statement, t.effect, d.headline LIMIT 10"` | the [`relate` CLI](https://relatedb.ai/docs/get-started/install) |
-| **Full app** | accounts, daily briefing, voice agent, action loop. See [Run the full app](#run-the-full-app) | Node 20+, a Gemini key |
 
-The committed store holds **real news** (89 articles, 15 to 30 Nov 2026, each linked to its original URL) judged against **four starter plans we wrote** (solar installer, AI job seeker, UPI lending app, EV charging). The plans are not real people; the verdicts are model judgements. More under [Scope and limits](#scope-and-limits).
+The committed store holds **real news** (89 articles, 15 to 30 Nov 2026, each linked to its original URL) judged against **four starter plans we wrote** (solar installer, AI job seeker, UPI lending app, EV charging). The plans are not real people.
 
-## What Relate does here
+## Why a graph
 
-Relate is the system of record for the plan and for what happens to it. It is not a cache beside another database.
+The answer to "which of today's events touches a bet this person is making, and through what chain?" is a path, and the path is the product. Four features exist because the data is a graph:
+
+- **Reach nobody typed.** A shock to one market factor travels along weighted `PROPAGATES_TO` edges to assumptions it was never tagged with.
+- **Hidden shared bets.** Assumptions that look independent but sit on the same upstream factor are found by walking up to a common ancestor.
+- **Provenance is the data.** Every decision is a stored edge. The gate, the score and the verdict are Cypher over that path, so "why am I seeing this?" is a read, not a sentence written beside it.
+- **Growth as data.** Factors the model extracts and edges it proposes are nodes and edges, so reach grows without a schema change.
+
+The shape of the query behind the example above (SQL needs a join per hop; here the hop count is a number):
+
+```cypher
+MATCH p = (f:MarketFactor)-[:PROPAGATES_TO*0..2]->(t:MarketFactor)<-[:COVERS]-(a:Assumption)
+```
+
+Where the graph is and is not decisive, with a SQL equivalent that a test checks: [docs/WHY_A_GRAPH.md](docs/WHY_A_GRAPH.md).
+
+## How Relate is used
+
+Relate is the system of record for the plan and for what happens to it, not a cache beside another database.
 
 | Relate feature | Used for |
 |---|---|
 | **Embedded, in-process** (`@relate/relate`) | The Express API reads and writes the graph with no database server. Tests use `:memory:`. |
-| **Uniqueness constraints** | Every node `id` is unique in the database, so idempotent `MERGE` seeding is safe with concurrent writers. |
 | **Vector indexes** | A new article's embedding finds the market factors and earlier developments it relates to. |
 | **Hybrid Cypher** | One statement: vector search picks the entry factor, then `PROPAGATES_TO*0..n -> COVERS -> DEPENDS_ON -> PURSUES` returns whose assumptions are exposed. |
-| **Verdict in Cypher** | Under pressure, holding, mixed or untested is one aggregation inside Relate (`graphVerdict.ts`, `npm run graph:verdict`). |
-| **Transactions with rollback** | "What if I accept this action?" writes it, reads the new stage, rolls back (`whatIf.ts`). |
+| **The gate and the verdict in Cypher** | Before the model sees an event, one statement decides whether it may. Under pressure, holding, mixed or untested is one aggregation. Measured on 1,007 developments: **13 to 16%** reach the model (a plain text threshold sent 40 to 50%) and 50 of 50 shown items still pass ([details](docs/EVIDENCE.md#the-relevance-gate-in-full)). |
+| **Transactions with rollback** | "What if I accept this action?" writes it, reads the new stage, rolls back. |
 | **Actions as nodes** | `Action -ADDRESSES-> Assumption`, `-TRIGGERED-BY-> Development`: "which evidence led to this action?" is one traversal. |
-| **MCP** | `relate serve --mcp` lets any coding agent query the same store. |
+| **Uniqueness constraints** | Every node `id` is unique, so idempotent `MERGE` seeding is safe with concurrent writers. |
+| **MCP** | `relate serve --mcp` lets any coding agent query the same store ([docs/AGENT_DEMO.md](docs/AGENT_DEMO.md)). |
 | **WebAssembly** | The [browser demo](demo/) runs the same Cypher in your tab. |
-| **The core store** | The news corpus, every relevance decision, the evidence behind each judgement, briefings, memory and actions live in Relate. Postgres keeps only accounts and operational counters. Ambitions and actions are single `Ambition` / `Action` nodes with no second copy. |
 
-**Why the graph is required here.** Ambition Gazette answers one question: *which of today's events touches a bet this person is making, and through what chain?* The answer is a path, and the path is the product: event, source, assumption, ambition, plus the market factors that carry a shock between them. Four features exist because the data is a graph:
-- **Reach nobody typed.** A shock to one market factor (tariffs) travels along weighted `PROPAGATES_TO` edges to assumptions it was never tagged with: "what if this factor moves?" (`findShockCascade`).
-- **Hidden shared bets.** Assumptions that look independent but sit on the same upstream factor are found by walking up to common ancestors (`findSharedBets`). Across people, one factor node is a count of the other plans resting on it.
-- **Provenance is the data.** Every decision is a stored path. The gate (`readGate`), the score (`scoreInGraph`) and the verdict are Cypher over that path, so "why am I seeing this?" is a read of what was computed, not a sentence written beside it.
-- **Growth as data.** Factors the model extracts and edges it proposes are nodes and edges, so reach grows without a schema change.
+The model only judges: one `TESTS` judgement per development and assumption, plus the sentence explaining why it matters. The graph decides the rest. Architecture diagram, who decides what, and what is graph-native: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-Relate holds all of it in one embedded engine: vector indexes over `Ambition`, `Development`, factor and `Memory` nodes, uniqueness constraints, traversal and a transactional what-if, with no second store for the context.
+## For the judges
 
-**What the graph decides here.** Before the model sees an event, one Cypher statement (`readGate`) decides whether it may. Both ways in are graph reads: a close vector match to the person's `Ambition` nodes, or a direct `COVERS` path from the event's nearest market factor to one of their assumptions (this is how a tariff story reaches an import-duty assumption without sharing its words). An explicit follow or tracked story also admits an event, and an explicit rejection wins. A second statement (`scoreInGraph`) computes the score, recency and attention level from the nodes. The model only judges what got through. On 1007 real developments per person (`npm run eval:gate`): **13 to 16%** reach the model, where a plain 0.55 text threshold sent 40 to 50%; **50 of the 50** items already shown would still pass. The full table, the variants we rejected and the caveats are in [docs/EVIDENCE.md](docs/EVIDENCE.md#the-relevance-gate-in-full). Briefings and their items are nodes linked to the person, the development, the ambition and the assumption they flag, and the per-ambition history is a walk over those links.
+The hackathon scores six criteria equally. Where to look for each:
 
-## Architecture
+| Criterion | Where it shows |
+|---|---|
+| **Creativity** | News tested against a person's *assumptions*, with shocks travelling through market factors to reach assumptions nobody tagged. [Video](docs/AmbitionGazette.mp4), [browser demo](https://sreekrishnah.github.io/ambition-gazette/) |
+| **Usefulness** | A verdict you can audit to the original article, a recommended next step, and a daily follow-up loop on the actions you take. |
+| **Completeness** | Ingest, graph, verdict, action, voice and web app, plus MCP and a no-install browser demo. 633 tests run without any key (`cd api && npm test`). |
+| **Clarity** | This README, the 1:59 video, and every number linked to its measurement and caveat in [docs/EVIDENCE.md](docs/EVIDENCE.md). |
+| **Effective use of connected context** | The graph decides eligibility, score, recency, attention and verdict in Cypher. See [How Relate is used](#how-relate-is-used). |
+| **Use of AI and agentic capabilities** | Gemini judges each story against each assumption, a Gemini Live voice agent works over the graph, open actions are re-reviewed every day, and any outside agent can read the store over MCP. |
 
-Relate is the centre; Postgres is the back office.
+Submission checklist: public repo ✔ · README with setup ([Run it](#run-it)) ✔ · demo video under 2 minutes ✔ ([docs/AmbitionGazette.mp4](docs/AmbitionGazette.mp4)) · working code ✔ · tools statement ([below](#tools-used-contest-disclosure)) ✔ · submission text: [docs/DEVPOST_SUBMISSION.md](docs/DEVPOST_SUBMISSION.md).
 
-```text
-RSS feeds + Federal Register (+ GDELT, best effort) -> ingest (Gemini: match, extract, embed)
-                                                          |
-   +------------------------------------------------------v--------------------------------------------+
-   |  Relate (embedded)                                                                                 |
-   |  (Source)<-[:CITED_BY]-(Development)-[:PART_OF]->(Story)      the news corpus, as a graph          |
-   |  (Founder)-[:SAW {shown, attention, why}]->(Development)     every decision, one edge each        |
-   |  (Development)-[:TESTS {effect, confidence}]->(Assumption)   the model's judgement, written once  |
-   |  (Action)-[:ADDRESSES]->(Assumption), -[:TRIGGERED_BY]->(Development)      MCP, vector indexes      |
-   +--------+----------------------------------------------------------------------+------------------+
-            | briefing, dossier, voice tools, ledger, what-if: all read Relate         | operational only
-            v                                                                           v
-     Express API -> Next.js app (briefing, ledger, next steps, voice via Gemini Live)      Postgres: users, daily run
-                                                                                           and voice limits, job logs,
-                                                                                           e-mail notifications
-```
+**What is new in this entry.** The hackathon asks that the work submitted for judging is new. Built for the contest, from 25 Nov 2026: the graph layer, which is the product (constraints, vector indexes, retrieval, the evidence ledger, shock cascade, shared bets, the in-graph gate, scoring and verdicts, actions as nodes, MCP and the browser demo), dated in [docs/EVIDENCE.md](docs/EVIDENCE.md#what-is-new-in-this-entry-and-what-is-not). Reused, written before it: the host application (briefing pipeline, voice agent, web app, news ingestion).
 
-- `api/` Express + TypeScript. `app/` Next.js 16. `demo/` static browser demo. `graph-store/` and `graph-store.rl` the committed store.
-- **Who decides what.** The model only judges: it writes one `TESTS` judgement per development and assumption, with a confidence, and the "why it matters" sentence. The graph decides eligibility, the standing rules, the score, the recency and the attention level, in Cypher. `decisions.briefing()` is one Cypher query that keeps the shown developments, takes the latest per story and orders them by attention, then personal before general, then relevance. Each decision is a `SAW` edge you can read back ("why am I seeing this?"). What stays in TypeScript is only the glue: assembling the decision object and wording the explanation (`domain/relevance.ts`), and the constants (`THRESHOLDS`, `ATTENTION_THRESHOLDS`), which are inserted into the Cypher text so there is one copy. The check on the model's output (`impactAccepted`) also stays in TypeScript because it validates model JSON before anything reaches the graph.
-- **What is graph-native and what is not.** Stories, developments, sources, decisions, judgements, assumptions, tracked stories, feedback, memory (with a vector index), ambitions and actions are nodes and edges. Daily reports, report items, briefing scripts, action update logs and ambition summaries are rows kept in Relate through a Supabase-compatible adapter (`api/src/lib/relateDb.ts`, constraints and cascades enforced in code). Each row is joined to its node by an edge (for example `Founder -RECEIVED-> report -INCLUDES-> item -FOR_AMBITION-> Ambition`), so the per-ambition history is a graph walk, but the row content itself is a table, not a graph.
-- `STORAGE=relate` additionally puts the operational tables in Relate, so the app runs with no Postgres at all. The default keeps accounts and limits in Postgres.
-- Ingestion canonicalises URLs, drops duplicate headlines, caps model spend per run (`INGEST_MAX_ARTICLES`) and spreads it across publishers; articles it skips are seen again on the next run.
+## Run it
 
-## Run the full app
+<details>
+<summary><b>Run the full app</b> (Node 20+, a Gemini key)</summary>
 
 ```bash
 git clone https://github.com/sreekrishnah/ambition-gazette && cd ambition-gazette
@@ -96,7 +122,10 @@ cd app && npm install && npm run dev                           # app on :3000
 cd api && npm install && npm run migrate && npm run dev
 ```
 
-Keyless checks (no Gemini key, no Supabase):
+</details>
+
+<details open>
+<summary><b>Keyless checks</b> (no Gemini key, no Supabase)</summary>
 
 ```bash
 cd api && npm install
@@ -108,6 +137,8 @@ claude mcp add relate-reality -- relate serve --database graph-store --mcp stdio
 ```
 
 Free-text search needs a Gemini key (the text must be embedded); everything keyed to a stored development does not.
+
+</details>
 
 ## Scope and limits
 
@@ -125,8 +156,8 @@ The graph layer is the product, and it is measured: factor matching reaches 94% 
 - **Relate by Neo4j**: `@relate/relate` (embedded, Node), `@relate/relate-wasm` 1.5.0 (browser), the `relate` CLI and MCP server.
 - **Google Gemini**: text (`gemini-3.6-flash`, with fallbacks), live voice (`gemini-3.8-live`), embeddings (`gemini-embedding-001`, 768 dimensions).
 - **Supabase/Postgres** (accounts and operational limits only), Next.js 16, Express, Vitest.
-- **AI coding tools**, mainly Claude Code (Anthropic), were used to write and review code.
-- **Built for the contest, from 25 Nov 2026:** the graph layer, which is the product: constraints, vector indexes, retrieval, the evidence ledger, shock cascade, shared bets, the in-graph gate, scoring and verdicts, actions as nodes, MCP and the browser demo, listed with dates in [docs/EVIDENCE.md](docs/EVIDENCE.md#what-is-new-in-this-entry-and-what-is-not). **Reused, written before it:** the host application (briefing pipeline, voice agent, web app, news ingestion).
+- **Sarvam** text-to-speech (`bulbul:v4-flash`) for the video narration.
+- **AI coding tools**, mainly Claude Code (Anthropic), were used to write and review code and to produce the demo video.
 
 ## Documentation
 
@@ -134,6 +165,7 @@ The graph layer is the product, and it is measured: factor matching reaches 94% 
 |---|---|
 | [docs/WHY_A_GRAPH.md](docs/WHY_A_GRAPH.md) | why the graph is required here, and what it cost |
 | [docs/EVIDENCE.md](docs/EVIDENCE.md) | every capability with its measurement, failures and limits |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | how Relate is used, who decides what, the architecture diagram |
 | [docs/DEMO.md](docs/DEMO.md), [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md), [docs/USE_CASES.md](docs/USE_CASES.md) | what to click and what to expect |
 | [docs/AGENT_DEMO.md](docs/AGENT_DEMO.md) | an outside agent reading the store over MCP |
 | [docs/API.md](docs/API.md), [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | endpoints; hosting and data loss |
