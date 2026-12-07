@@ -1,6 +1,6 @@
 # Architecture and how Relate is used
 
-The long form of the README's "How Relate is used" and "Architecture" sections.
+The long form of the README's "How it uses Relate" section.
 
 ## What Relate does here
 

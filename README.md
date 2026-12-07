@@ -14,7 +14,7 @@ Entry for the **Relate by Neo4j Hackathon 2026** · Theme: *Context, Connected.*
 
 </div>
 
-[In 30 seconds](#in-30-seconds) · [Try it](#try-it-in-60-seconds) · [Why a graph](#why-a-graph) · [How Relate is used](#how-relate-is-used) · [For the judges](#for-the-judges) · [Run it](#run-it) · [Scope and limits](#scope-and-limits) · [Docs](#documentation)
+[In 30 seconds](#in-30-seconds) · [Try it](#try-it-in-60-seconds) · [Why a graph](#why-a-graph) · [How it uses Relate](#how-it-uses-relate) · [For the judges](#for-the-judges) · [Run it](#run-it) · [Scope and limits](#scope-and-limits) · [Docs](#documentation)
 
 ## In 30 seconds
 
@@ -42,7 +42,7 @@ The story never mentions Mery's assumption. The graph connects them: the tariff 
 | **[Browser demo](https://sreekrishnah.github.io/ambition-gazette/)** | Relate running as WebAssembly in your tab: pick a plan, move the date back and watch a verdict change, ask "what if tariffs change?" | nothing |
 | **[Live app](https://ambition-gazette-ju2z.vercel.app)** | The full product: briefing, graph explorer, next steps, voice recaps. Demo logins are on the sign-in page. Free hosting: it sleeps when idle (first request takes about a minute) and its store resets. | nothing |
 | **[Video](https://youtu.be/2iJpb2KW63s)** | The path from one headline to a founder's plan, then the running app (1:59; the file is also in the repo as [docs/AmbitionGazette.mp4](docs/AmbitionGazette.mp4)). Script: [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md) | nothing |
-| **One command** | `relate -d graph-store.rl "MATCH (a:Assumption)<-[t:TESTS]-(d:Development) RETURN a.statement, t.effect, d.headline LIMIT 10"` | the [`relate` CLI](https://relatedb.ai/docs/get-started/install) |
+| **One command** | `relate -d graph-store.rl "MATCH (a:Assumption)<-[t:TESTS]-(d:Development) RETURN a.statement, t.effect, d.headline LIMIT 10"` (it touches the file; `git checkout graph-store.rl` restores it) | the [`relate` CLI](https://relatedb.ai/docs/get-started/install) |
 
 The committed store holds **real news** (89 articles, 15 to 30 Nov 2026, each linked to its original URL) judged against **four starter plans we wrote** (solar installer, AI job seeker, UPI lending app, EV charging). The plans are not real people.
 
@@ -63,7 +63,7 @@ MATCH p = (f:MarketFactor)-[:PROPAGATES_TO*0..2]->(t:MarketFactor)<-[:COVERS]-(a
 
 Where the graph is and is not decisive, with a SQL equivalent that a test checks: [docs/WHY_A_GRAPH.md](docs/WHY_A_GRAPH.md).
 
-## How Relate is used
+## How it uses Relate
 
 Relate is the system of record for the plan and for what happens to it, not a cache beside another database.
 
@@ -93,7 +93,7 @@ The hackathon scores six criteria equally. Where to look for each:
 | **Usefulness** | A verdict you can audit to the original article, a recommended next step, and a daily follow-up loop on the actions you take. |
 | **Completeness** | Ingest, graph, verdict, action, voice and web app, plus MCP and a no-install browser demo. 633 tests run without any key (`cd api && npm test`). |
 | **Clarity** | This README, the 1:59 video, and every number linked to its measurement and caveat in [docs/EVIDENCE.md](docs/EVIDENCE.md). |
-| **Effective use of connected context** | The graph decides eligibility, score, recency, attention and verdict in Cypher. See [How Relate is used](#how-relate-is-used). |
+| **Effective use of connected context** | The graph decides eligibility, score, recency, attention and verdict in Cypher. See [How it uses Relate](#how-it-uses-relate). |
 | **Use of AI and agentic capabilities** | Gemini judges each story against each assumption, a Gemini Live voice agent works over the graph, open actions are re-reviewed every day, and any outside agent can read the store over MCP. |
 
 Submission checklist: public repo ✔ · README with setup ([Run it](#run-it)) ✔ · demo video under 2 minutes ✔ ([docs/AmbitionGazette.mp4](https://youtu.be/2iJpb2KW63s)) · working code ✔ · tools statement ([below](#tools-used-contest-disclosure)) ✔ · submission text: [docs/DEVPOST_SUBMISSION.md](docs/DEVPOST_SUBMISSION.md).
@@ -128,6 +128,7 @@ cd api && npm install && npm run migrate && npm run dev
 
 ```bash
 cd api && npm install
+export STORAGE=relate GEMINI_API_KEY=unused AUTH_SECRET=any-string-of-32-or-more-characters   # placeholders: the commands below never call Gemini
 npm test                                       # 74 files, 633 tests, no key needed
 npm run graph:ask -- --dev dev_8079ea073c6d22f9   # who is exposed to "net metering charges"?
 npm run graph:verdict && npm run graph:whatif     # verdict in Cypher, and a rolled-back what-if
