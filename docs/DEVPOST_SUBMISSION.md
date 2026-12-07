@@ -53,9 +53,13 @@ AI coding tools, mainly Claude Code (Anthropic), were used to write and review c
 The Ambition Gazette application shell (briefing pipeline, voice agent, web app, news ingestion, Postgres backend) was written before the contest and is reused. Built for the contest, with dates in [EVIDENCE.md](EVIDENCE.md#what-is-new-in-this-entry-and-what-is-not): from 25 Nov 2026 the constraints, vector indexes, hybrid retrieval, graph sync, the committed store, MCP and the `eval:graph` benchmark; 26 Nov actions as nodes, the evidence ledger, factor extraction; 27 to 30 Nov feeds and full-text reading, the claim checker, the verdict in Cypher, the what-if, `graph-store.rl`, the evals and CI; 30 Nov the store rebuilt from real news only; 2 to 4 Dec the browser demo (WebAssembly), `STORAGE=relate`, the corpus, decisions, memory, reports and feedback moved into Relate, the graph gate and the standing-rule Cypher query, and ambitions and actions made single nodes. Only that work is submitted for judging. Commit dates in the public repository must match these dates; they are not backdated.
 
 ## Links
-- Repository: https://github.com/sreekrishnah/ambition-gazette (topics `relate` and `relate-neo4j-hackathon` still to be added on GitHub)
-- Live demo, no install or login (Relate as WebAssembly): https://sreekrishnah.github.io/ambition-gazette/ (works only after the owner enables GitHub Pages with the Actions source and the Pages workflow has run)
+- Repository: https://github.com/sreekrishnah/ambition-gazette (topics `relate` and `relate-neo4j-hackathon` added)
+- Live demo, no install or login (Relate as WebAssembly): https://sreekrishnah.github.io/ambition-gazette/ (GitHub Pages, built by the Pages workflow)
 - Demo video (1:59, public on YouTube): https://youtu.be/2iJpb2KW63s . The file is also in this repository: [AmbitionGazette.mp4](AmbitionGazette.mp4). Script: [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md)
+
+## Relate mode (form answers)
+- Mode: Directory. Path in the repo: `graph-store/` (the same data as one file: `graph-store.rl`).
+- Why: a directory fits a long-running API that is the single writer and must survive restarts, so the app keeps its data in a Relate directory (`RELATE_DATABASE_PATH`); the single file is for the CLI and the in-browser WebAssembly demo.
 
 ## Checklist before you submit (deadline Fri 2026-12-11, 6 PM PST)
 - [x] Pages enabled (Source = GitHub Actions) and the "Demo (GitHub Pages)" workflow run on 7 Dec; the page and its graph.json answer 200 (the three panels not clicked through)
