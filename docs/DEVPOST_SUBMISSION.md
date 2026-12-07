@@ -55,12 +55,12 @@ The Ambition Gazette application shell (briefing pipeline, voice agent, web app,
 ## Links
 - Repository: https://github.com/sreekrishnah/ambition-gazette (topics `relate` and `relate-neo4j-hackathon` still to be added on GitHub)
 - Live demo, no install or login (Relate as WebAssembly): https://sreekrishnah.github.io/ambition-gazette/ (works only after the owner enables GitHub Pages with the Actions source and the Pages workflow has run)
-- Demo video (1:59): [AmbitionGazette.mp4](AmbitionGazette.mp4) in this repository. Still to do: upload it to a public host (for example YouTube, unlisted or public) and paste that URL here and into README.md, because Devpost wants a link. Script: [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md)
+- Demo video (1:59, public on YouTube): https://youtu.be/2iJpb2KW63s . The file is also in this repository: [AmbitionGazette.mp4](AmbitionGazette.mp4). Script: [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md)
 
 ## Checklist before you submit (deadline Fri 2026-12-11, 6 PM PST)
 - [x] Pages enabled (Source = GitHub Actions) and the "Demo (GitHub Pages)" workflow run on 7 Dec; the page and its graph.json answer 200 (the three panels not clicked through)
 - [x] Video recorded (1:59, `docs/AmbitionGazette.mp4`)
-- [ ] Upload the video to a public host and paste its URL above and into README.md
+- [x] Video uploaded to YouTube and linked above and in README.md
 - [ ] Everything committed and pushed, including `README.md`, `docs/`, `.github/`, `graph-store/`, `graph-store.rl`, `demo/graph.json` (not `demo/vendor/`, which the workflow builds)
 - [x] Repo public, topic `relate` added (also `relate-neo4j-hackathon`): GitHub repo page, gear icon next to About, Topics box, Save changes
 - [ ] Postgres migrations applied (`npm run migrate`) and the API redeployed on a persistent disk

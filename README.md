@@ -6,14 +6,14 @@
 
 [![Live demo](https://img.shields.io/badge/Live_demo-no_install-701A23?style=for-the-badge)](https://sreekrishnah.github.io/ambition-gazette/)
 [![Live app](https://img.shields.io/badge/Live_app-try_it-1A1918?style=for-the-badge)](https://ambition-gazette-ju2z.vercel.app)
-[![Video](https://img.shields.io/badge/Video-1%3A59-E8735A?style=for-the-badge)](docs/AmbitionGazette.mp4)
+[![Video](https://img.shields.io/badge/Video-1%3A59-E8735A?style=for-the-badge)](https://youtu.be/2iJpb2KW63s)
 [![CI](https://github.com/sreekrishnah/ambition-gazette/actions/workflows/ci.yml/badge.svg)](https://github.com/sreekrishnah/ambition-gazette/actions/workflows/ci.yml)
 
 Entry for the **Relate by Neo4j Hackathon 2026** · Theme: *Context, Connected.*
 
-[**▶ Watch the 2-minute video**](docs/AmbitionGazette.mp4)
+[**▶ Watch the 2-minute video on YouTube**](https://youtu.be/2iJpb2KW63s)
 
-[![Ambition Gazette demo video: a tariff story travels through the graph to a founder's assumption](docs/img/video-poster.jpg)](docs/AmbitionGazette.mp4)
+[![Ambition Gazette demo video: a tariff story travels through the graph to a founder's assumption](docs/img/video-poster.jpg)](https://youtu.be/2iJpb2KW63s)
 
 </div>
 
@@ -44,7 +44,7 @@ The story never mentions Mery's assumption. The graph connects them: the tariff 
 |---|---|---|
 | **[Browser demo](https://sreekrishnah.github.io/ambition-gazette/)** | Relate running as WebAssembly in your tab: pick a plan, move the date back and watch a verdict change, ask "what if tariffs change?" | nothing |
 | **[Live app](https://ambition-gazette-ju2z.vercel.app)** | The full product: briefing, graph explorer, next steps, voice recaps. Demo logins are on the sign-in page. Free hosting: it sleeps when idle (first request takes about a minute) and its store resets. | nothing |
-| **[Video](docs/AmbitionGazette.mp4)** | The path from one headline to a founder's plan, then the running app (1:59). Script: [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md) | nothing |
+| **[Video](https://youtu.be/2iJpb2KW63s)** | The path from one headline to a founder's plan, then the running app (1:59; the file is also in the repo as [docs/AmbitionGazette.mp4](docs/AmbitionGazette.mp4)). Script: [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md) | nothing |
 | **One command** | `relate -d graph-store.rl "MATCH (a:Assumption)<-[t:TESTS]-(d:Development) RETURN a.statement, t.effect, d.headline LIMIT 10"` | the [`relate` CLI](https://relatedb.ai/docs/get-started/install) |
 
 The committed store holds **real news** (89 articles, 15 to 30 Nov 2026, each linked to its original URL) judged against **four starter plans we wrote** (solar installer, AI job seeker, UPI lending app, EV charging). The plans are not real people.
@@ -90,14 +90,14 @@ The hackathon scores six criteria equally. Where to look for each:
 
 | Criterion | Where it shows |
 |---|---|
-| **Creativity** | News tested against a person's *assumptions*, with shocks travelling through market factors to reach assumptions nobody tagged. [Video](docs/AmbitionGazette.mp4), [browser demo](https://sreekrishnah.github.io/ambition-gazette/) |
+| **Creativity** | News tested against a person's *assumptions*, with shocks travelling through market factors to reach assumptions nobody tagged. [Video](https://youtu.be/2iJpb2KW63s), [browser demo](https://sreekrishnah.github.io/ambition-gazette/) |
 | **Usefulness** | A verdict you can audit to the original article, a recommended next step, and a daily follow-up loop on the actions you take. |
 | **Completeness** | Ingest, graph, verdict, action, voice and web app, plus MCP and a no-install browser demo. 633 tests run without any key (`cd api && npm test`). |
 | **Clarity** | This README, the 1:59 video, and every number linked to its measurement and caveat in [docs/EVIDENCE.md](docs/EVIDENCE.md). |
 | **Effective use of connected context** | The graph decides eligibility, score, recency, attention and verdict in Cypher. See [How Relate is used](#how-relate-is-used). |
 | **Use of AI and agentic capabilities** | Gemini judges each story against each assumption, a Gemini Live voice agent works over the graph, open actions are re-reviewed every day, and any outside agent can read the store over MCP. |
 
-Submission checklist: public repo ✔ · README with setup ([Run it](#run-it)) ✔ · demo video under 2 minutes ✔ ([docs/AmbitionGazette.mp4](docs/AmbitionGazette.mp4)) · working code ✔ · tools statement ([below](#tools-used-contest-disclosure)) ✔ · submission text: [docs/DEVPOST_SUBMISSION.md](docs/DEVPOST_SUBMISSION.md).
+Submission checklist: public repo ✔ · README with setup ([Run it](#run-it)) ✔ · demo video under 2 minutes ✔ ([docs/AmbitionGazette.mp4](https://youtu.be/2iJpb2KW63s)) · working code ✔ · tools statement ([below](#tools-used-contest-disclosure)) ✔ · submission text: [docs/DEVPOST_SUBMISSION.md](docs/DEVPOST_SUBMISSION.md).
 
 **What is new in this entry.** The hackathon asks that the work submitted for judging is new. Built for the contest, from 25 Nov 2026: the graph layer, which is the product (constraints, vector indexes, retrieval, the evidence ledger, shock cascade, shared bets, the in-graph gate, scoring and verdicts, actions as nodes, MCP and the browser demo), dated in [docs/EVIDENCE.md](docs/EVIDENCE.md#what-is-new-in-this-entry-and-what-is-not). Reused, written before it: the host application (briefing pipeline, voice agent, web app, news ingestion).
 
