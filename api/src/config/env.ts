@@ -8,9 +8,9 @@ const EnvSchema = z.object({
   PORT: z.coerce.number().int().positive().default(5000),
   FRONTEND_URL: z.string().url().default('http://localhost:3000'),
   GEMINI_API_KEY: z.string().min(1),
-  GEMINI_TEXT_MODEL: z.string().min(1).default('gemini-3.5-flash-lite'),
+  GEMINI_TEXT_MODEL: z.string().min(1).default('gemini-3.6-flash'),
   // Comma-separated fallback models tried in turn when the primary model hits 429 rate limits or 503 high demand.
-  GEMINI_TEXT_FALLBACK_MODELS: z.string().default('gemini-3.6-flash,gemini-3.5-flash,gemini-4-hydrogen'),
+  GEMINI_TEXT_FALLBACK_MODELS: z.string().default('gemini-3.8-flash,gemini-3.7-flash,gemini-3.5-flash,gemini-3.5-flash-lite'),
   // Measured: replies start in about 0.5 s on this model versus 4 to 5 s on the 2.5 native-audio preview.
   // gemini-3.1-flash-live-preview closes the session with error 1011 as soon as audio arrives with this app's tools.
   GEMINI_LIVE_MODEL: z.string().min(1).default('gemini-3.8-live'),

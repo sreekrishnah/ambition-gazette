@@ -274,7 +274,7 @@ See [DEPLOYMENT.md](DEPLOYMENT.md). The one thing to know first: Relate's disk h
 
 ## Models
 
-Configured through `api/.env`: text `gemini-3.5-flash-lite`, live `gemini-3.8-live` (replies start in about 0.5 s), embeddings `gemini-embedding-001` at 768 dimensions. Ambitions, memory topics and searches are embedded as retrieval queries and stories and developments as retrieval documents, which separates related from unrelated text far better than symmetric similarity.
+Configured through `api/.env`: text `gemini-3.6-flash` (falls back through 3.8-flash, 3.7-flash, 3.5-flash and 3.5-flash-lite), live `gemini-3.8-live` (replies start in about 0.5 s), embeddings `gemini-embedding-001` at 768 dimensions. Ambitions, memory topics and searches are embedded as retrieval queries and stories and developments as retrieval documents, which separates related from unrelated text far better than symmetric similarity.
 
 ## Security model
 

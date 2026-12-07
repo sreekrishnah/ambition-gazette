@@ -30,7 +30,7 @@ describe('generateStructured fallback and cooldowns', () => {
     const spy = vi.spyOn(ai.models, 'generateContent').mockImplementation((async (req: { model: string; config?: Record<string, unknown> }) => {
       seenModels.push(req.model);
       seenConfigs.push(req.config ?? {});
-      if (req.model === 'gemini-3.5-flash-lite') {
+      if (req.model === 'gemini-3.6-flash') {
         const err = new Error('Please retry in 50s.') as Error & { status?: number };
         err.status = 429;
         throw err;
@@ -44,9 +44,9 @@ describe('generateStructured fallback and cooldowns', () => {
 
     expect(first).toEqual({ ok: true });
     expect(second).toEqual({ ok: true });
-    // First call hits 3.5-flash-lite (429) -> switches immediately to 3.6-flash; second call goes straight to 3.6-flash.
-    expect(seenModels).toEqual(['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.6-flash']);
-    expect(seenConfigs[0].thinkingConfig).toEqual({ thinkingLevel: 'MINIMAL' });
+    // First call hits 3.6-flash (429) -> switches immediately to 3.8-flash; second call goes straight to 3.8-flash.
+    expect(seenModels).toEqual(['gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-3.8-flash']);
+    expect(seenConfigs[0].thinkingConfig).toEqual({ thinkingLevel: 'LOW' });
     expect(seenConfigs[1].thinkingConfig).toEqual({ thinkingLevel: 'LOW' });
     expect(seenConfigs[1].maxOutputTokens).toBe(4096);
     expect(spy).toHaveBeenCalledTimes(3);
@@ -85,6 +85,6 @@ describe('generateStructured fallback and cooldowns', () => {
     const schema = z.object({ ok: z.boolean() });
     await expect(runPatiently(() => generateStructured('quotaTask', 'hi', schema))).rejects.toThrow(/out of quota/);
     // One call per configured model at most; it must not keep retrying a quota that is gone for the day.
-    expect(spy.mock.calls.length).toBeLessThanOrEqual(modelChain('gemini-3.5-flash-lite', 'gemini-3.6-flash,gemini-3.5-flash,gemini-4-hydrogen').length);
+    expect(spy.mock.calls.length).toBeLessThanOrEqual(modelChain('gemini-3.6-flash', 'gemini-3.8-flash,gemini-3.7-flash,gemini-3.5-flash,gemini-3.5-flash-lite').length);
   });
 });

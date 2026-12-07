@@ -125,7 +125,7 @@ Free-text search needs a Gemini key (the text must be embedded); everything keye
 ## Tools used (contest disclosure)
 
 - **Relate by Neo4j**: `@relate/relate` (embedded, Node), `@relate/relate-wasm` 1.5.0 (browser), the `relate` CLI and MCP server.
-- **Google Gemini**: text (`gemini-3.5-flash-lite`), live voice (`gemini-3.8-live`), embeddings (`gemini-embedding-001`, 768 dimensions).
+- **Google Gemini**: text (`gemini-3.6-flash`, with fallbacks), live voice (`gemini-3.8-live`), embeddings (`gemini-embedding-001`, 768 dimensions).
 - **Supabase/Postgres** (accounts and operational limits only), Next.js 16, Express, Vitest.
 - **AI coding tools**, mainly Claude Code (Anthropic), were used to write and review code.
 - **Built for the contest, from 25 Nov 2026:** the graph layer, which is the product: constraints, vector indexes, retrieval, the evidence ledger, shock cascade, shared bets, the in-graph gate, scoring and verdicts, actions as nodes, MCP and the browser demo, listed with dates in [docs/EVIDENCE.md](docs/EVIDENCE.md#what-is-new-in-this-entry-and-what-is-not). **Reused, written before it:** the host application (briefing pipeline, voice agent, web app, news ingestion).
